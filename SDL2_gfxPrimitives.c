@@ -52,8 +52,8 @@ typedef struct {
 */
 typedef struct {
 	SDL_Renderer *renderer;
-	int u, v;		/* delta x , delta y */
-	int ku, kt, kv, kd;	/* loop constants */
+	int u, v; /* delta x , delta y */
+	int ku, kt, kv, kd; /* loop constants */
 	int oct2;
 	int quad4;
 	Sint16 last1x, last1y, last2x, last2y, first1x, first1y, first2x, first2y, tempx, tempy;
@@ -85,9 +85,9 @@ int pixel(SDL_Renderer *renderer, Sint16 x, Sint16 y)
 
 \returns Returns 0 on success, -1 on failure.
 */
-int pixelColor(SDL_Renderer * renderer, Sint16 x, Sint16 y, Uint32 color)
+int pixelColor(SDL_Renderer *renderer, Sint16 x, Sint16 y, Uint32 color)
 {
-	Uint8 *c = (Uint8 *)&color; 
+	Uint8 *c = (Uint8 *)&color;
 	return pixelRGBA(renderer, x, y, c[0], c[1], c[2], c[3]);
 }
 
@@ -104,7 +104,7 @@ int pixelColor(SDL_Renderer * renderer, Sint16 x, Sint16 y, Uint32 color)
 
 \returns Returns 0 on success, -1 on failure.
 */
-int pixelRGBA(SDL_Renderer * renderer, Sint16 x, Sint16 y, Uint8 r, Uint8 g, Uint8 b, Uint8 a)
+int pixelRGBA(SDL_Renderer *renderer, Sint16 x, Sint16 y, Uint8 r, Uint8 g, Uint8 b, Uint8 a)
 {
 	int result = 0;
 	result |= SDL_SetRenderDrawBlendMode(renderer, (a == 255) ? SDL_BLENDMODE_NONE : SDL_BLENDMODE_BLEND);
@@ -127,7 +127,7 @@ int pixelRGBA(SDL_Renderer * renderer, Sint16 x, Sint16 y, Uint8 r, Uint8 g, Uin
 
 \returns Returns 0 on success, -1 on failure.
 */
-int pixelRGBAWeight(SDL_Renderer * renderer, Sint16 x, Sint16 y, Uint8 r, Uint8 g, Uint8 b, Uint8 a, Uint32 weight)
+int pixelRGBAWeight(SDL_Renderer *renderer, Sint16 x, Sint16 y, Uint8 r, Uint8 g, Uint8 b, Uint8 a, Uint32 weight)
 {
 	/*
 	* Modify Alpha by weight 
@@ -155,9 +155,9 @@ int pixelRGBAWeight(SDL_Renderer * renderer, Sint16 x, Sint16 y, Uint8 r, Uint8 
 
 \returns Returns 0 on success, -1 on failure.
 */
-int hline(SDL_Renderer * renderer, Sint16 x1, Sint16 x2, Sint16 y)
+int hline(SDL_Renderer *renderer, Sint16 x1, Sint16 x2, Sint16 y)
 {
-	return SDL_RenderDrawLine(renderer, x1, y, x2, y);;
+	return SDL_RenderDrawLine(renderer, x1, y, x2, y);
 }
 
 
@@ -172,9 +172,9 @@ int hline(SDL_Renderer * renderer, Sint16 x1, Sint16 x2, Sint16 y)
 
 \returns Returns 0 on success, -1 on failure.
 */
-int hlineColor(SDL_Renderer * renderer, Sint16 x1, Sint16 x2, Sint16 y, Uint32 color)
+int hlineColor(SDL_Renderer *renderer, Sint16 x1, Sint16 x2, Sint16 y, Uint32 color)
 {
-	Uint8 *c = (Uint8 *)&color; 
+	Uint8 *c = (Uint8 *)&color;
 	return hlineRGBA(renderer, x1, x2, y, c[0], c[1], c[2], c[3]);
 }
 
@@ -192,7 +192,7 @@ int hlineColor(SDL_Renderer * renderer, Sint16 x1, Sint16 x2, Sint16 y, Uint32 c
 
 \returns Returns 0 on success, -1 on failure.
 */
-int hlineRGBA(SDL_Renderer * renderer, Sint16 x1, Sint16 x2, Sint16 y, Uint8 r, Uint8 g, Uint8 b, Uint8 a)
+int hlineRGBA(SDL_Renderer *renderer, Sint16 x1, Sint16 x2, Sint16 y, Uint8 r, Uint8 g, Uint8 b, Uint8 a)
 {
 	int result = 0;
 	result |= SDL_SetRenderDrawBlendMode(renderer, (a == 255) ? SDL_BLENDMODE_NONE : SDL_BLENDMODE_BLEND);
@@ -213,9 +213,9 @@ int hlineRGBA(SDL_Renderer * renderer, Sint16 x1, Sint16 x2, Sint16 y, Uint8 r, 
 
 \returns Returns 0 on success, -1 on failure.
 */
-int vline(SDL_Renderer * renderer, Sint16 x, Sint16 y1, Sint16 y2)
+int vline(SDL_Renderer *renderer, Sint16 x, Sint16 y1, Sint16 y2)
 {
-	return SDL_RenderDrawLine(renderer, x, y1, x, y2);;
+	return SDL_RenderDrawLine(renderer, x, y1, x, y2);
 }
 
 /*!
@@ -229,9 +229,9 @@ int vline(SDL_Renderer * renderer, Sint16 x, Sint16 y1, Sint16 y2)
 
 \returns Returns 0 on success, -1 on failure.
 */
-int vlineColor(SDL_Renderer * renderer, Sint16 x, Sint16 y1, Sint16 y2, Uint32 color)
+int vlineColor(SDL_Renderer *renderer, Sint16 x, Sint16 y1, Sint16 y2, Uint32 color)
 {
-	Uint8 *c = (Uint8 *)&color; 
+	Uint8 *c = (Uint8 *)&color;
 	return vlineRGBA(renderer, x, y1, y2, c[0], c[1], c[2], c[3]);
 }
 
@@ -249,7 +249,7 @@ int vlineColor(SDL_Renderer * renderer, Sint16 x, Sint16 y1, Sint16 y2, Uint32 c
 
 \returns Returns 0 on success, -1 on failure.
 */
-int vlineRGBA(SDL_Renderer * renderer, Sint16 x, Sint16 y1, Sint16 y2, Uint8 r, Uint8 g, Uint8 b, Uint8 a)
+int vlineRGBA(SDL_Renderer *renderer, Sint16 x, Sint16 y1, Sint16 y2, Uint8 r, Uint8 g, Uint8 b, Uint8 a)
 {
 	int result = 0;
 	result |= SDL_SetRenderDrawBlendMode(renderer, (a == 255) ? SDL_BLENDMODE_NONE : SDL_BLENDMODE_BLEND);
@@ -272,9 +272,9 @@ int vlineRGBA(SDL_Renderer * renderer, Sint16 x, Sint16 y1, Sint16 y2, Uint8 r, 
 
 \returns Returns 0 on success, -1 on failure.
 */
-int rectangleColor(SDL_Renderer * renderer, Sint16 x1, Sint16 y1, Sint16 x2, Sint16 y2, Uint32 color)
+int rectangleColor(SDL_Renderer *renderer, Sint16 x1, Sint16 y1, Sint16 x2, Sint16 y2, Uint32 color)
 {
-	Uint8 *c = (Uint8 *)&color; 
+	Uint8 *c = (Uint8 *)&color;
 	return rectangleRGBA(renderer, x1, y1, x2, y2, c[0], c[1], c[2], c[3]);
 }
 
@@ -293,7 +293,7 @@ int rectangleColor(SDL_Renderer * renderer, Sint16 x1, Sint16 y1, Sint16 x2, Sin
 
 \returns Returns 0 on success, -1 on failure.
 */
-int rectangleRGBA(SDL_Renderer * renderer, Sint16 x1, Sint16 y1, Sint16 x2, Sint16 y2, Uint8 r, Uint8 g, Uint8 b, Uint8 a)
+int rectangleRGBA(SDL_Renderer *renderer, Sint16 x1, Sint16 y1, Sint16 x2, Sint16 y2, Uint8 r, Uint8 g, Uint8 b, Uint8 a)
 {
 	int result;
 	Sint16 tmp;
@@ -334,18 +334,18 @@ int rectangleRGBA(SDL_Renderer * renderer, Sint16 x1, Sint16 y1, Sint16 x2, Sint
 
 	/* 
 	* Create destination rect
-	*/	
+	*/
 	rect.x = x1;
 	rect.y = y1;
 	rect.w = x2 - x1;
 	rect.h = y2 - y1;
-	
+
 	/*
 	* Draw
 	*/
 	result = 0;
 	result |= SDL_SetRenderDrawBlendMode(renderer, (a == 255) ? SDL_BLENDMODE_NONE : SDL_BLENDMODE_BLEND);
-	result |= SDL_SetRenderDrawColor(renderer, r, g, b, a);	
+	result |= SDL_SetRenderDrawColor(renderer, r, g, b, a);
 	result |= SDL_RenderDrawRect(renderer, &rect);
 	return result;
 }
@@ -365,9 +365,9 @@ int rectangleRGBA(SDL_Renderer * renderer, Sint16 x1, Sint16 y1, Sint16 x2, Sint
 
 \returns Returns 0 on success, -1 on failure.
 */
-int roundedRectangleColor(SDL_Renderer * renderer, Sint16 x1, Sint16 y1, Sint16 x2, Sint16 y2, Sint16 rad, Uint32 color)
+int roundedRectangleColor(SDL_Renderer *renderer, Sint16 x1, Sint16 y1, Sint16 x2, Sint16 y2, Sint16 rad, Uint32 color)
 {
-	Uint8 *c = (Uint8 *)&color; 
+	Uint8 *c = (Uint8 *)&color;
 	return roundedRectangleRGBA(renderer, x1, y1, x2, y2, rad, c[0], c[1], c[2], c[3]);
 }
 
@@ -387,19 +387,18 @@ int roundedRectangleColor(SDL_Renderer * renderer, Sint16 x1, Sint16 y1, Sint16 
 
 \returns Returns 0 on success, -1 on failure.
 */
-int roundedRectangleRGBA(SDL_Renderer * renderer, Sint16 x1, Sint16 y1, Sint16 x2, Sint16 y2, Sint16 rad, Uint8 r, Uint8 g, Uint8 b, Uint8 a)
+int roundedRectangleRGBA(SDL_Renderer *renderer, Sint16 x1, Sint16 y1, Sint16 x2, Sint16 y2, Sint16 rad, Uint8 r, Uint8 g, Uint8 b, Uint8 a)
 {
 	int result = 0;
 	Sint16 tmp;
 	Sint16 w, h;
 	Sint16 xx1, xx2;
 	Sint16 yy1, yy2;
-	
+
 	/*
 	* Check renderer
 	*/
-	if (renderer == NULL)
-	{
+	if (renderer == NULL) {
 		return -1;
 	}
 
@@ -459,12 +458,10 @@ int roundedRectangleRGBA(SDL_Renderer * renderer, Sint16 x1, Sint16 y1, Sint16 x
 	/*
 	* Maybe adjust radius
 	*/
-	if ((rad * 2) > w)  
-	{
+	if ((rad * 2) > w) {
 		rad = w / 2;
 	}
-	if ((rad * 2) > h)
-	{
+	if ((rad * 2) > h) {
 		rad = h / 2;
 	}
 
@@ -477,8 +474,8 @@ int roundedRectangleRGBA(SDL_Renderer * renderer, Sint16 x1, Sint16 y1, Sint16 x
 	yy2 = y2 - rad;
 	result |= arcRGBA(renderer, xx1, yy1, rad, 180, 270, r, g, b, a);
 	result |= arcRGBA(renderer, xx2, yy1, rad, 270, 360, r, g, b, a);
-	result |= arcRGBA(renderer, xx1, yy2, rad,  90, 180, r, g, b, a);
-	result |= arcRGBA(renderer, xx2, yy2, rad,   0,  90, r, g, b, a);
+	result |= arcRGBA(renderer, xx1, yy2, rad, 90, 180, r, g, b, a);
+	result |= arcRGBA(renderer, xx2, yy2, rad, 0, 90, r, g, b, a);
 
 	/*
 	* Draw lines
@@ -510,9 +507,9 @@ int roundedRectangleRGBA(SDL_Renderer * renderer, Sint16 x1, Sint16 y1, Sint16 x
 
 \returns Returns 0 on success, -1 on failure.
 */
-int roundedBoxColor(SDL_Renderer * renderer, Sint16 x1, Sint16 y1, Sint16 x2, Sint16 y2, Sint16 rad, Uint32 color)
+int roundedBoxColor(SDL_Renderer *renderer, Sint16 x1, Sint16 y1, Sint16 x2, Sint16 y2, Sint16 rad, Uint32 color)
 {
-	Uint8 *c = (Uint8 *)&color; 
+	Uint8 *c = (Uint8 *)&color;
 	return roundedBoxRGBA(renderer, x1, y1, x2, y2, rad, c[0], c[1], c[2], c[3]);
 }
 
@@ -532,15 +529,15 @@ int roundedBoxColor(SDL_Renderer * renderer, Sint16 x1, Sint16 y1, Sint16 x2, Si
 
 \returns Returns 0 on success, -1 on failure.
 */
-int roundedBoxRGBA(SDL_Renderer * renderer, Sint16 x1, Sint16 y1, Sint16 x2,
+int roundedBoxRGBA(SDL_Renderer *renderer, Sint16 x1, Sint16 y1, Sint16 x2,
 	Sint16 y2, Sint16 rad, Uint8 r, Uint8 g, Uint8 b, Uint8 a)
 {
 	int result;
 	Sint16 w, h, r2, tmp;
 	Sint16 cx = 0;
 	Sint16 cy = rad;
-	Sint16 ocx = (Sint16) 0xffff;
-	Sint16 ocy = (Sint16) 0xffff;
+	Sint16 ocx = (Sint16)0xffff;
+	Sint16 ocy = (Sint16)0xffff;
 	Sint16 df = 1 - rad;
 	Sint16 d_e = 3;
 	Sint16 d_se = -2 * rad + 5;
@@ -551,8 +548,7 @@ int roundedBoxRGBA(SDL_Renderer * renderer, Sint16 x1, Sint16 y1, Sint16 x2,
 	/* 
 	* Check destination renderer 
 	*/
-	if (renderer == NULL)
-	{
+	if (renderer == NULL) {
 		return -1;
 	}
 
@@ -613,13 +609,11 @@ int roundedBoxRGBA(SDL_Renderer * renderer, Sint16 x1, Sint16 y1, Sint16 x2,
 	* Maybe adjust radius
 	*/
 	r2 = rad + rad;
-	if (r2 > w)  
-	{
+	if (r2 > w) {
 		rad = w / 2;
 		r2 = rad + rad;
 	}
-	if (r2 > h)
-	{
+	if (r2 > h) {
 		rad = h / 2;
 	}
 
@@ -707,9 +701,9 @@ int roundedBoxRGBA(SDL_Renderer * renderer, Sint16 x1, Sint16 y1, Sint16 x2,
 
 \returns Returns 0 on success, -1 on failure.
 */
-int boxColor(SDL_Renderer * renderer, Sint16 x1, Sint16 y1, Sint16 x2, Sint16 y2, Uint32 color)
+int boxColor(SDL_Renderer *renderer, Sint16 x1, Sint16 y1, Sint16 x2, Sint16 y2, Uint32 color)
 {
-	Uint8 *c = (Uint8 *)&color; 
+	Uint8 *c = (Uint8 *)&color;
 	return boxRGBA(renderer, x1, y1, x2, y2, c[0], c[1], c[2], c[3]);
 }
 
@@ -728,7 +722,7 @@ int boxColor(SDL_Renderer * renderer, Sint16 x1, Sint16 y1, Sint16 x2, Sint16 y2
 
 \returns Returns 0 on success, -1 on failure.
 */
-int boxRGBA(SDL_Renderer * renderer, Sint16 x1, Sint16 y1, Sint16 x2, Sint16 y2, Uint8 r, Uint8 g, Uint8 b, Uint8 a)
+int boxRGBA(SDL_Renderer *renderer, Sint16 x1, Sint16 y1, Sint16 x2, Sint16 y2, Uint8 r, Uint8 g, Uint8 b, Uint8 a)
 {
 	int result;
 	Sint16 tmp;
@@ -769,18 +763,18 @@ int boxRGBA(SDL_Renderer * renderer, Sint16 x1, Sint16 y1, Sint16 x2, Sint16 y2,
 
 	/* 
 	* Create destination rect
-	*/	
+	*/
 	rect.x = x1;
 	rect.y = y1;
 	rect.w = x2 - x1 + 1;
 	rect.h = y2 - y1 + 1;
-	
+
 	/*
 	* Draw
 	*/
 	result = 0;
 	result |= SDL_SetRenderDrawBlendMode(renderer, (a == 255) ? SDL_BLENDMODE_NONE : SDL_BLENDMODE_BLEND);
-	result |= SDL_SetRenderDrawColor(renderer, r, g, b, a);	
+	result |= SDL_SetRenderDrawColor(renderer, r, g, b, a);
 	result |= SDL_RenderFillRect(renderer, &rect);
 	return result;
 }
@@ -798,7 +792,7 @@ int boxRGBA(SDL_Renderer * renderer, Sint16 x1, Sint16 y1, Sint16 x2, Sint16 y2,
 
 \returns Returns 0 on success, -1 on failure.
 */
-int line(SDL_Renderer * renderer, Sint16 x1, Sint16 y1, Sint16 x2, Sint16 y2)
+int line(SDL_Renderer *renderer, Sint16 x1, Sint16 y1, Sint16 x2, Sint16 y2)
 {
 	/*
 	* Draw
@@ -818,9 +812,9 @@ int line(SDL_Renderer * renderer, Sint16 x1, Sint16 y1, Sint16 x2, Sint16 y2)
 
 \returns Returns 0 on success, -1 on failure.
 */
-int lineColor(SDL_Renderer * renderer, Sint16 x1, Sint16 y1, Sint16 x2, Sint16 y2, Uint32 color)
+int lineColor(SDL_Renderer *renderer, Sint16 x1, Sint16 y1, Sint16 x2, Sint16 y2, Uint32 color)
 {
-	Uint8 *c = (Uint8 *)&color; 
+	Uint8 *c = (Uint8 *)&color;
 	return lineRGBA(renderer, x1, y1, x2, y2, c[0], c[1], c[2], c[3]);
 }
 
@@ -839,14 +833,14 @@ int lineColor(SDL_Renderer * renderer, Sint16 x1, Sint16 y1, Sint16 x2, Sint16 y
 
 \returns Returns 0 on success, -1 on failure.
 */
-int lineRGBA(SDL_Renderer * renderer, Sint16 x1, Sint16 y1, Sint16 x2, Sint16 y2, Uint8 r, Uint8 g, Uint8 b, Uint8 a)
+int lineRGBA(SDL_Renderer *renderer, Sint16 x1, Sint16 y1, Sint16 x2, Sint16 y2, Uint8 r, Uint8 g, Uint8 b, Uint8 a)
 {
 	/*
 	* Draw
 	*/
 	int result = 0;
 	result |= SDL_SetRenderDrawBlendMode(renderer, (a == 255) ? SDL_BLENDMODE_NONE : SDL_BLENDMODE_BLEND);
-	result |= SDL_SetRenderDrawColor(renderer, r, g, b, a);	
+	result |= SDL_SetRenderDrawColor(renderer, r, g, b, a);
 	result |= SDL_RenderDrawLine(renderer, x1, y1, x2, y2);
 	return result;
 }
@@ -854,7 +848,7 @@ int lineRGBA(SDL_Renderer * renderer, Sint16 x1, Sint16 y1, Sint16 x2, Sint16 y2
 /* ---- AA Line */
 
 #define AAlevels 256
-#define AAbits 8
+#define AAbits   8
 
 /*!
 \brief Internal function to draw anti-aliased line with alpha blending and endpoint control.
@@ -879,7 +873,7 @@ with alpha<255.
 
 \returns Returns 0 on success, -1 on failure.
 */
-int _aalineRGBA(SDL_Renderer * renderer, Sint16 x1, Sint16 y1, Sint16 x2, Sint16 y2, Uint8 r, Uint8 g, Uint8 b, Uint8 a, int draw_endpoint)
+int _aalineRGBA(SDL_Renderer *renderer, Sint16 x1, Sint16 y1, Sint16 x2, Sint16 y2, Uint8 r, Uint8 g, Uint8 b, Uint8 a, int draw_endpoint)
 {
 	Sint32 xx0, yy0, xx1, yy1;
 	int result;
@@ -922,7 +916,7 @@ int _aalineRGBA(SDL_Renderer * renderer, Sint16 x1, Sint16 y1, Sint16 x2, Sint16
 		xdir = -1;
 		dx = (-dx);
 	}
-	
+
 	/*
 	* Check for special cases 
 	*/
@@ -930,12 +924,11 @@ int _aalineRGBA(SDL_Renderer * renderer, Sint16 x1, Sint16 y1, Sint16 x2, Sint16
 		/*
 		* Vertical line 
 		*/
-		if (draw_endpoint)
-		{
+		if (draw_endpoint) {
 			return (vlineRGBA(renderer, x1, y1, y2, r, g, b, a));
 		} else {
 			if (dy > 0) {
-				return (vlineRGBA(renderer, x1, yy0, yy0+dy, r, g, b, a));
+				return (vlineRGBA(renderer, x1, yy0, yy0 + dy, r, g, b, a));
 			} else {
 				return (pixelRGBA(renderer, x1, y1, r, g, b, a));
 			}
@@ -944,12 +937,11 @@ int _aalineRGBA(SDL_Renderer * renderer, Sint16 x1, Sint16 y1, Sint16 x2, Sint16
 		/*
 		* Horizontal line 
 		*/
-		if (draw_endpoint)
-		{
+		if (draw_endpoint) {
 			return (hlineRGBA(renderer, x1, x2, y1, r, g, b, a));
 		} else {
 			if (dx > 0) {
-				return (hlineRGBA(renderer, xx0, xx0+(xdir*dx), y1, r, g, b, a));
+				return (hlineRGBA(renderer, xx0, xx0 + (xdir * dx), y1, r, g, b, a));
 			} else {
 				return (pixelRGBA(renderer, x1, y1, r, g, b, a));
 			}
@@ -958,7 +950,7 @@ int _aalineRGBA(SDL_Renderer * renderer, Sint16 x1, Sint16 y1, Sint16 x2, Sint16
 		/*
 		* Diagonal line (with endpoint)
 		*/
-		return (lineRGBA(renderer, x1, y1, x2, y2,  r, g, b, a));
+		return (lineRGBA(renderer, x1, y1, x2, y2, r, g, b, a));
 	}
 
 
@@ -1016,7 +1008,7 @@ int _aalineRGBA(SDL_Renderer * renderer, Sint16 x1, Sint16 y1, Sint16 x2, Sint16
 				xx0 = x0pxdir;
 				x0pxdir += xdir;
 			}
-			yy0++;		/* y-major so always advance Y */
+			yy0++; /* y-major so always advance Y */
 
 			/*
 			* the AAbits most significant bits of erracc give us the intensity
@@ -1024,8 +1016,8 @@ int _aalineRGBA(SDL_Renderer * renderer, Sint16 x1, Sint16 y1, Sint16 x2, Sint16
 			* the paired pixel. 
 			*/
 			wgt = (erracc >> intshift) & 255;
-			result |= pixelRGBAWeight (renderer, xx0, yy0, r, g, b, a, 255 - wgt);
-			result |= pixelRGBAWeight (renderer, x0pxdir, yy0, r, g, b, a, wgt);
+			result |= pixelRGBAWeight(renderer, xx0, yy0, r, g, b, a, 255 - wgt);
+			result |= pixelRGBAWeight(renderer, x0pxdir, yy0, r, g, b, a, wgt);
 		}
 
 	} else {
@@ -1055,15 +1047,15 @@ int _aalineRGBA(SDL_Renderer * renderer, Sint16 x1, Sint16 y1, Sint16 x2, Sint16
 				yy0 = y0p1;
 				y0p1++;
 			}
-			xx0 += xdir;	/* x-major so always advance X */
+			xx0 += xdir; /* x-major so always advance X */
 			/*
 			* the AAbits most significant bits of erracc give us the intensity
 			* weighting for this pixel, and the complement of the weighting for
 			* the paired pixel. 
 			*/
 			wgt = (erracc >> intshift) & 255;
-			result |= pixelRGBAWeight (renderer, xx0, yy0, r, g, b, a, 255 - wgt);
-			result |= pixelRGBAWeight (renderer, xx0, y0p1, r, g, b, a, wgt);
+			result |= pixelRGBAWeight(renderer, xx0, yy0, r, g, b, a, 255 - wgt);
+			result |= pixelRGBAWeight(renderer, xx0, y0p1, r, g, b, a, wgt);
 		}
 	}
 
@@ -1075,7 +1067,7 @@ int _aalineRGBA(SDL_Renderer * renderer, Sint16 x1, Sint16 y1, Sint16 x2, Sint16
 		* Draw final pixel, always exactly intersected by the line and doesn't
 		* need to be weighted. 
 		*/
-		result |= pixelRGBA (renderer, x2, y2, r, g, b, a);
+		result |= pixelRGBA(renderer, x2, y2, r, g, b, a);
 	}
 
 	return (result);
@@ -1093,9 +1085,9 @@ int _aalineRGBA(SDL_Renderer * renderer, Sint16 x1, Sint16 y1, Sint16 x2, Sint16
 
 \returns Returns 0 on success, -1 on failure.
 */
-int aalineColor(SDL_Renderer * renderer, Sint16 x1, Sint16 y1, Sint16 x2, Sint16 y2, Uint32 color)
+int aalineColor(SDL_Renderer *renderer, Sint16 x1, Sint16 y1, Sint16 x2, Sint16 y2, Uint32 color)
 {
-	Uint8 *c = (Uint8 *)&color; 
+	Uint8 *c = (Uint8 *)&color;
 	return _aalineRGBA(renderer, x1, y1, x2, y2, c[0], c[1], c[2], c[3], 1);
 }
 
@@ -1114,7 +1106,7 @@ int aalineColor(SDL_Renderer * renderer, Sint16 x1, Sint16 y1, Sint16 x2, Sint16
 
 \returns Returns 0 on success, -1 on failure.
 */
-int aalineRGBA(SDL_Renderer * renderer, Sint16 x1, Sint16 y1, Sint16 x2, Sint16 y2, Uint8 r, Uint8 g, Uint8 b, Uint8 a)
+int aalineRGBA(SDL_Renderer *renderer, Sint16 x1, Sint16 y1, Sint16 x2, Sint16 y2, Uint8 r, Uint8 g, Uint8 b, Uint8 a)
 {
 	return _aalineRGBA(renderer, x1, y1, x2, y2, r, g, b, a, 1);
 }
@@ -1132,9 +1124,9 @@ int aalineRGBA(SDL_Renderer * renderer, Sint16 x1, Sint16 y1, Sint16 x2, Sint16 
 
 \returns Returns 0 on success, -1 on failure.
 */
-int circleColor(SDL_Renderer * renderer, Sint16 x, Sint16 y, Sint16 rad, Uint32 color)
+int circleColor(SDL_Renderer *renderer, Sint16 x, Sint16 y, Sint16 rad, Uint32 color)
 {
-	Uint8 *c = (Uint8 *)&color; 
+	Uint8 *c = (Uint8 *)&color;
 	return ellipseRGBA(renderer, x, y, rad, rad, c[0], c[1], c[2], c[3]);
 }
 
@@ -1152,7 +1144,7 @@ int circleColor(SDL_Renderer * renderer, Sint16 x, Sint16 y, Sint16 rad, Uint32 
 
 \returns Returns 0 on success, -1 on failure.
 */
-int circleRGBA(SDL_Renderer * renderer, Sint16 x, Sint16 y, Sint16 rad, Uint8 r, Uint8 g, Uint8 b, Uint8 a)
+int circleRGBA(SDL_Renderer *renderer, Sint16 x, Sint16 y, Sint16 rad, Uint8 r, Uint8 g, Uint8 b, Uint8 a)
 {
 	return ellipseRGBA(renderer, x, y, rad, rad, r, g, b, a);
 }
@@ -1172,9 +1164,9 @@ int circleRGBA(SDL_Renderer * renderer, Sint16 x, Sint16 y, Sint16 rad, Uint8 r,
 
 \returns Returns 0 on success, -1 on failure.
 */
-int arcColor(SDL_Renderer * renderer, Sint16 x, Sint16 y, Sint16 rad, Sint16 start, Sint16 end, Uint32 color)
+int arcColor(SDL_Renderer *renderer, Sint16 x, Sint16 y, Sint16 rad, Sint16 start, Sint16 end, Uint32 color)
 {
-	Uint8 *c = (Uint8 *)&color; 
+	Uint8 *c = (Uint8 *)&color;
 	return arcRGBA(renderer, x, y, rad, start, end, c[0], c[1], c[2], c[3]);
 }
 
@@ -1195,7 +1187,7 @@ int arcColor(SDL_Renderer * renderer, Sint16 x, Sint16 y, Sint16 rad, Sint16 sta
 \returns Returns 0 on success, -1 on failure.
 */
 /* TODO: rewrite algorithm; arc endpoints are not always drawn */
-int arcRGBA(SDL_Renderer * renderer, Sint16 x, Sint16 y, Sint16 rad, Sint16 start, Sint16 end, Uint8 r, Uint8 g, Uint8 b, Uint8 a)
+int arcRGBA(SDL_Renderer *renderer, Sint16 x, Sint16 y, Sint16 rad, Sint16 start, Sint16 end, Uint8 r, Uint8 g, Uint8 b, Uint8 a)
 {
 	int result;
 	Sint16 cx = 0;
@@ -1241,7 +1233,7 @@ int arcRGBA(SDL_Renderer * renderer, Sint16 x, Sint16 y, Sint16 rad, Sint16 star
 	 the set whether or not to keep drawing a given octant.
 	 For example: 0x00111100 means we're drawing in octants 2-5
 	*/
-	drawoct = 0; 
+	drawoct = 0;
 
 	/*
 	* Fixup angles
@@ -1266,24 +1258,23 @@ int arcRGBA(SDL_Renderer * renderer, Sint16 x, Sint16 y, Sint16 rad, Sint16 star
 		if (oct == startoct) {
 			/* need to compute stopval_start for this octant.  Look at picture above if this is unclear */
 			dstart = (double)start;
-			switch (oct) 
-			{
-			case 0:
-			case 3:
-				temp = sin(dstart * M_PI / 180.);
-				break;
-			case 1:
-			case 6:
-				temp = cos(dstart * M_PI / 180.);
-				break;
-			case 2:
-			case 5:
-				temp = -cos(dstart * M_PI / 180.);
-				break;
-			case 4:
-			case 7:
-				temp = -sin(dstart * M_PI / 180.);
-				break;
+			switch (oct) {
+				case 0:
+				case 3:
+					temp = sin(dstart * M_PI / 180.);
+					break;
+				case 1:
+				case 6:
+					temp = cos(dstart * M_PI / 180.);
+					break;
+				case 2:
+				case 5:
+					temp = -cos(dstart * M_PI / 180.);
+					break;
+				case 4:
+				case 7:
+					temp = -sin(dstart * M_PI / 180.);
+					break;
 			}
 			temp *= rad;
 			stopval_start = (int)temp;
@@ -1294,36 +1285,37 @@ int arcRGBA(SDL_Renderer * renderer, Sint16 x, Sint16 y, Sint16 rad, Sint16 star
 			stop immediately after we render the last sensible pixel at x = ((int)temp).
 			and whether to draw in this octant initially
 			*/
-			if (oct % 2) drawoct |= (1 << oct);			/* this is basically like saying drawoct[oct] = true, if drawoct were a bool array */
-			else		 drawoct &= 255 - (1 << oct);	/* this is basically like saying drawoct[oct] = false */
+			if (oct % 2)
+				drawoct |= (1 << oct); /* this is basically like saying drawoct[oct] = true, if drawoct were a bool array */
+			else
+				drawoct &= 255 - (1 << oct); /* this is basically like saying drawoct[oct] = false */
 		}
 		if (oct == endoct) {
 			/* need to compute stopval_end for this octant */
 			dend = (double)end;
-			switch (oct)
-			{
-			case 0:
-			case 3:
-				temp = sin(dend * M_PI / 180);
-				break;
-			case 1:
-			case 6:
-				temp = cos(dend * M_PI / 180);
-				break;
-			case 2:
-			case 5:
-				temp = -cos(dend * M_PI / 180);
-				break;
-			case 4:
-			case 7:
-				temp = -sin(dend * M_PI / 180);
-				break;
+			switch (oct) {
+				case 0:
+				case 3:
+					temp = sin(dend * M_PI / 180);
+					break;
+				case 1:
+				case 6:
+					temp = cos(dend * M_PI / 180);
+					break;
+				case 2:
+				case 5:
+					temp = -cos(dend * M_PI / 180);
+					break;
+				case 4:
+				case 7:
+					temp = -sin(dend * M_PI / 180);
+					break;
 			}
 			temp *= rad;
 			stopval_end = (int)temp;
 
 			/* and whether to draw in this octant initially */
-			if (startoct == endoct)	{
+			if (startoct == endoct) {
 				/* note:      we start drawing, stop, then start again in this case */
 				/* otherwise: we only draw in this octant, so initialize it to false, it will get set back to true */
 				if (start > end) {
@@ -1333,9 +1325,10 @@ int arcRGBA(SDL_Renderer * renderer, Sint16 x, Sint16 y, Sint16 rad, Sint16 star
 				} else {
 					drawoct &= 255 - (1 << oct);
 				}
-			} 
-			else if (oct % 2) drawoct &= 255 - (1 << oct);
-			else			  drawoct |= (1 << oct);
+			} else if (oct % 2)
+				drawoct &= 255 - (1 << oct);
+			else
+				drawoct |= (1 << oct);
 		} else if (oct != startoct) { /* already verified that it's != endoct */
 			drawoct |= (1 << oct); /* draw this entire segment */
 		}
@@ -1361,13 +1354,13 @@ int arcRGBA(SDL_Renderer * renderer, Sint16 x, Sint16 y, Sint16 rad, Sint16 star
 			xmcx = x - cx;
 
 			/* always check if we're drawing a certain octant before adding a pixel to that octant. */
-			if (drawoct & 4)  result |= pixel(renderer, xmcx, ypcy);
-			if (drawoct & 2)  result |= pixel(renderer, xpcx, ypcy);
+			if (drawoct & 4) result |= pixel(renderer, xmcx, ypcy);
+			if (drawoct & 2) result |= pixel(renderer, xpcx, ypcy);
 			if (drawoct & 32) result |= pixel(renderer, xmcx, ymcy);
 			if (drawoct & 64) result |= pixel(renderer, xpcx, ymcy);
 		} else {
 			if (drawoct & 96) result |= pixel(renderer, x, ymcy);
-			if (drawoct & 6)  result |= pixel(renderer, x, ypcy);
+			if (drawoct & 6) result |= pixel(renderer, x, ypcy);
 		}
 
 		xpcy = x + cy;
@@ -1375,12 +1368,12 @@ int arcRGBA(SDL_Renderer * renderer, Sint16 x, Sint16 y, Sint16 rad, Sint16 star
 		if (cx > 0 && cx != cy) {
 			ypcx = y + cx;
 			ymcx = y - cx;
-			if (drawoct & 8)   result |= pixel(renderer, xmcy, ypcx);
-			if (drawoct & 1)   result |= pixel(renderer, xpcy, ypcx);
-			if (drawoct & 16)  result |= pixel(renderer, xmcy, ymcx);
+			if (drawoct & 8) result |= pixel(renderer, xmcy, ypcx);
+			if (drawoct & 1) result |= pixel(renderer, xpcy, ypcx);
+			if (drawoct & 16) result |= pixel(renderer, xmcy, ymcx);
 			if (drawoct & 128) result |= pixel(renderer, xpcy, ymcx);
 		} else if (cx == 0) {
-			if (drawoct & 24)  result |= pixel(renderer, xmcy, y);
+			if (drawoct & 24) result |= pixel(renderer, xmcy, y);
 			if (drawoct & 129) result |= pixel(renderer, xpcy, y);
 		}
 
@@ -1388,14 +1381,18 @@ int arcRGBA(SDL_Renderer * renderer, Sint16 x, Sint16 y, Sint16 rad, Sint16 star
 		* Update whether we're drawing an octant
 		*/
 		if (stopval_start == cx) {
-			/* works like an on-off switch. */  
+			/* works like an on-off switch. */
 			/* This is just in case start & end are in the same octant. */
-			if (drawoct & (1 << startoct)) drawoct &= 255 - (1 << startoct);		
-			else						   drawoct |= (1 << startoct);
+			if (drawoct & (1 << startoct))
+				drawoct &= 255 - (1 << startoct);
+			else
+				drawoct |= (1 << startoct);
 		}
 		if (stopval_end == cx) {
-			if (drawoct & (1 << endoct)) drawoct &= 255 - (1 << endoct);
-			else						 drawoct |= (1 << endoct);
+			if (drawoct & (1 << endoct))
+				drawoct &= 255 - (1 << endoct);
+			else
+				drawoct |= (1 << endoct);
 		}
 
 		/*
@@ -1430,9 +1427,9 @@ int arcRGBA(SDL_Renderer * renderer, Sint16 x, Sint16 y, Sint16 rad, Sint16 star
 
 \returns Returns 0 on success, -1 on failure.
 */
-int aacircleColor(SDL_Renderer * renderer, Sint16 x, Sint16 y, Sint16 rad, Uint32 color)
+int aacircleColor(SDL_Renderer *renderer, Sint16 x, Sint16 y, Sint16 rad, Uint32 color)
 {
-	Uint8 *c = (Uint8 *)&color; 
+	Uint8 *c = (Uint8 *)&color;
 	return aaellipseRGBA(renderer, x, y, rad, rad, c[0], c[1], c[2], c[3]);
 }
 
@@ -1450,7 +1447,7 @@ int aacircleColor(SDL_Renderer * renderer, Sint16 x, Sint16 y, Sint16 rad, Uint3
 
 \returns Returns 0 on success, -1 on failure.
 */
-int aacircleRGBA(SDL_Renderer * renderer, Sint16 x, Sint16 y, Sint16 rad, Uint8 r, Uint8 g, Uint8 b, Uint8 a)
+int aacircleRGBA(SDL_Renderer *renderer, Sint16 x, Sint16 y, Sint16 rad, Uint8 r, Uint8 g, Uint8 b, Uint8 a)
 {
 	/*
 	* Draw 
@@ -1472,7 +1469,7 @@ int aacircleRGBA(SDL_Renderer * renderer, Sint16 x, Sint16 y, Sint16 rad, Uint8 
 
 \returns Returns 0 on success, -1 on failure.
 */
-int _drawQuadrants(SDL_Renderer * renderer,  Sint16 x, Sint16 y, Sint16 dx, Sint16 dy, Sint32 f)
+int _drawQuadrants(SDL_Renderer *renderer, Sint16 x, Sint16 y, Sint16 dx, Sint16 dy, Sint32 f)
 {
 	int result = 0;
 	Sint16 xpdx, xmdx;
@@ -1491,19 +1488,19 @@ int _drawQuadrants(SDL_Renderer * renderer,  Sint16 x, Sint16 y, Sint16 dx, Sint
 				result |= pixel(renderer, x, ymdy);
 			}
 		}
-	} else {	
+	} else {
 		xpdx = x + dx;
 		xmdx = x - dx;
 		ypdy = y + dy;
 		ymdy = y - dy;
 		if (f) {
-				result |= vline(renderer, xpdx, ymdy, ypdy);
-				result |= vline(renderer, xmdx, ymdy, ypdy);
+			result |= vline(renderer, xpdx, ymdy, ypdy);
+			result |= vline(renderer, xmdx, ymdy, ypdy);
 		} else {
-				result |= pixel(renderer, xpdx, ypdy);
-				result |= pixel(renderer, xmdx, ypdy);
-				result |= pixel(renderer, xpdx, ymdy);
-				result |= pixel(renderer, xmdx, ymdy);
+			result |= pixel(renderer, xpdx, ypdy);
+			result |= pixel(renderer, xmdx, ypdy);
+			result |= pixel(renderer, xpdx, ymdy);
+			result |= pixel(renderer, xmdx, ymdy);
 		}
 	}
 
@@ -1526,16 +1523,16 @@ int _drawQuadrants(SDL_Renderer * renderer,  Sint16 x, Sint16 y, Sint16 dx, Sint
 
 \returns Returns 0 on success, -1 on failure.
 */
-#define DEFAULT_ELLIPSE_OVERSCAN	4
-int _ellipseRGBA(SDL_Renderer * renderer, Sint16 x, Sint16 y, Sint16 rx, Sint16 ry, Uint8 r, Uint8 g, Uint8 b, Uint8 a, Sint32 f)
+#define DEFAULT_ELLIPSE_OVERSCAN 4
+int _ellipseRGBA(SDL_Renderer *renderer, Sint16 x, Sint16 y, Sint16 rx, Sint16 ry, Uint8 r, Uint8 g, Uint8 b, Uint8 a, Sint32 f)
 {
 	int result;
 	Sint32 rxi, ryi;
-	Sint32 rx2, ry2, rx22, ry22; 
-    Sint32 error;
-    Sint32 curX, curY, curXp1, curYm1;
+	Sint32 rx2, ry2, rx22, ry22;
+	Sint32 error;
+	Sint32 curX, curY, curXp1, curYm1;
 	Sint32 scrX, scrY, oldX, oldY;
-    Sint32 deltaX, deltaY;
+	Sint32 deltaX, deltaY;
 	Sint32 ellipseOverscan;
 
 	/*
@@ -1566,22 +1563,17 @@ int _ellipseRGBA(SDL_Renderer * renderer, Sint16 x, Sint16 y, Sint16 rx, Sint16 
 			return (hline(renderer, x - rx, x + rx, y));
 		}
 	}
-	
+
 	/*
  	 * Adjust overscan 
 	 */
 	rxi = rx;
 	ryi = ry;
-	if (rxi >= 512 || ryi >= 512)
-	{
+	if (rxi >= 512 || ryi >= 512) {
 		ellipseOverscan = DEFAULT_ELLIPSE_OVERSCAN / 4;
-	} 
-	else if (rxi >= 256 || ryi >= 256)
-	{
+	} else if (rxi >= 256 || ryi >= 256) {
 		ellipseOverscan = DEFAULT_ELLIPSE_OVERSCAN / 2;
-	}
-	else
-	{
+	} else {
 		ellipseOverscan = DEFAULT_ELLIPSE_OVERSCAN / 1;
 	}
 
@@ -1597,78 +1589,73 @@ int _ellipseRGBA(SDL_Renderer * renderer, Sint16 x, Sint16 y, Sint16 rx, Sint16 
 	ryi *= ellipseOverscan;
 	rx2 = rxi * rxi;
 	rx22 = rx2 + rx2;
-    ry2 = ryi * ryi;
+	ry2 = ryi * ryi;
 	ry22 = ry2 + ry2;
-    curX = 0;
-    curY = ryi;
-    deltaX = 0;
-    deltaY = rx22 * curY;
- 
-	/* Points in segment 1 */ 
-    error = ry2 - rx2 * ryi + rx2 / 4;
-    while (deltaX <= deltaY)
-    {
-          curX++;
-          deltaX += ry22;
- 
-          error +=  deltaX + ry2; 
-          if (error >= 0)
-          {
-               curY--;
-               deltaY -= rx22; 
-               error -= deltaY;
-          }
+	curX = 0;
+	curY = ryi;
+	deltaX = 0;
+	deltaY = rx22 * curY;
 
-		  scrX = curX / ellipseOverscan;
-		  scrY = curY / ellipseOverscan;
-		  if ((scrX != oldX && scrY == oldY) || (scrX != oldX && scrY != oldY)) {
+	/* Points in segment 1 */
+	error = ry2 - rx2 * ryi + rx2 / 4;
+	while (deltaX <= deltaY) {
+		curX++;
+		deltaX += ry22;
+
+		error += deltaX + ry2;
+		if (error >= 0) {
+			curY--;
+			deltaY -= rx22;
+			error -= deltaY;
+		}
+
+		scrX = curX / ellipseOverscan;
+		scrY = curY / ellipseOverscan;
+		if ((scrX != oldX && scrY == oldY) || (scrX != oldX && scrY != oldY)) {
 			result |= _drawQuadrants(renderer, x, y, scrX, scrY, f);
 			oldX = scrX;
 			oldY = scrY;
-		  }
-    }
+		}
+	}
 
 	/* Points in segment 2 */
-	if (curY > 0) 
-	{
+	if (curY > 0) {
 		curXp1 = curX + 1;
 		curYm1 = curY - 1;
 		error = ry2 * curX * curXp1 + ((ry2 + 3) / 4) + rx2 * curYm1 * curYm1 - rx2 * ry2;
-		while (curY > 0)
-		{
+		while (curY > 0) {
 			curY--;
 			deltaY -= rx22;
 
 			error += rx2;
 			error -= deltaY;
- 
-			if (error <= 0) 
-			{
-               curX++;
-               deltaX += ry22;
-               error += deltaX;
+
+			if (error <= 0) {
+				curX++;
+				deltaX += ry22;
+				error += deltaX;
 			}
 
-		    scrX = curX / ellipseOverscan;
-		    scrY = curY / ellipseOverscan;
-		    if ((scrX != oldX && scrY == oldY) || (scrX != oldX && scrY != oldY)) {
+			scrX = curX / ellipseOverscan;
+			scrY = curY / ellipseOverscan;
+			if ((scrX != oldX && scrY == oldY) || (scrX != oldX && scrY != oldY)) {
 				oldY--;
-				for (;oldY >= scrY; oldY--) {
+				for (; oldY >= scrY; oldY--) {
 					result |= _drawQuadrants(renderer, x, y, scrX, oldY, f);
 					/* prevent overdraw */
 					if (f) {
 						oldY = scrY - 1;
 					}
 				}
-  				oldX = scrX;
+				oldX = scrX;
 				oldY = scrY;
-		    }		
+			}
 		}
 
 		/* Remaining points in vertical */
 		if (!f) {
 			oldY--;
-			for (;oldY >= 0; oldY--) {
+			for (; oldY >= 0; oldY--) {
 				result |= _drawQuadrants(renderer, x, y, scrX, oldY, f);
 			}
 		}
@@ -1689,9 +1676,9 @@ int _ellipseRGBA(SDL_Renderer * renderer, Sint16 x, Sint16 y, Sint16 rx, Sint16 
 
 \returns Returns 0 on success, -1 on failure.
 */
-int ellipseColor(SDL_Renderer * renderer, Sint16 x, Sint16 y, Sint16 rx, Sint16 ry, Uint32 color)
+int ellipseColor(SDL_Renderer *renderer, Sint16 x, Sint16 y, Sint16 rx, Sint16 ry, Uint32 color)
 {
-	Uint8 *c = (Uint8 *)&color; 
+	Uint8 *c = (Uint8 *)&color;
 	return _ellipseRGBA(renderer, x, y, rx, ry, c[0], c[1], c[2], c[3], 0);
 }
 
@@ -1710,7 +1697,7 @@ int ellipseColor(SDL_Renderer * renderer, Sint16 x, Sint16 y, Sint16 rx, Sint16 
 
 \returns Returns 0 on success, -1 on failure.
 */
-int ellipseRGBA(SDL_Renderer * renderer, Sint16 x, Sint16 y, Sint16 rx, Sint16 ry, Uint8 r, Uint8 g, Uint8 b, Uint8 a)
+int ellipseRGBA(SDL_Renderer *renderer, Sint16 x, Sint16 y, Sint16 rx, Sint16 ry, Uint8 r, Uint8 g, Uint8 b, Uint8 a)
 {
 	return _ellipseRGBA(renderer, x, y, rx, ry, r, g, b, a, 0);
 }
@@ -1728,9 +1715,9 @@ int ellipseRGBA(SDL_Renderer * renderer, Sint16 x, Sint16 y, Sint16 rx, Sint16 r
 
 \returns Returns 0 on success, -1 on failure.
 */
-int filledCircleColor(SDL_Renderer * renderer, Sint16 x, Sint16 y, Sint16 rad, Uint32 color)
+int filledCircleColor(SDL_Renderer *renderer, Sint16 x, Sint16 y, Sint16 rad, Uint32 color)
 {
-	Uint8 *c = (Uint8 *)&color; 
+	Uint8 *c = (Uint8 *)&color;
 	return filledEllipseRGBA(renderer, x, y, rad, rad, c[0], c[1], c[2], c[3]);
 }
 
@@ -1748,9 +1735,9 @@ int filledCircleColor(SDL_Renderer * renderer, Sint16 x, Sint16 y, Sint16 rad, U
 
 \returns Returns 0 on success, -1 on failure.
 */
-int filledCircleRGBA(SDL_Renderer * renderer, Sint16 x, Sint16 y, Sint16 rad, Uint8 r, Uint8 g, Uint8 b, Uint8 a)
+int filledCircleRGBA(SDL_Renderer *renderer, Sint16 x, Sint16 y, Sint16 rad, Uint8 r, Uint8 g, Uint8 b, Uint8 a)
 {
-	return _ellipseRGBA(renderer, x, y, rad, rad, r, g ,b, a, 1);
+	return _ellipseRGBA(renderer, x, y, rad, rad, r, g, b, a, 1);
 }
 
 
@@ -1768,9 +1755,9 @@ int filledCircleRGBA(SDL_Renderer * renderer, Sint16 x, Sint16 y, Sint16 rad, Ui
 
 \returns Returns 0 on success, -1 on failure.
 */
-int aaellipseColor(SDL_Renderer * renderer, Sint16 x, Sint16 y, Sint16 rx, Sint16 ry, Uint32 color)
+int aaellipseColor(SDL_Renderer *renderer, Sint16 x, Sint16 y, Sint16 rx, Sint16 ry, Uint32 color)
 {
-	Uint8 *c = (Uint8 *)&color; 
+	Uint8 *c = (Uint8 *)&color;
 	return aaellipseRGBA(renderer, x, y, rx, ry, c[0], c[1], c[2], c[3]);
 }
 
@@ -1789,7 +1776,7 @@ int aaellipseColor(SDL_Renderer * renderer, Sint16 x, Sint16 y, Sint16 rx, Sint1
 
 \returns Returns 0 on success, -1 on failure.
 */
-int aaellipseRGBA(SDL_Renderer * renderer, Sint16 x, Sint16 y, Sint16 rx, Sint16 ry, Uint8 r, Uint8 g, Uint8 b, Uint8 a)
+int aaellipseRGBA(SDL_Renderer *renderer, Sint16 x, Sint16 y, Sint16 rx, Sint16 ry, Uint8 r, Uint8 g, Uint8 b, Uint8 a)
 {
 	int result;
 	int i;
@@ -1832,7 +1819,7 @@ int aaellipseRGBA(SDL_Renderer * renderer, Sint16 x, Sint16 y, Sint16 rx, Sint16
 	yc2 = 2 * y;
 
 	sab = sqrt((double)(a2 + b2));
-	od = (Sint16)lrint(sab*0.01) + 1; /* introduce some overdraw */
+	od = (Sint16)lrint(sab * 0.01) + 1; /* introduce some overdraw */
 	dxt = (Sint16)lrint((double)a2 / sab) + od;
 
 	t = 0;
@@ -1878,7 +1865,7 @@ int aaellipseRGBA(SDL_Renderer * renderer, Sint16 x, Sint16 y, Sint16 rx, Sint16
 
 		/* Calculate alpha */
 		if (s != 0) {
-			cp = (float) abs(d) / (float) abs(s);
+			cp = (float)abs(d) / (float)abs(s);
 			if (cp > 1.0) {
 				cp = 1.0;
 			}
@@ -1887,7 +1874,7 @@ int aaellipseRGBA(SDL_Renderer * renderer, Sint16 x, Sint16 y, Sint16 rx, Sint16
 		}
 
 		/* Calculate weights */
-		weight = (Uint8) (cp * 255);
+		weight = (Uint8)(cp * 255);
 		iweight = 255 - weight;
 
 		/* Upper half */
@@ -1909,7 +1896,7 @@ int aaellipseRGBA(SDL_Renderer * renderer, Sint16 x, Sint16 y, Sint16 rx, Sint16
 	}
 
 	/* Replaces original approximation code dyt = abs(yp - yc); */
-	dyt = (Sint16)lrint((double)b2 / sab ) + od;    
+	dyt = (Sint16)lrint((double)b2 / sab) + od;
 
 	for (i = 1; i <= dyt; i++) {
 		yp++;
@@ -1937,7 +1924,7 @@ int aaellipseRGBA(SDL_Renderer * renderer, Sint16 x, Sint16 y, Sint16 rx, Sint16
 
 		/* Calculate alpha */
 		if (t != 0) {
-			cp = (float) abs(d) / (float) abs(t);
+			cp = (float)abs(d) / (float)abs(t);
 			if (cp > 1.0) {
 				cp = 1.0;
 			}
@@ -1946,7 +1933,7 @@ int aaellipseRGBA(SDL_Renderer * renderer, Sint16 x, Sint16 y, Sint16 rx, Sint16
 		}
 
 		/* Calculate weight */
-		weight = (Uint8) (cp * 255);
+		weight = (Uint8)(cp * 255);
 		iweight = 255 - weight;
 
 		/* Left half */
@@ -1964,7 +1951,7 @@ int aaellipseRGBA(SDL_Renderer * renderer, Sint16 x, Sint16 y, Sint16 rx, Sint16
 		result |= pixelRGBAWeight(renderer, xx, yp, r, g, b, a, weight);
 
 		result |= pixelRGBAWeight(renderer, xs, yy, r, g, b, a, weight);
-		result |= pixelRGBAWeight(renderer, xx, yy, r, g, b, a, weight);		
+		result |= pixelRGBAWeight(renderer, xx, yy, r, g, b, a, weight);
 	}
 
 	return (result);
@@ -1984,9 +1971,9 @@ int aaellipseRGBA(SDL_Renderer * renderer, Sint16 x, Sint16 y, Sint16 rx, Sint16
 
 \returns Returns 0 on success, -1 on failure.
 */
-int filledEllipseColor(SDL_Renderer * renderer, Sint16 x, Sint16 y, Sint16 rx, Sint16 ry, Uint32 color)
+int filledEllipseColor(SDL_Renderer *renderer, Sint16 x, Sint16 y, Sint16 rx, Sint16 ry, Uint32 color)
 {
-	Uint8 *c = (Uint8 *)&color; 
+	Uint8 *c = (Uint8 *)&color;
 	return _ellipseRGBA(renderer, x, y, rx, ry, c[0], c[1], c[2], c[3], 1);
 }
 
@@ -2005,7 +1992,7 @@ int filledEllipseColor(SDL_Renderer * renderer, Sint16 x, Sint16 y, Sint16 rx, S
 
 \returns Returns 0 on success, -1 on failure.
 */
-int filledEllipseRGBA(SDL_Renderer * renderer, Sint16 x, Sint16 y, Sint16 rx, Sint16 ry, Uint8 r, Uint8 g, Uint8 b, Uint8 a)
+int filledEllipseRGBA(SDL_Renderer *renderer, Sint16 x, Sint16 y, Sint16 rx, Sint16 ry, Uint8 r, Uint8 g, Uint8 b, Uint8 a)
 {
 	return _ellipseRGBA(renderer, x, y, rx, ry, r, g, b, a, 1);
 }
@@ -2032,7 +2019,7 @@ Note: Determines vertex array and uses polygon or filledPolygon drawing routines
 \returns Returns 0 on success, -1 on failure.
 */
 /* TODO: rewrite algorithm; pie is not always accurate */
-int _pieRGBA(SDL_Renderer * renderer, Sint16 x, Sint16 y, Sint16 rad, Sint16 start, Sint16 end,  Uint8 r, Uint8 g, Uint8 b, Uint8 a, Uint8 filled)
+int _pieRGBA(SDL_Renderer *renderer, Sint16 x, Sint16 y, Sint16 rad, Sint16 start, Sint16 end, Uint8 r, Uint8 g, Uint8 b, Uint8 a, Uint8 filled)
 {
 	int result;
 	double angle, start_angle, end_angle;
@@ -2064,10 +2051,10 @@ int _pieRGBA(SDL_Renderer * renderer, Sint16 x, Sint16 y, Sint16 rad, Sint16 sta
 	/*
 	* Variable setup 
 	*/
-	dr = (double) rad;
+	dr = (double)rad;
 	deltaAngle = 3.0 / dr;
-	start_angle = (double) start *(2.0 * M_PI / 360.0);
-	end_angle = (double) end *(2.0 * M_PI / 360.0);
+	start_angle = (double)start * (2.0 * M_PI / 360.0);
+	end_angle = (double)end * (2.0 * M_PI / 360.0);
 	if (start > end) {
 		end_angle += (2.0 * M_PI);
 	}
@@ -2083,7 +2070,7 @@ int _pieRGBA(SDL_Renderer * renderer, Sint16 x, Sint16 y, Sint16 rad, Sint16 sta
 	}
 
 	/* Allocate combined vertex array */
-	vx = vy = (Sint16 *) malloc(2 * sizeof(Uint16) * numpoints);
+	vx = vy = (Sint16 *)malloc(2 * sizeof(Uint16) * numpoints);
 	if (vx == NULL) {
 		return (-1);
 	}
@@ -2097,26 +2084,22 @@ int _pieRGBA(SDL_Renderer * renderer, Sint16 x, Sint16 y, Sint16 rad, Sint16 sta
 
 	/* First vertex */
 	angle = start_angle;
-	vx[1] = x + (int) (dr * cos(angle));
-	vy[1] = y + (int) (dr * sin(angle));
+	vx[1] = x + (int)(dr * cos(angle));
+	vy[1] = y + (int)(dr * sin(angle));
 
-	if (numpoints<3)
-	{
+	if (numpoints < 3) {
 		result = lineRGBA(renderer, vx[0], vy[0], vx[1], vy[1], r, g, b, a);
-	}
-	else
-	{
+	} else {
 		/* Calculate other vertices */
 		i = 2;
 		angle = start_angle;
 		while (angle < end_angle) {
 			angle += deltaAngle;
-			if (angle>end_angle)
-			{
+			if (angle > end_angle) {
 				angle = end_angle;
 			}
-			vx[i] = x + (int) (dr * cos(angle));
-			vy[i] = y + (int) (dr * sin(angle));
+			vx[i] = x + (int)(dr * cos(angle));
+			vy[i] = y + (int)(dr * sin(angle));
 			i++;
 		}
 
@@ -2147,10 +2130,10 @@ int _pieRGBA(SDL_Renderer * renderer, Sint16 x, Sint16 y, Sint16 rad, Sint16 sta
 
 \returns Returns 0 on success, -1 on failure.
 */
-int pieColor(SDL_Renderer * renderer, Sint16 x, Sint16 y, Sint16 rad, 
-	Sint16 start, Sint16 end, Uint32 color) 
+int pieColor(SDL_Renderer *renderer, Sint16 x, Sint16 y, Sint16 rad,
+	Sint16 start, Sint16 end, Uint32 color)
 {
-	Uint8 *c = (Uint8 *)&color; 
+	Uint8 *c = (Uint8 *)&color;
 	return _pieRGBA(renderer, x, y, rad, start, end, c[0], c[1], c[2], c[3], 0);
 }
 
@@ -2170,7 +2153,7 @@ int pieColor(SDL_Renderer * renderer, Sint16 x, Sint16 y, Sint16 rad,
 
 \returns Returns 0 on success, -1 on failure.
 */
-int pieRGBA(SDL_Renderer * renderer, Sint16 x, Sint16 y, Sint16 rad,
+int pieRGBA(SDL_Renderer *renderer, Sint16 x, Sint16 y, Sint16 rad,
 	Sint16 start, Sint16 end, Uint8 r, Uint8 g, Uint8 b, Uint8 a)
 {
 	return _pieRGBA(renderer, x, y, rad, start, end, r, g, b, a, 0);
@@ -2189,9 +2172,9 @@ int pieRGBA(SDL_Renderer * renderer, Sint16 x, Sint16 y, Sint16 rad,
 
 \returns Returns 0 on success, -1 on failure.
 */
-int filledPieColor(SDL_Renderer * renderer, Sint16 x, Sint16 y, Sint16 rad, Sint16 start, Sint16 end, Uint32 color)
+int filledPieColor(SDL_Renderer *renderer, Sint16 x, Sint16 y, Sint16 rad, Sint16 start, Sint16 end, Uint32 color)
 {
-	Uint8 *c = (Uint8 *)&color; 
+	Uint8 *c = (Uint8 *)&color;
 	return _pieRGBA(renderer, x, y, rad, start, end, c[0], c[1], c[2], c[3], 1);
 }
 
@@ -2211,7 +2194,7 @@ int filledPieColor(SDL_Renderer * renderer, Sint16 x, Sint16 y, Sint16 rad, Sint
 
 \returns Returns 0 on success, -1 on failure.
 */
-int filledPieRGBA(SDL_Renderer * renderer, Sint16 x, Sint16 y, Sint16 rad,
+int filledPieRGBA(SDL_Renderer *renderer, Sint16 x, Sint16 y, Sint16 rad,
 	Sint16 start, Sint16 end, Uint8 r, Uint8 g, Uint8 b, Uint8 a)
 {
 	return _pieRGBA(renderer, x, y, rad, start, end, r, g, b, a, 1);
@@ -2235,19 +2218,19 @@ Note: Creates vertex array and uses polygon routine to render.
 
 \returns Returns 0 on success, -1 on failure.
 */
-int trigonColor(SDL_Renderer * renderer, Sint16 x1, Sint16 y1, Sint16 x2, Sint16 y2, Sint16 x3, Sint16 y3, Uint32 color)
+int trigonColor(SDL_Renderer *renderer, Sint16 x1, Sint16 y1, Sint16 x2, Sint16 y2, Sint16 x3, Sint16 y3, Uint32 color)
 {
-	Sint16 vx[3]; 
+	Sint16 vx[3];
 	Sint16 vy[3];
 
-	vx[0]=x1;
-	vx[1]=x2;
-	vx[2]=x3;
-	vy[0]=y1;
-	vy[1]=y2;
-	vy[2]=y3;
+	vx[0] = x1;
+	vx[1] = x2;
+	vx[2] = x3;
+	vy[0] = y1;
+	vy[1] = y2;
+	vy[2] = y3;
 
-	return(polygonColor(renderer,vx,vy,3,color));
+	return (polygonColor(renderer, vx, vy, 3, color));
 }
 
 /*!
@@ -2267,21 +2250,21 @@ int trigonColor(SDL_Renderer * renderer, Sint16 x1, Sint16 y1, Sint16 x2, Sint16
 
 \returns Returns 0 on success, -1 on failure.
 */
-int trigonRGBA(SDL_Renderer * renderer, Sint16 x1, Sint16 y1, Sint16 x2, Sint16 y2, Sint16 x3, Sint16 y3,
+int trigonRGBA(SDL_Renderer *renderer, Sint16 x1, Sint16 y1, Sint16 x2, Sint16 y2, Sint16 x3, Sint16 y3,
 	Uint8 r, Uint8 g, Uint8 b, Uint8 a)
 {
-	Sint16 vx[3]; 
+	Sint16 vx[3];
 	Sint16 vy[3];
 
-	vx[0]=x1;
-	vx[1]=x2;
-	vx[2]=x3;
-	vy[0]=y1;
-	vy[1]=y2;
-	vy[2]=y3;
+	vx[0] = x1;
+	vx[1] = x2;
+	vx[2] = x3;
+	vy[0] = y1;
+	vy[1] = y2;
+	vy[2] = y3;
 
-	return(polygonRGBA(renderer,vx,vy,3,r,g,b,a));
-}				 
+	return (polygonRGBA(renderer, vx, vy, 3, r, g, b, a));
+}
 
 /* ------ AA-Trigon */
 
@@ -2301,19 +2284,19 @@ Note: Creates vertex array and uses aapolygon routine to render.
 
 \returns Returns 0 on success, -1 on failure.
 */
-int aatrigonColor(SDL_Renderer * renderer, Sint16 x1, Sint16 y1, Sint16 x2, Sint16 y2, Sint16 x3, Sint16 y3, Uint32 color)
+int aatrigonColor(SDL_Renderer *renderer, Sint16 x1, Sint16 y1, Sint16 x2, Sint16 y2, Sint16 x3, Sint16 y3, Uint32 color)
 {
-	Sint16 vx[3]; 
+	Sint16 vx[3];
 	Sint16 vy[3];
 
-	vx[0]=x1;
-	vx[1]=x2;
-	vx[2]=x3;
-	vy[0]=y1;
-	vy[1]=y2;
-	vy[2]=y3;
+	vx[0] = x1;
+	vx[1] = x2;
+	vx[2] = x3;
+	vy[0] = y1;
+	vy[1] = y2;
+	vy[2] = y3;
 
-	return(aapolygonColor(renderer,vx,vy,3,color));
+	return (aapolygonColor(renderer, vx, vy, 3, color));
 }
 
 /*!
@@ -2333,21 +2316,21 @@ int aatrigonColor(SDL_Renderer * renderer, Sint16 x1, Sint16 y1, Sint16 x2, Sint
 
 \returns Returns 0 on success, -1 on failure.
 */
-int aatrigonRGBA(SDL_Renderer * renderer,  Sint16 x1, Sint16 y1, Sint16 x2, Sint16 y2, Sint16 x3, Sint16 y3,
+int aatrigonRGBA(SDL_Renderer *renderer, Sint16 x1, Sint16 y1, Sint16 x2, Sint16 y2, Sint16 x3, Sint16 y3,
 	Uint8 r, Uint8 g, Uint8 b, Uint8 a)
 {
-	Sint16 vx[3]; 
+	Sint16 vx[3];
 	Sint16 vy[3];
 
-	vx[0]=x1;
-	vx[1]=x2;
-	vx[2]=x3;
-	vy[0]=y1;
-	vy[1]=y2;
-	vy[2]=y3;
+	vx[0] = x1;
+	vx[1] = x2;
+	vx[2] = x3;
+	vy[0] = y1;
+	vy[1] = y2;
+	vy[2] = y3;
 
-	return(aapolygonRGBA(renderer,vx,vy,3,r,g,b,a));
-}				   
+	return (aapolygonRGBA(renderer, vx, vy, 3, r, g, b, a));
+}
 
 /* ------ Filled Trigon */
 
@@ -2367,19 +2350,19 @@ Note: Creates vertex array and uses aapolygon routine to render.
 
 \returns Returns 0 on success, -1 on failure.
 */
-int filledTrigonColor(SDL_Renderer * renderer, Sint16 x1, Sint16 y1, Sint16 x2, Sint16 y2, Sint16 x3, Sint16 y3, Uint32 color)
+int filledTrigonColor(SDL_Renderer *renderer, Sint16 x1, Sint16 y1, Sint16 x2, Sint16 y2, Sint16 x3, Sint16 y3, Uint32 color)
 {
-	Sint16 vx[3]; 
+	Sint16 vx[3];
 	Sint16 vy[3];
 
-	vx[0]=x1;
-	vx[1]=x2;
-	vx[2]=x3;
-	vy[0]=y1;
-	vy[1]=y2;
-	vy[2]=y3;
+	vx[0] = x1;
+	vx[1] = x2;
+	vx[2] = x3;
+	vy[0] = y1;
+	vy[1] = y2;
+	vy[2] = y3;
 
-	return(filledPolygonColor(renderer,vx,vy,3,color));
+	return (filledPolygonColor(renderer, vx, vy, 3, color));
 }
 
 /*!
@@ -2401,20 +2384,20 @@ Note: Creates vertex array and uses aapolygon routine to render.
 
 \returns Returns 0 on success, -1 on failure.
 */
-int filledTrigonRGBA(SDL_Renderer * renderer, Sint16 x1, Sint16 y1, Sint16 x2, Sint16 y2, Sint16 x3, Sint16 y3,
+int filledTrigonRGBA(SDL_Renderer *renderer, Sint16 x1, Sint16 y1, Sint16 x2, Sint16 y2, Sint16 x3, Sint16 y3,
 	Uint8 r, Uint8 g, Uint8 b, Uint8 a)
 {
-	Sint16 vx[3]; 
+	Sint16 vx[3];
 	Sint16 vy[3];
 
-	vx[0]=x1;
-	vx[1]=x2;
-	vx[2]=x3;
-	vy[0]=y1;
-	vy[1]=y2;
-	vy[2]=y3;
+	vx[0] = x1;
+	vx[1] = x2;
+	vx[2] = x3;
+	vy[0] = y1;
+	vy[1] = y2;
+	vy[2] = y3;
 
-	return(filledPolygonRGBA(renderer,vx,vy,3,r,g,b,a));
+	return (filledPolygonRGBA(renderer, vx, vy, 3, r, g, b, a));
 }
 
 /* ---- Polygon */
@@ -2430,9 +2413,9 @@ int filledTrigonRGBA(SDL_Renderer * renderer, Sint16 x1, Sint16 y1, Sint16 x2, S
 
 \returns Returns 0 on success, -1 on failure.
 */
-int polygonColor(SDL_Renderer * renderer, const Sint16 * vx, const Sint16 * vy, int n, Uint32 color)
+int polygonColor(SDL_Renderer *renderer, const Sint16 *vx, const Sint16 *vy, int n, Uint32 color)
 {
-	Uint8 *c = (Uint8 *)&color; 
+	Uint8 *c = (Uint8 *)&color;
 	return polygonRGBA(renderer, vx, vy, n, c[0], c[1], c[2], c[3]);
 }
 
@@ -2446,14 +2429,14 @@ int polygonColor(SDL_Renderer * renderer, const Sint16 * vx, const Sint16 * vy, 
 
 \returns Returns 0 on success, -1 on failure.
 */
-int polygon(SDL_Renderer * renderer, const Sint16 * vx, const Sint16 * vy, int n)
+int polygon(SDL_Renderer *renderer, const Sint16 *vx, const Sint16 *vy, int n)
 {
 	/*
 	* Draw 
 	*/
 	int result = 0;
 	int i, nn;
-	SDL_Point* points;
+	SDL_Point *points;
 
 	/*
 	* Vertex array NULL check 
@@ -2476,13 +2459,11 @@ int polygon(SDL_Renderer * renderer, const Sint16 * vx, const Sint16 * vy, int n
 	* Create array of points
 	*/
 	nn = n + 1;
-	points = (SDL_Point*)malloc(sizeof(SDL_Point) * nn);
-	if (points == NULL)
-	{
+	points = (SDL_Point *)malloc(sizeof(SDL_Point) * nn);
+	if (points == NULL) {
 		return -1;
 	}
-	for (i=0; i<n; i++)
-	{
+	for (i = 0; i < n; i++) {
 		points[i].x = vx[i];
 		points[i].y = vy[i];
 	}
@@ -2512,7 +2493,7 @@ int polygon(SDL_Renderer * renderer, const Sint16 * vx, const Sint16 * vy, int n
 
 \returns Returns 0 on success, -1 on failure.
 */
-int polygonRGBA(SDL_Renderer * renderer, const Sint16 * vx, const Sint16 * vy, int n, Uint8 r, Uint8 g, Uint8 b, Uint8 a)
+int polygonRGBA(SDL_Renderer *renderer, const Sint16 *vx, const Sint16 *vy, int n, Uint8 r, Uint8 g, Uint8 b, Uint8 a)
 {
 	/*
 	* Draw 
@@ -2550,7 +2531,7 @@ int polygonRGBA(SDL_Renderer * renderer, const Sint16 * vx, const Sint16 * vy, i
 	*/
 	result = 0;
 	result |= SDL_SetRenderDrawBlendMode(renderer, (a == 255) ? SDL_BLENDMODE_NONE : SDL_BLENDMODE_BLEND);
-	result |= SDL_SetRenderDrawColor(renderer, r, g, b, a);	
+	result |= SDL_SetRenderDrawColor(renderer, r, g, b, a);
 
 	/*
 	* Draw 
@@ -2573,9 +2554,9 @@ int polygonRGBA(SDL_Renderer * renderer, const Sint16 * vx, const Sint16 * vy, i
 
 \returns Returns 0 on success, -1 on failure.
 */
-int aapolygonColor(SDL_Renderer * renderer, const Sint16 * vx, const Sint16 * vy, int n, Uint32 color)
+int aapolygonColor(SDL_Renderer *renderer, const Sint16 *vx, const Sint16 *vy, int n, Uint32 color)
 {
-	Uint8 *c = (Uint8 *)&color; 
+	Uint8 *c = (Uint8 *)&color;
 	return aapolygonRGBA(renderer, vx, vy, n, c[0], c[1], c[2], c[3]);
 }
 
@@ -2593,7 +2574,7 @@ int aapolygonColor(SDL_Renderer * renderer, const Sint16 * vx, const Sint16 * vy
 
 \returns Returns 0 on success, -1 on failure.
 */
-int aapolygonRGBA(SDL_Renderer * renderer, const Sint16 * vx, const Sint16 * vy, int n, Uint8 r, Uint8 g, Uint8 b, Uint8 a)
+int aapolygonRGBA(SDL_Renderer *renderer, const Sint16 *vx, const Sint16 *vy, int n, Uint8 r, Uint8 g, Uint8 b, Uint8 a)
 {
 	int result;
 	int i;
@@ -2653,7 +2634,7 @@ int aapolygonRGBA(SDL_Renderer * renderer, const Sint16 * vx, const Sint16 * vy,
 */
 int _gfxPrimitivesCompareInt(const void *a, const void *b)
 {
-	return (*(const int *) a) - (*(const int *) b);
+	return (*(const int *)a) - (*(const int *)b);
 }
 
 /*!
@@ -2688,7 +2669,7 @@ Note: The last two parameters are optional; but are required for multithreaded o
 
 \returns Returns 0 on success, -1 on failure.
 */
-int filledPolygonRGBAMT(SDL_Renderer * renderer, const Sint16 * vx, const Sint16 * vy, int n, Uint8 r, Uint8 g, Uint8 b, Uint8 a, int **polyInts, int *polyAllocated)
+int filledPolygonRGBAMT(SDL_Renderer *renderer, const Sint16 *vx, const Sint16 *vy, int n, Uint8 r, Uint8 g, Uint8 b, Uint8 a, int **polyInts, int *polyAllocated)
 {
 	int result;
 	int i;
@@ -2722,7 +2703,7 @@ int filledPolygonRGBAMT(SDL_Renderer * renderer, const Sint16 * vx, const Sint16
 	/*
 	* Map polygon cache  
 	*/
-	if ((polyInts==NULL) || (polyAllocated==NULL)) {
+	if ((polyInts == NULL) || (polyAllocated == NULL)) {
 		/* Use global cache */
 		gfxPrimitivesPolyInts = gfxPrimitivesPolyIntsGlobal;
 		gfxPrimitivesPolyAllocated = gfxPrimitivesPolyAllocatedGlobal;
@@ -2736,11 +2717,11 @@ int filledPolygonRGBAMT(SDL_Renderer * renderer, const Sint16 * vx, const Sint16
 	* Allocate temp array, only grow array 
 	*/
 	if (!gfxPrimitivesPolyAllocated) {
-		gfxPrimitivesPolyInts = (int *) malloc(sizeof(int) * n);
+		gfxPrimitivesPolyInts = (int *)malloc(sizeof(int) * n);
 		gfxPrimitivesPolyAllocated = n;
 	} else {
 		if (gfxPrimitivesPolyAllocated < n) {
-			gfxPrimitivesPolyIntsNew = (int *) realloc(gfxPrimitivesPolyInts, sizeof(int) * n);
+			gfxPrimitivesPolyIntsNew = (int *)realloc(gfxPrimitivesPolyInts, sizeof(int) * n);
 			if (!gfxPrimitivesPolyIntsNew) {
 				if (!gfxPrimitivesPolyInts) {
 					free(gfxPrimitivesPolyInts);
@@ -2757,15 +2738,15 @@ int filledPolygonRGBAMT(SDL_Renderer * renderer, const Sint16 * vx, const Sint16
 	/*
 	* Check temp array
 	*/
-	if (gfxPrimitivesPolyInts==NULL) {        
+	if (gfxPrimitivesPolyInts == NULL) {
 		gfxPrimitivesPolyAllocated = 0;
 	}
 
 	/*
 	* Update cache variables
 	*/
-	if ((polyInts==NULL) || (polyAllocated==NULL)) { 
-		gfxPrimitivesPolyIntsGlobal =  gfxPrimitivesPolyInts;
+	if ((polyInts == NULL) || (polyAllocated == NULL)) {
+		gfxPrimitivesPolyIntsGlobal = gfxPrimitivesPolyInts;
 		gfxPrimitivesPolyAllocatedGlobal = gfxPrimitivesPolyAllocated;
 	} else {
 		*polyInts = gfxPrimitivesPolyInts;
@@ -2775,8 +2756,8 @@ int filledPolygonRGBAMT(SDL_Renderer * renderer, const Sint16 * vx, const Sint16
 	/*
 	* Check temp array again
 	*/
-	if (gfxPrimitivesPolyInts==NULL) {        
-		return(-1);
+	if (gfxPrimitivesPolyInts == NULL) {
+		return (-1);
 	}
 
 	/*
@@ -2819,9 +2800,9 @@ int filledPolygonRGBAMT(SDL_Renderer * renderer, const Sint16 * vx, const Sint16
 			} else {
 				continue;
 			}
-			if ( ((y >= y1) && (y < y2)) || ((y == maxy) && (y > y1) && (y <= y2)) ) {
+			if (((y >= y1) && (y < y2)) || ((y == maxy) && (y > y1) && (y <= y2))) {
 				gfxPrimitivesPolyInts[ints++] = ((65536 * (y - y1)) / (y2 - y1)) * (x2 - x1) + (65536 * x1);
-			} 	    
+			}
 		}
 
 		qsort(gfxPrimitivesPolyInts, ints, sizeof(int), _gfxPrimitivesCompareInt);
@@ -2830,13 +2811,13 @@ int filledPolygonRGBAMT(SDL_Renderer * renderer, const Sint16 * vx, const Sint16
 		* Set color 
 		*/
 		result = 0;
-	    result |= SDL_SetRenderDrawBlendMode(renderer, (a == 255) ? SDL_BLENDMODE_NONE : SDL_BLENDMODE_BLEND);
-		result |= SDL_SetRenderDrawColor(renderer, r, g, b, a);	
+		result |= SDL_SetRenderDrawBlendMode(renderer, (a == 255) ? SDL_BLENDMODE_NONE : SDL_BLENDMODE_BLEND);
+		result |= SDL_SetRenderDrawColor(renderer, r, g, b, a);
 
 		for (i = 0; (i < ints); i += 2) {
 			xa = gfxPrimitivesPolyInts[i] + 1;
 			xa = (xa >> 16) + ((xa & 32768) >> 15);
-			xb = gfxPrimitivesPolyInts[i+1] - 1;
+			xb = gfxPrimitivesPolyInts[i + 1] - 1;
 			xb = (xb >> 16) + ((xb & 32768) >> 15);
 			result |= hline(renderer, xa, xb, y);
 		}
@@ -2856,9 +2837,9 @@ int filledPolygonRGBAMT(SDL_Renderer * renderer, const Sint16 * vx, const Sint16
 
 \returns Returns 0 on success, -1 on failure.
 */
-int filledPolygonColor(SDL_Renderer * renderer, const Sint16 * vx, const Sint16 * vy, int n, Uint32 color)
+int filledPolygonColor(SDL_Renderer *renderer, const Sint16 *vx, const Sint16 *vy, int n, Uint32 color)
 {
-	Uint8 *c = (Uint8 *)&color; 
+	Uint8 *c = (Uint8 *)&color;
 	return filledPolygonRGBAMT(renderer, vx, vy, n, c[0], c[1], c[2], c[3], NULL, NULL);
 }
 
@@ -2876,7 +2857,7 @@ int filledPolygonColor(SDL_Renderer * renderer, const Sint16 * vx, const Sint16 
 
 \returns Returns 0 on success, -1 on failure.
 */
-int filledPolygonRGBA(SDL_Renderer * renderer, const Sint16 * vx, const Sint16 * vy, int n, Uint8 r, Uint8 g, Uint8 b, Uint8 a)
+int filledPolygonRGBA(SDL_Renderer *renderer, const Sint16 *vx, const Sint16 *vy, int n, Uint8 r, Uint8 g, Uint8 b, Uint8 a)
 {
 	return filledPolygonRGBAMT(renderer, vx, vy, n, r, g, b, a, NULL, NULL);
 }
@@ -2903,10 +2884,10 @@ int _HLineTextured(SDL_Renderer *renderer, Sint16 x1, Sint16 x2, Sint16 y, SDL_T
 	Sint16 w;
 	Sint16 xtmp;
 	int result = 0;
-	int texture_x_walker;    
-	int texture_y_start;    
-	SDL_Rect source_rect,dst_rect;
-	int pixels_written,write_width;
+	int texture_x_walker;
+	int texture_y_start;
+	SDL_Rect source_rect, dst_rect;
+	int pixels_written, write_width;
 
 	/*
 	* Swap x1, x2 if required to ensure x1<=x2
@@ -2925,13 +2906,13 @@ int _HLineTextured(SDL_Renderer *renderer, Sint16 x1, Sint16 x2, Sint16 y, SDL_T
 	/*
 	* Determine where in the texture we start drawing
 	*/
-	texture_x_walker =   (x1 - texture_dx)  % texture_w;
-	if (texture_x_walker < 0){
-		texture_x_walker = texture_w + texture_x_walker ;
+	texture_x_walker = (x1 - texture_dx) % texture_w;
+	if (texture_x_walker < 0) {
+		texture_x_walker = texture_w + texture_x_walker;
 	}
 
 	texture_y_start = (y + texture_dy) % texture_h;
-	if (texture_y_start < 0){
+	if (texture_y_start < 0) {
 		texture_y_start = texture_h + texture_y_start;
 	}
 
@@ -2946,19 +2927,19 @@ int _HLineTextured(SDL_Renderer *renderer, Sint16 x1, Sint16 x2, Sint16 y, SDL_T
 
 	/* if there are enough pixels left in the current row of the texture */
 	/* draw it all at once */
-	if (w <= texture_w -texture_x_walker){
+	if (w <= texture_w - texture_x_walker) {
 		source_rect.w = w;
 		source_rect.x = texture_x_walker;
-		dst_rect.x= x1;
+		dst_rect.x = x1;
 		dst_rect.w = source_rect.w;
 		result = (SDL_RenderCopy(renderer, texture, &source_rect, &dst_rect) == 0);
-	} else { 
+	} else {
 		/* we need to draw multiple times */
 		/* draw the first segment */
-		pixels_written = texture_w  - texture_x_walker;
+		pixels_written = texture_w - texture_x_walker;
 		source_rect.w = pixels_written;
 		source_rect.x = texture_x_walker;
-		dst_rect.x= x1;
+		dst_rect.x = x1;
 		dst_rect.w = source_rect.w;
 		result |= (SDL_RenderCopy(renderer, texture, &source_rect, &dst_rect) == 0);
 		write_width = texture_w;
@@ -2966,9 +2947,9 @@ int _HLineTextured(SDL_Renderer *renderer, Sint16 x1, Sint16 x2, Sint16 y, SDL_T
 		/* now draw the rest */
 		/* set the source x to 0 */
 		source_rect.x = 0;
-		while (pixels_written < w){
+		while (pixels_written < w) {
 			if (write_width >= w - pixels_written) {
-				write_width =  w - pixels_written;
+				write_width = w - pixels_written;
 			}
 			source_rect.w = write_width;
 			dst_rect.x = x1 + pixels_written;
@@ -2997,13 +2978,13 @@ to the left and want the texture to apear the same you need to increase the text
 
 \returns Returns 0 on success, -1 on failure.
 */
-int texturedPolygonMT(SDL_Renderer *renderer, const Sint16 * vx, const Sint16 * vy, int n, 
-	SDL_Surface * texture, int texture_dx, int texture_dy, int **polyInts, int *polyAllocated)
+int texturedPolygonMT(SDL_Renderer *renderer, const Sint16 *vx, const Sint16 *vy, int n,
+	SDL_Surface *texture, int texture_dx, int texture_dy, int **polyInts, int *polyAllocated)
 {
 	int result;
 	int i;
 	int y, xa, xb;
-	int minx,maxx,miny, maxy;
+	int minx, maxx, miny, maxy;
 	int x1, y1;
 	int x2, y2;
 	int ind1, ind2;
@@ -3023,7 +3004,7 @@ int texturedPolygonMT(SDL_Renderer *renderer, const Sint16 * vx, const Sint16 * 
 	/*
 	* Map polygon cache  
 	*/
-	if ((polyInts==NULL) || (polyAllocated==NULL)) {
+	if ((polyInts == NULL) || (polyAllocated == NULL)) {
 		/* Use global cache */
 		gfxPrimitivesPolyInts = gfxPrimitivesPolyIntsGlobal;
 		gfxPrimitivesPolyAllocated = gfxPrimitivesPolyAllocatedGlobal;
@@ -3037,14 +3018,14 @@ int texturedPolygonMT(SDL_Renderer *renderer, const Sint16 * vx, const Sint16 * 
 	* Allocate temp array, only grow array 
 	*/
 	if (!gfxPrimitivesPolyAllocated) {
-		gfxPrimitivesPolyInts = (int *) malloc(sizeof(int) * n);
+		gfxPrimitivesPolyInts = (int *)malloc(sizeof(int) * n);
 		gfxPrimitivesPolyAllocated = n;
 	} else {
 		if (gfxPrimitivesPolyAllocated < n) {
-			gfxPrimitivesPolyIntsTemp = (int *) realloc(gfxPrimitivesPolyInts, sizeof(int) * n);
+			gfxPrimitivesPolyIntsTemp = (int *)realloc(gfxPrimitivesPolyInts, sizeof(int) * n);
 			if (gfxPrimitivesPolyIntsTemp == NULL) {
 				/* Realloc failed - keeps original memory block, but fails this operation */
-				return(-1);
+				return (-1);
 			}
 			gfxPrimitivesPolyInts = gfxPrimitivesPolyIntsTemp;
 			gfxPrimitivesPolyAllocated = n;
@@ -3054,15 +3035,15 @@ int texturedPolygonMT(SDL_Renderer *renderer, const Sint16 * vx, const Sint16 * 
 	/*
 	* Check temp array
 	*/
-	if (gfxPrimitivesPolyInts==NULL) {        
+	if (gfxPrimitivesPolyInts == NULL) {
 		gfxPrimitivesPolyAllocated = 0;
 	}
 
 	/*
 	* Update cache variables
 	*/
-	if ((polyInts==NULL) || (polyAllocated==NULL)) { 
-		gfxPrimitivesPolyIntsGlobal =  gfxPrimitivesPolyInts;
+	if ((polyInts == NULL) || (polyAllocated == NULL)) {
+		gfxPrimitivesPolyIntsGlobal = gfxPrimitivesPolyInts;
 		gfxPrimitivesPolyAllocatedGlobal = gfxPrimitivesPolyAllocated;
 	} else {
 		*polyInts = gfxPrimitivesPolyInts;
@@ -3072,8 +3053,8 @@ int texturedPolygonMT(SDL_Renderer *renderer, const Sint16 * vx, const Sint16 * 
 	/*
 	* Check temp array again
 	*/
-	if (gfxPrimitivesPolyInts==NULL) {        
-		return(-1);
+	if (gfxPrimitivesPolyInts == NULL) {
+		return (-1);
 	}
 
 	/*
@@ -3096,14 +3077,13 @@ int texturedPolygonMT(SDL_Renderer *renderer, const Sint16 * vx, const Sint16 * 
 		}
 	}
 
-    /* Create texture for drawing */
+	/* Create texture for drawing */
 	textureAsTexture = SDL_CreateTextureFromSurface(renderer, texture);
-	if (textureAsTexture == NULL)
-	{
+	if (textureAsTexture == NULL) {
 		return -1;
 	}
 	SDL_SetTextureBlendMode(textureAsTexture, SDL_BLENDMODE_BLEND);
-	
+
 	/*
 	* Draw, scanning y 
 	*/
@@ -3131,9 +3111,9 @@ int texturedPolygonMT(SDL_Renderer *renderer, const Sint16 * vx, const Sint16 * 
 			} else {
 				continue;
 			}
-			if ( ((y >= y1) && (y < y2)) || ((y == maxy) && (y > y1) && (y <= y2)) ) {
+			if (((y >= y1) && (y < y2)) || ((y == maxy) && (y > y1) && (y <= y2))) {
 				gfxPrimitivesPolyInts[ints++] = ((65536 * (y - y1)) / (y2 - y1)) * (x2 - x1) + (65536 * x1);
-			} 
+			}
 		}
 
 		qsort(gfxPrimitivesPolyInts, ints, sizeof(int), _gfxPrimitivesCompareInt);
@@ -3141,7 +3121,7 @@ int texturedPolygonMT(SDL_Renderer *renderer, const Sint16 * vx, const Sint16 * 
 		for (i = 0; (i < ints); i += 2) {
 			xa = gfxPrimitivesPolyInts[i] + 1;
 			xa = (xa >> 16) + ((xa & 32768) >> 15);
-			xb = gfxPrimitivesPolyInts[i+1] - 1;
+			xb = gfxPrimitivesPolyInts[i + 1] - 1;
 			xb = (xb >> 16) + ((xb & 32768) >> 15);
 			result |= _HLineTextured(renderer, xa, xb, y, textureAsTexture, texture->w, texture->h, texture_dx, texture_dy);
 		}
@@ -3169,7 +3149,7 @@ to the left and want the texture to apear the same you need to increase the text
 
 \returns Returns 0 on success, -1 on failure.
 */
-int texturedPolygon(SDL_Renderer *renderer, const Sint16 * vx, const Sint16 * vy, int n, SDL_Surface *texture, int texture_dx, int texture_dy)
+int texturedPolygon(SDL_Renderer *renderer, const Sint16 *vx, const Sint16 *vy, int n, SDL_Surface *texture, int texture_dx, int texture_dy)
 {
 	/*
 	* Draw
@@ -3251,17 +3231,14 @@ void gfxPrimitivesSetFont(const void *fontdata, Uint32 cw, Uint32 ch)
 		charHeight = 8;
 	}
 
-	charPitch = (charWidth+7)/8;
+	charPitch = (charWidth + 7) / 8;
 	charSize = charPitch * charHeight;
 
 	/* Maybe flip width/height for rendering */
-	if ((charRotation==1) || (charRotation==3))
-	{
+	if ((charRotation == 1) || (charRotation == 3)) {
 		charWidthLocal = charHeight;
 		charHeightLocal = charWidth;
-	}
-	else
-	{
+	} else {
 		charWidthLocal = charWidth;
 		charHeightLocal = charHeight;
 	}
@@ -3288,19 +3265,15 @@ void gfxPrimitivesSetFontRotation(Uint32 rotation)
 	int i;
 
 	rotation = rotation & 3;
-	if (charRotation != rotation)
-	{
+	if (charRotation != rotation) {
 		/* Store rotation */
 		charRotation = rotation;
 
 		/* Maybe flip width/height for rendering */
-		if ((charRotation==1) || (charRotation==3))
-		{
+		if ((charRotation == 1) || (charRotation == 3)) {
 			charWidthLocal = charHeight;
 			charHeightLocal = charWidth;
-		}
-		else
-		{
+		} else {
 			charWidthLocal = charWidth;
 			charHeightLocal = charHeight;
 		}
@@ -3361,7 +3334,7 @@ int characterRGBA(SDL_Renderer *renderer, Sint16 x, Sint16 y, char c, Uint8 r, U
 	drect.h = charHeightLocal;
 
 	/* Character index in cache */
-	ci = (unsigned char) c;
+	ci = (unsigned char)c;
 
 	/*
 	* Create new charWidth x charHeight bitmap surface if not already present.
@@ -3371,7 +3344,7 @@ int characterRGBA(SDL_Renderer *renderer, Sint16 x, Sint16 y, char c, Uint8 r, U
 		/*
 		* Redraw character into surface
 		*/
-		character =	SDL_CreateRGBSurface(SDL_SWSURFACE,
+		character = SDL_CreateRGBSurface(SDL_SWSURFACE,
 			charWidth, charHeight, 32,
 			0xFF000000, 0x00FF0000, 0x0000FF00, 0x000000FF);
 		if (character == NULL) {
@@ -3379,7 +3352,7 @@ int characterRGBA(SDL_Renderer *renderer, Sint16 x, Sint16 y, char c, Uint8 r, U
 		}
 
 		charpos = currentFontdata + ci * charSize;
-				linepos = (Uint8 *)character->pixels;
+		linepos = (Uint8 *)character->pixels;
 		pitch = character->pitch;
 
 		/*
@@ -3405,8 +3378,7 @@ int characterRGBA(SDL_Renderer *renderer, Sint16 x, Sint16 y, char c, Uint8 r, U
 		}
 
 		/* Maybe rotate and replace cached image */
-		if (charRotation>0)
-		{
+		if (charRotation > 0) {
 			rotatedCharacter = rotateSurface90Degrees(character, charRotation);
 			SDL_FreeSurface(character);
 			character = rotatedCharacter;
@@ -3451,9 +3423,9 @@ int characterRGBA(SDL_Renderer *renderer, Sint16 x, Sint16 y, char c, Uint8 r, U
 
 \returns Returns 0 on success, -1 on failure.
 */
-int characterColor(SDL_Renderer * renderer, Sint16 x, Sint16 y, char c, Uint32 color)
+int characterColor(SDL_Renderer *renderer, Sint16 x, Sint16 y, char c, Uint32 color)
 {
-	Uint8 *co = (Uint8 *)&color; 
+	Uint8 *co = (Uint8 *)&color;
 	return characterRGBA(renderer, x, y, c, co[0], co[1], co[2], co[3]);
 }
 
@@ -3472,9 +3444,9 @@ of the character width of the current global font.
 
 \returns Returns 0 on success, -1 on failure.
 */
-int stringColor(SDL_Renderer * renderer, Sint16 x, Sint16 y, const char *s, Uint32 color)
+int stringColor(SDL_Renderer *renderer, Sint16 x, Sint16 y, const char *s, Uint32 color)
 {
-	Uint8 *c = (Uint8 *)&color; 
+	Uint8 *c = (Uint8 *)&color;
 	return stringRGBA(renderer, x, y, s, c[0], c[1], c[2], c[3]);
 }
 
@@ -3492,7 +3464,7 @@ int stringColor(SDL_Renderer * renderer, Sint16 x, Sint16 y, const char *s, Uint
 
 \returns Returns 0 on success, -1 on failure.
 */
-int stringRGBA(SDL_Renderer * renderer, Sint16 x, Sint16 y, const char *s, Uint8 r, Uint8 g, Uint8 b, Uint8 a)
+int stringRGBA(SDL_Renderer *renderer, Sint16 x, Sint16 y, const char *s, Uint8 r, Uint8 g, Uint8 b, Uint8 a)
 {
 	int result = 0;
 	Sint16 curx = x;
@@ -3501,20 +3473,19 @@ int stringRGBA(SDL_Renderer * renderer, Sint16 x, Sint16 y, const char *s, Uint8
 
 	while (*curchar && !result) {
 		result |= characterRGBA(renderer, curx, cury, *curchar, r, g, b, a);
-		switch (charRotation)
-		{
-		case 0:
-			curx += charWidthLocal;
-			break;
-		case 2:
-			curx -= charWidthLocal;
-			break;
-		case 1:
-			cury += charHeightLocal;
-			break;
-		case 3:
-			cury -= charHeightLocal;
-			break;
+		switch (charRotation) {
+			case 0:
+				curx += charWidthLocal;
+				break;
+			case 2:
+				curx -= charWidthLocal;
+				break;
+			case 1:
+				cury += charHeightLocal;
+				break;
+			case 3:
+				cury -= charHeightLocal;
+				break;
 		}
 		curchar++;
 	}
@@ -3533,35 +3504,35 @@ int stringRGBA(SDL_Renderer * renderer, Sint16 x, Sint16 y, const char *s, Uint8
 
 \returns Interpolated value at position t, value[0] when t<0, value[n-1] when t>n.
 */
-double _evaluateBezier (double *data, int ndata, double t) 
+double _evaluateBezier(double *data, int ndata, double t)
 {
 	double mu, result;
-	int n,k,kn,nn,nkn;
-	double blend,muk,munk;
+	int n, k, kn, nn, nkn;
+	double blend, muk, munk;
 
 	/* Sanity check bounds */
-	if (t<0.0) {
-		return(data[0]);
+	if (t < 0.0) {
+		return (data[0]);
 	}
-	if (t>=(double)ndata) {
-		return(data[ndata-1]);
+	if (t >= (double)ndata) {
+		return (data[ndata - 1]);
 	}
 
-	/* Adjust t to the range 0.0 to 1.0 */ 
-	mu=t/(double)ndata;
+	/* Adjust t to the range 0.0 to 1.0 */
+	mu = t / (double)ndata;
 
 	/* Calculate interpolate */
-	n=ndata-1;
-	result=0.0;
+	n = ndata - 1;
+	result = 0.0;
 	muk = 1;
-	munk = pow(1-mu,(double)n);
-	for (k=0;k<=n;k++) {
+	munk = pow(1 - mu, (double)n);
+	for (k = 0; k <= n; k++) {
 		nn = n;
 		kn = k;
 		nkn = n - k;
 		blend = muk * munk;
 		muk *= mu;
-		munk /= (1-mu);
+		munk /= (1 - mu);
 		while (nn >= 1) {
 			blend *= nn;
 			nn--;
@@ -3592,9 +3563,9 @@ double _evaluateBezier (double *data, int ndata, double t)
 
 \returns Returns 0 on success, -1 on failure.
 */
-int bezierColor(SDL_Renderer * renderer, const Sint16 * vx, const Sint16 * vy, int n, int s, Uint32 color)
+int bezierColor(SDL_Renderer *renderer, const Sint16 *vx, const Sint16 *vy, int n, int s, Uint32 color)
 {
-	Uint8 *c = (Uint8 *)&color; 
+	Uint8 *c = (Uint8 *)&color;
 	return bezierRGBA(renderer, vx, vy, n, s, c[0], c[1], c[2], c[3]);
 }
 
@@ -3613,7 +3584,7 @@ int bezierColor(SDL_Renderer * renderer, const Sint16 * vx, const Sint16 * vy, i
 
 \returns Returns 0 on success, -1 on failure.
 */
-int bezierRGBA(SDL_Renderer * renderer, const Sint16 * vx, const Sint16 * vy, int n, int s, Uint8 r, Uint8 g, Uint8 b, Uint8 a)
+int bezierRGBA(SDL_Renderer *renderer, const Sint16 *vx, const Sint16 *vy, int n, int s, Uint8 r, Uint8 g, Uint8 b, Uint8 a)
 {
 	int result;
 	int i;
@@ -3633,22 +3604,22 @@ int bezierRGBA(SDL_Renderer * renderer, const Sint16 * vx, const Sint16 * vy, in
 	/*
 	* Variable setup 
 	*/
-	stepsize=(double)1.0/(double)s;
+	stepsize = (double)1.0 / (double)s;
 
 	/* Transfer vertices into float arrays */
-	if ((x=(double *)malloc(sizeof(double)*(n+1)))==NULL) {
-		return(-1);
+	if ((x = (double *)malloc(sizeof(double) * (n + 1))) == NULL) {
+		return (-1);
 	}
-	if ((y=(double *)malloc(sizeof(double)*(n+1)))==NULL) {
+	if ((y = (double *)malloc(sizeof(double) * (n + 1))) == NULL) {
 		free(x);
-		return(-1);
-	}    
-	for (i=0; i<n; i++) {
-		x[i]=(double)vx[i];
-		y[i]=(double)vy[i];
-	}      
-	x[n]=(double)vx[0];
-	y[n]=(double)vy[0];
+		return (-1);
+	}
+	for (i = 0; i < n; i++) {
+		x[i] = (double)vx[i];
+		y[i] = (double)vy[i];
+	}
+	x[n] = (double)vx[0];
+	y[n] = (double)vy[0];
 
 	/*
 	* Set color 
@@ -3660,13 +3631,13 @@ int bezierRGBA(SDL_Renderer * renderer, const Sint16 * vx, const Sint16 * vy, in
 	/*
 	* Draw 
 	*/
-	t=0.0;
-	x1=(Sint16)lrint(_evaluateBezier(x,n+1,t));
-	y1=(Sint16)lrint(_evaluateBezier(y,n+1,t));
-	for (i = 0; i <= (n*s); i++) {
+	t = 0.0;
+	x1 = (Sint16)lrint(_evaluateBezier(x, n + 1, t));
+	y1 = (Sint16)lrint(_evaluateBezier(y, n + 1, t));
+	for (i = 0; i <= (n * s); i++) {
 		t += stepsize;
-		x2=(Sint16)_evaluateBezier(x,n,t);
-		y2=(Sint16)_evaluateBezier(y,n,t);
+		x2 = (Sint16)_evaluateBezier(x, n, t);
+		y2 = (Sint16)_evaluateBezier(y, n, t);
 		result |= line(renderer, x1, y1, x2, y2);
 		x1 = x2;
 		y1 = y2;
@@ -3694,8 +3665,8 @@ int bezierRGBA(SDL_Renderer * renderer, const Sint16 * vx, const Sint16 * vy, in
 \returns Returns 0 on success, -1 on failure.
 */
 int thickLineColor(SDL_Renderer *renderer, Sint16 x1, Sint16 y1, Sint16 x2, Sint16 y2, Uint8 width, Uint32 color)
-{	
-	Uint8 *c = (Uint8 *)&color; 
+{
+	Uint8 *c = (Uint8 *)&color;
 	return thickLineRGBA(renderer, x1, y1, x2, y2, width, c[0], c[1], c[2], c[3]);
 }
 
@@ -3714,7 +3685,7 @@ int thickLineColor(SDL_Renderer *renderer, Sint16 x1, Sint16 y1, Sint16 x2, Sint
 \param a The alpha value of the character to draw.
 
 \returns Returns 0 on success, -1 on failure.
-*/	
+*/
 int thickLineRGBA(SDL_Renderer *renderer, Sint16 x1, Sint16 y1, Sint16 x2, Sint16 y2, Uint8 width, Uint8 r, Uint8 g, Uint8 b, Uint8 a)
 {
 	int wh;
@@ -3733,21 +3704,21 @@ int thickLineRGBA(SDL_Renderer *renderer, Sint16 x1, Sint16 y1, Sint16 x2, Sint1
 	/* Special case: thick "point" */
 	if ((x1 == x2) && (y1 == y2)) {
 		wh = width / 2;
-		return boxRGBA(renderer, x1 - wh, y1 - wh, x2 + width, y2 + width, r, g, b, a);		
+		return boxRGBA(renderer, x1 - wh, y1 - wh, x2 + width, y2 + width, r, g, b, a);
 	}
 
 	/* Special case: width == 1 */
 	if (width == 1) {
-		return lineRGBA(renderer, x1, y1, x2, y2, r, g, b, a);		
+		return lineRGBA(renderer, x1, y1, x2, y2, r, g, b, a);
 	}
 
 	/* Calculate offsets for sides */
 	dx = (double)(x2 - x1);
 	dy = (double)(y2 - y1);
-	l = SDL_sqrt(dx*dx + dy*dy);
+	l = SDL_sqrt(dx * dx + dy * dy);
 	ang = SDL_atan2(dx, dy);
 	adj = 0.1 + 0.9 * SDL_fabs(SDL_cos(2.0 * ang));
-	wl2 = ((double)width - adj)/(2.0 * l);
+	wl2 = ((double)width - adj) / (2.0 * l);
 	nx = dx * wl2;
 	ny = dy * wl2;
 
