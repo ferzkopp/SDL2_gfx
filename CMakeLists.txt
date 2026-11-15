@@ -25,6 +25,19 @@ option(SDL2GFX_DEMOS   "Build the interactive demo programs" ${PROJECT_IS_TOP_LE
 option(SDL2GFX_TESTS   "Build the automated tests (CTest)" ${PROJECT_IS_TOP_LEVEL})
 option(SDL2GFX_WERROR  "Treat compiler warnings as errors" OFF)
 option(SDL2GFX_ANALYZE "Run the MSVC code analyzer (/analyze) on the library sources" OFF)
+option(SDL2GFX_FUZZ    "Build libFuzzer targets; instruments everything with AddressSanitizer" OFF)
+option(SDL2GFX_BENCH   "Build the benchmark program" ${PROJECT_IS_TOP_LEVEL})
+
+if(SDL2GFX_FUZZ)
+    # Instrument the library and all executables (tests then also run under ASan).
+    if(MSVC)
+        add_compile_options(/fsanitize=address)
+        add_link_options(/INCREMENTAL:NO)
+    else()
+        add_compile_options(-fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=undefined)
+        add_link_options(-fsanitize=address,undefined)
+    endif()
+endif()
 
 if(NOT SDL2GFX_SHARED AND NOT SDL2GFX_STATIC)
     message(FATAL_ERROR "Enable at least one of SDL2GFX_SHARED or SDL2GFX_STATIC")
@@ -54,6 +67,12 @@ set(_sdl2gfx_runtime_files ${SDL2GFX_TEST_DATA})
 get_target_property(_sdl2gfx_sdl_type ${SDL2GFX_SDL_TARGET} TYPE)
 if(WIN32 AND _sdl2gfx_sdl_type STREQUAL "SHARED_LIBRARY")
     list(APPEND _sdl2gfx_runtime_files "$<TARGET_FILE:${SDL2GFX_SDL_TARGET}>")
+endif()
+if(MSVC AND SDL2GFX_FUZZ)
+    # MSVC AddressSanitizer runtime, so instrumented programs also start outside a VS dev shell.
+    get_filename_component(_sdl2gfx_cl_dir "${CMAKE_C_COMPILER}" DIRECTORY)
+    file(GLOB _sdl2gfx_asan_dll "${_sdl2gfx_cl_dir}/clang_rt.asan_dynamic-x86_64.dll")
+    list(APPEND _sdl2gfx_runtime_files ${_sdl2gfx_asan_dll})
 endif()
 add_custom_target(sdl2gfx_runtime
     COMMAND ${CMAKE_COMMAND} -E make_directory "${SDL2GFX_RUNTIME_DIR}"
@@ -140,6 +159,14 @@ endif()
 if(SDL2GFX_TESTS)
     enable_testing()
     add_subdirectory(test)
+endif()
+
+if(SDL2GFX_TESTS OR SDL2GFX_FUZZ)
+    add_subdirectory(fuzz)
+endif()
+
+if(SDL2GFX_BENCH)
+    add_subdirectory(bench)
 endif()
 
 if(SDL2GFX_INSTALL)

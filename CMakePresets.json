@@ -52,6 +52,35 @@
       }
     },
     {
+      "name": "win-fuzz",
+      "displayName": "Windows x64 libFuzzer + AddressSanitizer (MSVC)",
+      "inherits": "windows",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "RelWithDebInfo",
+        "SDL2GFX_FUZZ": "ON",
+        "SDL2GFX_SHARED": "OFF",
+        "SDL2GFX_STATIC": "ON",
+        "SDL2GFX_INSTALL": "OFF",
+        "SDL2GFX_DEMOS": "OFF",
+        "SDL2GFX_BENCH": "OFF"
+      }
+    },
+    {
+      "name": "linux-fuzz",
+      "displayName": "Linux libFuzzer + ASan/UBSan (clang)",
+      "inherits": "linux",
+      "cacheVariables": {
+        "CMAKE_C_COMPILER": "clang",
+        "CMAKE_BUILD_TYPE": "RelWithDebInfo",
+        "SDL2GFX_FUZZ": "ON",
+        "SDL2GFX_SHARED": "OFF",
+        "SDL2GFX_STATIC": "ON",
+        "SDL2GFX_INSTALL": "OFF",
+        "SDL2GFX_DEMOS": "OFF",
+        "SDL2GFX_BENCH": "OFF"
+      }
+    },
+    {
       "name": "linux-debug",
       "displayName": "Linux Debug",
       "inherits": "linux",
@@ -68,6 +97,8 @@
     { "name": "win-debug", "configurePreset": "win-debug" },
     { "name": "win-release", "configurePreset": "win-release" },
     { "name": "win-analyze", "configurePreset": "win-analyze" },
+    { "name": "win-fuzz", "configurePreset": "win-fuzz" },
+    { "name": "linux-fuzz", "configurePreset": "linux-fuzz" },
     { "name": "linux-debug", "configurePreset": "linux-debug" },
     { "name": "linux-release", "configurePreset": "linux-release" }
   ],
@@ -81,6 +112,8 @@
     },
     { "name": "win-debug", "inherits": "test-base", "configurePreset": "win-debug" },
     { "name": "win-release", "inherits": "test-base", "configurePreset": "win-release" },
+    { "name": "win-fuzz", "inherits": "test-base", "configurePreset": "win-fuzz" },
+    { "name": "linux-fuzz", "inherits": "test-base", "configurePreset": "linux-fuzz" },
     { "name": "linux-debug", "inherits": "test-base", "configurePreset": "linux-debug" },
     { "name": "linux-release", "inherits": "test-base", "configurePreset": "linux-release" }
   ]

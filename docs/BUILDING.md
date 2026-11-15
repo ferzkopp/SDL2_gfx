@@ -9,6 +9,8 @@ for Windows (MSVC + Ninja) and Linux.
 - [Linux](#linux)
 - [VS Code](#vs-code)
 - [Tests](#tests)
+- [Fuzzing](#fuzzing)
+- [Benchmarks](#benchmarks)
 - [Code style and static analysis](#code-style-and-static-analysis)
 - [Build options](#build-options)
 - [Using an installed SDL2_gfx](#using-an-installed-sdl2_gfx)
@@ -60,7 +62,8 @@ with the *Desktop development with C++* workload, Git, CMake ≥ 3.21, Python 3.
 
    Executables, `SDL2_gfx.dll`, `SDL2.dll` and the sample images end up in `build\<preset>\bin`.
 
-Available presets: `win-debug`, `win-release` (RelWithDebInfo), `win-analyze` (MSVC `/analyze`).
+Available presets: `win-debug`, `win-release` (RelWithDebInfo), `win-analyze` (MSVC `/analyze`),
+`win-fuzz` (libFuzzer + AddressSanitizer).
 
 ## Linux
 
@@ -78,7 +81,7 @@ ctest --preset linux-debug
 A distribution SDL2 package (`libsdl2-dev`, `SDL2-devel`) works as well; the presets fall back to
 the system SDL2 when `<root>/install/sdl2` does not exist.
 
-Available presets: `linux-debug`, `linux-release`.
+Available presets: `linux-debug`, `linux-release`, `linux-fuzz` (clang libFuzzer + ASan/UBSan).
 
 ## VS Code
 
@@ -120,6 +123,48 @@ cmake --build --preset win-debug --target gfxtests_generate_golden
 Test cases that document a known bug are present but disabled (`TEST_DISABLED`) with the finding ID
 in their description; they are enabled together with the fix.
 
+## Fuzzing
+
+`fuzz/` contains [libFuzzer](https://llvm.org/docs/LibFuzzer.html) targets for the primitives
+(`fuzz_primitives`: a command stream with arbitrary coordinates, radii, angles, vertex arrays, text),
+the rotozoomer (`fuzz_rotozoom`), the image filters (`fuzz_imagefilter`, exactly sized buffers) and
+custom fonts (`fuzz_font`).
+
+- Every normal build also builds `fuzz_<target>_replay` programs; CTest replays the committed corpus
+  `fuzz/corpus/<target>/` (label `fuzz-regression`).
+- The `win-fuzz` preset (MSVC, needs the *C++ AddressSanitizer* VS component) and `linux-fuzz`
+  (clang, ASan + UBSan) build the libFuzzer executables and instrument everything with
+  AddressSanitizer, so `ctest --preset win-fuzz` also runs all test suites under ASan.
+
+```powershell
+. .\scripts\devshell.ps1
+cmake --preset win-fuzz
+cmake --build --preset win-fuzz
+ctest --preset win-fuzz
+# fuzz for 10 minutes; new inputs go to the scratch corpus, crashes to crash-<hash>
+mkdir build\win-fuzz\work
+build\win-fuzz\bin\fuzz_primitives.exe build\win-fuzz\work fuzz\corpus\primitives -max_total_time=600
+# reproduce a crash with the replay program (any build)
+build\win-debug\bin\fuzz_primitives_replay.exe crash-<hash>
+# add new coverage to the committed corpus (minimized)
+build\win-fuzz\bin\fuzz_primitives.exe -merge=1 fuzz\corpus\primitives build\win-fuzz\work
+```
+
+`fuzz/make_seeds.py` regenerates the seed inputs. Inputs that still crash or time out are kept in
+`fuzz/regressions/` (not replayed) until the corresponding finding is fixed; then they move to the corpus.
+
+## Benchmarks
+
+`gfxbench` (built with the demos, `SDL2GFX_BENCH`) measures operations per second for every primitive
+(opaque and blended), the rotozoomer (256x256 surface) and MB/s for the image filters. Use a Release
+build and an otherwise idle machine; results are tracked in [PERFORMANCE.md](PERFORMANCE.md).
+
+```powershell
+build\win-release\bin\gfxbench.exe --csv bench-software.csv
+build\win-release\bin\gfxbench.exe --renderer direct3d11 --csv bench-d3d11.csv
+build\win-release\bin\gfxbench.exe --filter circle --time 1
+```
+
 ## Code style and static analysis
 
 - Formatting is defined in `.clang-format` (tabs, Linux brace style, existing line breaks kept).
@@ -142,6 +187,8 @@ in their description; they are enabled together with the fix.
 | `SDL2GFX_INSTALL` | top-level | Generate install rules |
 | `SDL2GFX_WERROR` | `OFF` | Treat warnings as errors |
 | `SDL2GFX_ANALYZE` | `OFF` | Run the MSVC code analyzer on the library sources |
+| `SDL2GFX_FUZZ` | `OFF` | Build libFuzzer targets; instrument everything with AddressSanitizer |
+| `SDL2GFX_BENCH` | top-level | Build the `gfxbench` benchmark program |
 
 ## Using an installed SDL2_gfx
 

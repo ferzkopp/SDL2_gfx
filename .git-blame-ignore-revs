@@ -1,3 +1,5 @@
 # Bulk reformatting commits (git config blame.ignoreRevsFile .git-blame-ignore-revs)
 # Apply clang-format to all sources
 d3536f0bbbeb5d3b87ae67ebbb1c1afe6007b303
+# Apply clang-format to the test sources
+be6b638055f39b73830edec0b7099ab639352e04
