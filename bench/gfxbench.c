@@ -280,7 +280,6 @@ static void bench_imagefilter(void)
 		a[i] = (unsigned char)rnd();
 		b[i] = (unsigned char)rnd();
 	}
-	SDL_imageFilterMMXoff(); /* the default path is incorrect on x64 MSVC builds (IMGF-002) */
 	for (k = 0; k < (int)SDL_arraysize(names); k++) {
 		Uint64 freq = SDL_GetPerformanceFrequency(), start = SDL_GetPerformanceCounter(), now, count = 0;
 		if (filter && !SDL_strstr(names[k], filter)) {

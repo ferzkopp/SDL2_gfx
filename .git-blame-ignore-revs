@@ -3,3 +3,6 @@
 d3536f0bbbeb5d3b87ae67ebbb1c1afe6007b303
 # Apply clang-format to the test sources
 be6b638055f39b73830edec0b7099ab639352e04
+
+# Apply clang-format to the fuzz and bench sources
+edd57abce194b4912659bbfae8f5b0780b3894f3
