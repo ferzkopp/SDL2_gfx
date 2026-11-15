@@ -386,9 +386,9 @@ GOLDEN_TEST(blend_overlap)
 /* --- API tests ------------------------------------------------------------------------------ */
 
 /*
- * Each ...Color function must draw exactly like its ...RGBA counterpart. Current contract (finding
- * API-001): the color is decoded from its bytes in memory order (r = byte 0, ..., a = byte 3), i.e.
- * 0xAABBGGRR on little-endian machines - not the documented 0xRRGGBBAA.
+ * Each ...Color function must draw exactly like its ...RGBA counterpart with the color decoded as
+ * 0xRRGGBBAA (API-001), or in memory byte order when the library is built with
+ * SDL2_GFX_LEGACY_COLOR_BYTE_ORDER.
  */
 static int compare_color_variants(int documented)
 {
@@ -543,14 +543,11 @@ static int compare_color_variants(int documented)
 static int api_color_equals_rgba(void *arg)
 {
 	(void)arg;
+#ifdef SDL2_GFX_LEGACY_COLOR_BYTE_ORDER
 	return compare_color_variants(0);
-}
-
-/* Disabled until API-001 is resolved. */
-static int api_color_documented_format(void *arg)
-{
-	(void)arg;
+#else
 	return compare_color_variants(1);
+#endif
 }
 
 /* Documented error returns: -1 for invalid parameters. */
@@ -631,8 +628,7 @@ static int api_text_after_renderer_change(void *arg)
 	return TEST_COMPLETED;
 }
 
-static const SDLTest_TestCaseReference api_color_ref = {api_color_equals_rgba, "api_color_equals_rgba", "...Color == ...RGBA (memory byte order)", TEST_ENABLED};
-static const SDLTest_TestCaseReference api_color_doc_ref = {api_color_documented_format, "api_color_documented_format", "...Color uses 0xRRGGBBAA (API-001)", TEST_DISABLED};
+static const SDLTest_TestCaseReference api_color_ref = {api_color_equals_rgba, "api_color_equals_rgba", "...Color == ...RGBA (0xRRGGBBAA, API-001)", TEST_ENABLED};
 static const SDLTest_TestCaseReference api_invalid_ref = {api_invalid_parameters, "api_invalid_parameters", "Invalid parameters return -1", TEST_ENABLED};
 static const SDLTest_TestCaseReference api_null_ref = {api_null_renderer, "api_null_renderer", "NULL renderer returns -1", TEST_ENABLED};
 static const SDLTest_TestCaseReference api_text_ref = {api_text_after_renderer_change, "api_text_after_renderer_change", "Text with a new renderer", TEST_ENABLED};
@@ -643,6 +639,6 @@ static const SDLTest_TestCaseReference *primitivesTests[] = {
 	&golden_aacircle_ref, &golden_filled_circle_ref, &golden_arc_ref, &golden_ellipse_ref, &golden_aaellipse_ref,
 	&golden_filled_ellipse_ref, &golden_pie_ref, &golden_filled_pie_ref, &golden_trigon_ref, &golden_polygon_ref,
 	&golden_aapolygon_ref, &golden_filled_polygon_ref, &golden_textured_polygon_ref, &golden_bezier_ref, &golden_text_ref,
-	&golden_blend_overlap_ref, &api_color_ref, &api_color_doc_ref, &api_invalid_ref, &api_null_ref, &api_text_ref, NULL};
+	&golden_blend_overlap_ref, &api_color_ref, &api_invalid_ref, &api_null_ref, &api_text_ref, NULL};
 
 SDLTest_TestSuiteReference primitivesTestSuite = {"Primitives", NULL, primitivesTests, NULL};

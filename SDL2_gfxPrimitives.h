@@ -64,7 +64,9 @@ extern "C" {
 #define SDL2_GFXPRIMITIVES_SCOPE extern
 #endif
 
-	/* Note: all ___Color routines expect the color to be in format 0xRRGGBBAA */
+	/* Note: all ___Color routines expect the color to be in format 0xRRGGBBAA.
+	   (Up to version 1.0.4 the bytes of the color were used in memory order, i.e. 0xAABBGGRR on
+	   little-endian machines; build with SDL2_GFX_LEGACY_COLOR_BYTE_ORDER to keep that behavior.) */
 
 	/* Pixel */
 

@@ -5,6 +5,9 @@ All notable changes to SDL2_gfx. The `archive/1.0.4` branch and tag `v1.0.4` con
 
 ## Unreleased
 
+- **Behavior change:** all `...Color` functions now decode the color as `0xRRGGBBAA` as documented.
+  Up to 1.0.4 the bytes were used in memory order (`0xAABBGGRR` on little-endian machines, API-001).
+  Build with the CMake option `SDL2GFX_LEGACY_COLOR_BYTE_ORDER=ON` to keep the old behavior.
 - GitHub is now the primary development repository.
 - Build: replaced the Visual Studio solution/projects with CMake (presets for Windows/MSVC and Linux),
   exported CMake package (`find_package(SDL2_gfx)`, targets `SDL2_gfx::SDL2_gfx` /

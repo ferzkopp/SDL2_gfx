@@ -36,6 +36,23 @@ Andreas Schiffler -- aschiffler at ferzkopp dot net
 #include "SDL2_rotozoom.h"
 #include "SDL2_gfxPrimitives_font.h"
 
+/* Decoding of the Uint32 color argument of the ...Color functions: 0xRRGGBBAA as documented.
+   Up to version 1.0.4 the color was decoded from its bytes in memory order, i.e. 0xAABBGGRR on
+   little-endian machines (finding API-001); define SDL2_GFX_LEGACY_COLOR_BYTE_ORDER (CMake option
+   SDL2GFX_LEGACY_COLOR_BYTE_ORDER) to restore that behavior. */
+#ifdef SDL2_GFX_LEGACY_COLOR_BYTE_ORDER
+#define GFX_COLOR_BYTE(color, i) (((const Uint8 *)&(color))[i])
+#define GFX_COLOR_R(color)       GFX_COLOR_BYTE(color, 0)
+#define GFX_COLOR_G(color)       GFX_COLOR_BYTE(color, 1)
+#define GFX_COLOR_B(color)       GFX_COLOR_BYTE(color, 2)
+#define GFX_COLOR_A(color)       GFX_COLOR_BYTE(color, 3)
+#else
+#define GFX_COLOR_R(color) ((Uint8)((color) >> 24))
+#define GFX_COLOR_G(color) ((Uint8)((color) >> 16))
+#define GFX_COLOR_B(color) ((Uint8)((color) >> 8))
+#define GFX_COLOR_A(color) ((Uint8)(color))
+#endif
+
 /* ---- Structures */
 
 /*!
@@ -87,8 +104,7 @@ int pixel(SDL_Renderer *renderer, Sint16 x, Sint16 y)
 */
 int pixelColor(SDL_Renderer *renderer, Sint16 x, Sint16 y, Uint32 color)
 {
-	Uint8 *c = (Uint8 *)&color;
-	return pixelRGBA(renderer, x, y, c[0], c[1], c[2], c[3]);
+	return pixelRGBA(renderer, x, y, GFX_COLOR_R(color), GFX_COLOR_G(color), GFX_COLOR_B(color), GFX_COLOR_A(color));
 }
 
 /*!
@@ -174,8 +190,7 @@ int hline(SDL_Renderer *renderer, Sint16 x1, Sint16 x2, Sint16 y)
 */
 int hlineColor(SDL_Renderer *renderer, Sint16 x1, Sint16 x2, Sint16 y, Uint32 color)
 {
-	Uint8 *c = (Uint8 *)&color;
-	return hlineRGBA(renderer, x1, x2, y, c[0], c[1], c[2], c[3]);
+	return hlineRGBA(renderer, x1, x2, y, GFX_COLOR_R(color), GFX_COLOR_G(color), GFX_COLOR_B(color), GFX_COLOR_A(color));
 }
 
 /*!
@@ -231,8 +246,7 @@ int vline(SDL_Renderer *renderer, Sint16 x, Sint16 y1, Sint16 y2)
 */
 int vlineColor(SDL_Renderer *renderer, Sint16 x, Sint16 y1, Sint16 y2, Uint32 color)
 {
-	Uint8 *c = (Uint8 *)&color;
-	return vlineRGBA(renderer, x, y1, y2, c[0], c[1], c[2], c[3]);
+	return vlineRGBA(renderer, x, y1, y2, GFX_COLOR_R(color), GFX_COLOR_G(color), GFX_COLOR_B(color), GFX_COLOR_A(color));
 }
 
 /*!
@@ -274,8 +288,7 @@ int vlineRGBA(SDL_Renderer *renderer, Sint16 x, Sint16 y1, Sint16 y2, Uint8 r, U
 */
 int rectangleColor(SDL_Renderer *renderer, Sint16 x1, Sint16 y1, Sint16 x2, Sint16 y2, Uint32 color)
 {
-	Uint8 *c = (Uint8 *)&color;
-	return rectangleRGBA(renderer, x1, y1, x2, y2, c[0], c[1], c[2], c[3]);
+	return rectangleRGBA(renderer, x1, y1, x2, y2, GFX_COLOR_R(color), GFX_COLOR_G(color), GFX_COLOR_B(color), GFX_COLOR_A(color));
 }
 
 /*!
@@ -367,8 +380,7 @@ int rectangleRGBA(SDL_Renderer *renderer, Sint16 x1, Sint16 y1, Sint16 x2, Sint1
 */
 int roundedRectangleColor(SDL_Renderer *renderer, Sint16 x1, Sint16 y1, Sint16 x2, Sint16 y2, Sint16 rad, Uint32 color)
 {
-	Uint8 *c = (Uint8 *)&color;
-	return roundedRectangleRGBA(renderer, x1, y1, x2, y2, rad, c[0], c[1], c[2], c[3]);
+	return roundedRectangleRGBA(renderer, x1, y1, x2, y2, rad, GFX_COLOR_R(color), GFX_COLOR_G(color), GFX_COLOR_B(color), GFX_COLOR_A(color));
 }
 
 /*!
@@ -509,8 +521,7 @@ int roundedRectangleRGBA(SDL_Renderer *renderer, Sint16 x1, Sint16 y1, Sint16 x2
 */
 int roundedBoxColor(SDL_Renderer *renderer, Sint16 x1, Sint16 y1, Sint16 x2, Sint16 y2, Sint16 rad, Uint32 color)
 {
-	Uint8 *c = (Uint8 *)&color;
-	return roundedBoxRGBA(renderer, x1, y1, x2, y2, rad, c[0], c[1], c[2], c[3]);
+	return roundedBoxRGBA(renderer, x1, y1, x2, y2, rad, GFX_COLOR_R(color), GFX_COLOR_G(color), GFX_COLOR_B(color), GFX_COLOR_A(color));
 }
 
 /*!
@@ -703,8 +714,7 @@ int roundedBoxRGBA(SDL_Renderer *renderer, Sint16 x1, Sint16 y1, Sint16 x2,
 */
 int boxColor(SDL_Renderer *renderer, Sint16 x1, Sint16 y1, Sint16 x2, Sint16 y2, Uint32 color)
 {
-	Uint8 *c = (Uint8 *)&color;
-	return boxRGBA(renderer, x1, y1, x2, y2, c[0], c[1], c[2], c[3]);
+	return boxRGBA(renderer, x1, y1, x2, y2, GFX_COLOR_R(color), GFX_COLOR_G(color), GFX_COLOR_B(color), GFX_COLOR_A(color));
 }
 
 /*!
@@ -814,8 +824,7 @@ int line(SDL_Renderer *renderer, Sint16 x1, Sint16 y1, Sint16 x2, Sint16 y2)
 */
 int lineColor(SDL_Renderer *renderer, Sint16 x1, Sint16 y1, Sint16 x2, Sint16 y2, Uint32 color)
 {
-	Uint8 *c = (Uint8 *)&color;
-	return lineRGBA(renderer, x1, y1, x2, y2, c[0], c[1], c[2], c[3]);
+	return lineRGBA(renderer, x1, y1, x2, y2, GFX_COLOR_R(color), GFX_COLOR_G(color), GFX_COLOR_B(color), GFX_COLOR_A(color));
 }
 
 /*!
@@ -1087,8 +1096,7 @@ int _aalineRGBA(SDL_Renderer *renderer, Sint16 x1, Sint16 y1, Sint16 x2, Sint16 
 */
 int aalineColor(SDL_Renderer *renderer, Sint16 x1, Sint16 y1, Sint16 x2, Sint16 y2, Uint32 color)
 {
-	Uint8 *c = (Uint8 *)&color;
-	return _aalineRGBA(renderer, x1, y1, x2, y2, c[0], c[1], c[2], c[3], 1);
+	return _aalineRGBA(renderer, x1, y1, x2, y2, GFX_COLOR_R(color), GFX_COLOR_G(color), GFX_COLOR_B(color), GFX_COLOR_A(color), 1);
 }
 
 /*!
@@ -1126,8 +1134,7 @@ int aalineRGBA(SDL_Renderer *renderer, Sint16 x1, Sint16 y1, Sint16 x2, Sint16 y
 */
 int circleColor(SDL_Renderer *renderer, Sint16 x, Sint16 y, Sint16 rad, Uint32 color)
 {
-	Uint8 *c = (Uint8 *)&color;
-	return ellipseRGBA(renderer, x, y, rad, rad, c[0], c[1], c[2], c[3]);
+	return ellipseRGBA(renderer, x, y, rad, rad, GFX_COLOR_R(color), GFX_COLOR_G(color), GFX_COLOR_B(color), GFX_COLOR_A(color));
 }
 
 /*!
@@ -1166,8 +1173,7 @@ int circleRGBA(SDL_Renderer *renderer, Sint16 x, Sint16 y, Sint16 rad, Uint8 r, 
 */
 int arcColor(SDL_Renderer *renderer, Sint16 x, Sint16 y, Sint16 rad, Sint16 start, Sint16 end, Uint32 color)
 {
-	Uint8 *c = (Uint8 *)&color;
-	return arcRGBA(renderer, x, y, rad, start, end, c[0], c[1], c[2], c[3]);
+	return arcRGBA(renderer, x, y, rad, start, end, GFX_COLOR_R(color), GFX_COLOR_G(color), GFX_COLOR_B(color), GFX_COLOR_A(color));
 }
 
 /*!
@@ -1429,8 +1435,7 @@ int arcRGBA(SDL_Renderer *renderer, Sint16 x, Sint16 y, Sint16 rad, Sint16 start
 */
 int aacircleColor(SDL_Renderer *renderer, Sint16 x, Sint16 y, Sint16 rad, Uint32 color)
 {
-	Uint8 *c = (Uint8 *)&color;
-	return aaellipseRGBA(renderer, x, y, rad, rad, c[0], c[1], c[2], c[3]);
+	return aaellipseRGBA(renderer, x, y, rad, rad, GFX_COLOR_R(color), GFX_COLOR_G(color), GFX_COLOR_B(color), GFX_COLOR_A(color));
 }
 
 /*!
@@ -1678,8 +1683,7 @@ int _ellipseRGBA(SDL_Renderer *renderer, Sint16 x, Sint16 y, Sint16 rx, Sint16 r
 */
 int ellipseColor(SDL_Renderer *renderer, Sint16 x, Sint16 y, Sint16 rx, Sint16 ry, Uint32 color)
 {
-	Uint8 *c = (Uint8 *)&color;
-	return _ellipseRGBA(renderer, x, y, rx, ry, c[0], c[1], c[2], c[3], 0);
+	return _ellipseRGBA(renderer, x, y, rx, ry, GFX_COLOR_R(color), GFX_COLOR_G(color), GFX_COLOR_B(color), GFX_COLOR_A(color), 0);
 }
 
 /*!
@@ -1717,8 +1721,7 @@ int ellipseRGBA(SDL_Renderer *renderer, Sint16 x, Sint16 y, Sint16 rx, Sint16 ry
 */
 int filledCircleColor(SDL_Renderer *renderer, Sint16 x, Sint16 y, Sint16 rad, Uint32 color)
 {
-	Uint8 *c = (Uint8 *)&color;
-	return filledEllipseRGBA(renderer, x, y, rad, rad, c[0], c[1], c[2], c[3]);
+	return filledEllipseRGBA(renderer, x, y, rad, rad, GFX_COLOR_R(color), GFX_COLOR_G(color), GFX_COLOR_B(color), GFX_COLOR_A(color));
 }
 
 /*!
@@ -1757,8 +1760,7 @@ int filledCircleRGBA(SDL_Renderer *renderer, Sint16 x, Sint16 y, Sint16 rad, Uin
 */
 int aaellipseColor(SDL_Renderer *renderer, Sint16 x, Sint16 y, Sint16 rx, Sint16 ry, Uint32 color)
 {
-	Uint8 *c = (Uint8 *)&color;
-	return aaellipseRGBA(renderer, x, y, rx, ry, c[0], c[1], c[2], c[3]);
+	return aaellipseRGBA(renderer, x, y, rx, ry, GFX_COLOR_R(color), GFX_COLOR_G(color), GFX_COLOR_B(color), GFX_COLOR_A(color));
 }
 
 /*!
@@ -1973,8 +1975,7 @@ int aaellipseRGBA(SDL_Renderer *renderer, Sint16 x, Sint16 y, Sint16 rx, Sint16 
 */
 int filledEllipseColor(SDL_Renderer *renderer, Sint16 x, Sint16 y, Sint16 rx, Sint16 ry, Uint32 color)
 {
-	Uint8 *c = (Uint8 *)&color;
-	return _ellipseRGBA(renderer, x, y, rx, ry, c[0], c[1], c[2], c[3], 1);
+	return _ellipseRGBA(renderer, x, y, rx, ry, GFX_COLOR_R(color), GFX_COLOR_G(color), GFX_COLOR_B(color), GFX_COLOR_A(color), 1);
 }
 
 /*!
@@ -2133,8 +2134,7 @@ int _pieRGBA(SDL_Renderer *renderer, Sint16 x, Sint16 y, Sint16 rad, Sint16 star
 int pieColor(SDL_Renderer *renderer, Sint16 x, Sint16 y, Sint16 rad,
 	Sint16 start, Sint16 end, Uint32 color)
 {
-	Uint8 *c = (Uint8 *)&color;
-	return _pieRGBA(renderer, x, y, rad, start, end, c[0], c[1], c[2], c[3], 0);
+	return _pieRGBA(renderer, x, y, rad, start, end, GFX_COLOR_R(color), GFX_COLOR_G(color), GFX_COLOR_B(color), GFX_COLOR_A(color), 0);
 }
 
 /*!
@@ -2174,8 +2174,7 @@ int pieRGBA(SDL_Renderer *renderer, Sint16 x, Sint16 y, Sint16 rad,
 */
 int filledPieColor(SDL_Renderer *renderer, Sint16 x, Sint16 y, Sint16 rad, Sint16 start, Sint16 end, Uint32 color)
 {
-	Uint8 *c = (Uint8 *)&color;
-	return _pieRGBA(renderer, x, y, rad, start, end, c[0], c[1], c[2], c[3], 1);
+	return _pieRGBA(renderer, x, y, rad, start, end, GFX_COLOR_R(color), GFX_COLOR_G(color), GFX_COLOR_B(color), GFX_COLOR_A(color), 1);
 }
 
 /*!
@@ -2415,8 +2414,7 @@ int filledTrigonRGBA(SDL_Renderer *renderer, Sint16 x1, Sint16 y1, Sint16 x2, Si
 */
 int polygonColor(SDL_Renderer *renderer, const Sint16 *vx, const Sint16 *vy, int n, Uint32 color)
 {
-	Uint8 *c = (Uint8 *)&color;
-	return polygonRGBA(renderer, vx, vy, n, c[0], c[1], c[2], c[3]);
+	return polygonRGBA(renderer, vx, vy, n, GFX_COLOR_R(color), GFX_COLOR_G(color), GFX_COLOR_B(color), GFX_COLOR_A(color));
 }
 
 /*!
@@ -2556,8 +2554,7 @@ int polygonRGBA(SDL_Renderer *renderer, const Sint16 *vx, const Sint16 *vy, int 
 */
 int aapolygonColor(SDL_Renderer *renderer, const Sint16 *vx, const Sint16 *vy, int n, Uint32 color)
 {
-	Uint8 *c = (Uint8 *)&color;
-	return aapolygonRGBA(renderer, vx, vy, n, c[0], c[1], c[2], c[3]);
+	return aapolygonRGBA(renderer, vx, vy, n, GFX_COLOR_R(color), GFX_COLOR_G(color), GFX_COLOR_B(color), GFX_COLOR_A(color));
 }
 
 /*!
@@ -2839,8 +2836,7 @@ int filledPolygonRGBAMT(SDL_Renderer *renderer, const Sint16 *vx, const Sint16 *
 */
 int filledPolygonColor(SDL_Renderer *renderer, const Sint16 *vx, const Sint16 *vy, int n, Uint32 color)
 {
-	Uint8 *c = (Uint8 *)&color;
-	return filledPolygonRGBAMT(renderer, vx, vy, n, c[0], c[1], c[2], c[3], NULL, NULL);
+	return filledPolygonRGBAMT(renderer, vx, vy, n, GFX_COLOR_R(color), GFX_COLOR_G(color), GFX_COLOR_B(color), GFX_COLOR_A(color), NULL, NULL);
 }
 
 /*!
@@ -3425,8 +3421,7 @@ int characterRGBA(SDL_Renderer *renderer, Sint16 x, Sint16 y, char c, Uint8 r, U
 */
 int characterColor(SDL_Renderer *renderer, Sint16 x, Sint16 y, char c, Uint32 color)
 {
-	Uint8 *co = (Uint8 *)&color;
-	return characterRGBA(renderer, x, y, c, co[0], co[1], co[2], co[3]);
+	return characterRGBA(renderer, x, y, c, GFX_COLOR_R(color), GFX_COLOR_G(color), GFX_COLOR_B(color), GFX_COLOR_A(color));
 }
 
 
@@ -3446,8 +3441,7 @@ of the character width of the current global font.
 */
 int stringColor(SDL_Renderer *renderer, Sint16 x, Sint16 y, const char *s, Uint32 color)
 {
-	Uint8 *c = (Uint8 *)&color;
-	return stringRGBA(renderer, x, y, s, c[0], c[1], c[2], c[3]);
+	return stringRGBA(renderer, x, y, s, GFX_COLOR_R(color), GFX_COLOR_G(color), GFX_COLOR_B(color), GFX_COLOR_A(color));
 }
 
 /*!
@@ -3565,8 +3559,7 @@ double _evaluateBezier(double *data, int ndata, double t)
 */
 int bezierColor(SDL_Renderer *renderer, const Sint16 *vx, const Sint16 *vy, int n, int s, Uint32 color)
 {
-	Uint8 *c = (Uint8 *)&color;
-	return bezierRGBA(renderer, vx, vy, n, s, c[0], c[1], c[2], c[3]);
+	return bezierRGBA(renderer, vx, vy, n, s, GFX_COLOR_R(color), GFX_COLOR_G(color), GFX_COLOR_B(color), GFX_COLOR_A(color));
 }
 
 /*!
@@ -3666,8 +3659,7 @@ int bezierRGBA(SDL_Renderer *renderer, const Sint16 *vx, const Sint16 *vy, int n
 */
 int thickLineColor(SDL_Renderer *renderer, Sint16 x1, Sint16 y1, Sint16 x2, Sint16 y2, Uint8 width, Uint32 color)
 {
-	Uint8 *c = (Uint8 *)&color;
-	return thickLineRGBA(renderer, x1, y1, x2, y2, width, c[0], c[1], c[2], c[3]);
+	return thickLineRGBA(renderer, x1, y1, x2, y2, width, GFX_COLOR_R(color), GFX_COLOR_G(color), GFX_COLOR_B(color), GFX_COLOR_A(color));
 }
 
 /*!

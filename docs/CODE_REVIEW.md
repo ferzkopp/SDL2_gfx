@@ -32,7 +32,7 @@ wrong output), **medium**, **low**. Status: open / fixed (commit) / wontfix (rea
 | ID | Sev. | Area | Summary | Status |
 |---|---|---|---|---|
 | IMGF-002 | critical | imageFilter | On MMX-capable CPUs without `USE_MMX` (every MSVC x64 build) the `...MMX` helpers return -1 without doing anything, the result is ignored, and only the last `length % 8` bytes are computed; every filter returns 0 with wrong output for `length > 7`. | fixed ("Replace the MMX image filters with portable C") |
-| API-001 | high | primitives | `...Color` functions decode the color from its bytes in memory (`(Uint8 *)&color`), i.e. `0xAABBGGRR` on little-endian machines, not the documented `0xRRGGBBAA` (SDL_gfx 1.2 decodes with shifts). Golden images show "magenta" `0xFF00FFFF` drawn yellow. | open — decision needed (Q19) |
+| API-001 | high | primitives | `...Color` functions decode the color from its bytes in memory (`(Uint8 *)&color`), i.e. `0xAABBGGRR` on little-endian machines, not the documented `0xRRGGBBAA` (SDL_gfx 1.2 decodes with shifts). Golden images show "magenta" `0xFF00FFFF` drawn yellow. | fixed ("Decode ...Color arguments as 0xRRGGBBAA") — legacy order via `SDL2_GFX_LEGACY_COLOR_BYTE_ORDER` |
 | FONT-001 | high | primitives/text | The glyph texture cache `gfxPrimitivesFont[256]` is global and not tied to a renderer: after `SDL_DestroyRenderer` the cached textures dangle (use-after-free, double free in the next `gfxPrimitivesSetFont`); with a second renderer text drawing fails. | open |
 | IMGF-001 | high | imageFilter | Convolution/Sobel functions exist only as 32-bit x86 MMX assembly; elsewhere they return 0 without computing. In SDL2_gfx they are defined but not declared in `SDL2_imageFilter.h`. | fixed ("Replace the MMX image filters with portable C") — removed (Q18) |
 | PRIM-004 | high | primitives | `roundedBoxRGBA` with a radius larger than half the box floods (almost) the whole render target (`roundedRectangleRGBA` clamps correctly). | open |
@@ -58,7 +58,7 @@ wrong output), **medium**, **low**. Status: open / fixed (commit) / wontfix (rea
 | PRIM-005 | low | primitives | `arcRGBA(…, 0, 360)` draws nothing (angles reduced modulo 360 → empty range). | open |
 | SA-004 | low | craft | Dead stores, `switch` without `default`. | open |
 
-## Decisions pending
+## Decisions
 
 - **Q18 (IMGF-001):** the undeclared convolution/Sobel functions are removed from SDL2_gfx (they never
   worked on x64, are not exported on Windows, and are not part of the public header). SDL_gfx 1.2,

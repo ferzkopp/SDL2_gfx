@@ -189,6 +189,7 @@ build\win-release\bin\gfxbench.exe --filter circle --time 1
 | `SDL2GFX_ANALYZE` | `OFF` | Run the MSVC code analyzer on the library sources |
 | `SDL2GFX_FUZZ` | `OFF` | Build libFuzzer targets; instrument everything with AddressSanitizer |
 | `SDL2GFX_BENCH` | top-level | Build the `gfxbench` benchmark program |
+| `SDL2GFX_LEGACY_COLOR_BYTE_ORDER` | `OFF` | `...Color` functions use the color bytes in memory order (behavior up to 1.0.4) instead of `0xRRGGBBAA` |
 
 ## Using an installed SDL2_gfx
 

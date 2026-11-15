@@ -66,3 +66,7 @@ if(SDL2GFX_INSTALL)
             -P ${CMAKE_CURRENT_SOURCE_DIR}/consumer/run_consumer_test.cmake)
     set_tests_properties(package.find_package PROPERTIES LABELS package TIMEOUT 300)
 endif()
+
+if(SDL2GFX_LEGACY_COLOR_BYTE_ORDER)
+    target_compile_definitions(gfxtests PRIVATE SDL2_GFX_LEGACY_COLOR_BYTE_ORDER)
+endif()

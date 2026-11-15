@@ -27,6 +27,8 @@ option(SDL2GFX_WERROR  "Treat compiler warnings as errors" OFF)
 option(SDL2GFX_ANALYZE "Run the MSVC code analyzer (/analyze) on the library sources" OFF)
 option(SDL2GFX_FUZZ    "Build libFuzzer targets; instruments everything with AddressSanitizer" OFF)
 option(SDL2GFX_BENCH   "Build the benchmark program" ${PROJECT_IS_TOP_LEVEL})
+option(SDL2GFX_LEGACY_COLOR_BYTE_ORDER
+    "...Color functions decode the color in memory byte order (behavior up to 1.0.4) instead of 0xRRGGBBAA" OFF)
 
 if(SDL2GFX_FUZZ)
     # Instrument the library and all executables (tests then also run under ASan).
@@ -119,6 +121,9 @@ function(sdl2gfx_configure_library target)
         target_link_libraries(${target} PRIVATE m)
     endif()
     set_target_properties(${target} PROPERTIES C_STANDARD 99 C_STANDARD_REQUIRED ON C_EXTENSIONS OFF)
+    if(SDL2GFX_LEGACY_COLOR_BYTE_ORDER)
+        target_compile_definitions(${target} PRIVATE SDL2_GFX_LEGACY_COLOR_BYTE_ORDER)
+    endif()
     if(MSVC AND SDL2GFX_ANALYZE)
         target_compile_options(${target} PRIVATE /analyze /analyze:external-)
     endif()
