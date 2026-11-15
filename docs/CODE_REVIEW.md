@@ -1,0 +1,95 @@
+# SDL2_gfx code review
+
+Living document of the code review started with the 2026 modernization. Each finding has an ID that
+is referenced by the commit that fixes it and, where applicable, by a test case (disabled test cases
+name the open finding they document).
+
+## Provenance
+
+- `main` started from the SourceForge trunk r33 (2022 import). It differs from the official
+  `SDL2_gfx-1.0.4.tar.gz` only in an MSVC `lrint()` workaround and one cast in the framerate test
+  program; the tarball is preserved as branch `archive/1.0.4` / tag `v1.0.4` (byte-identical).
+- The SDL3 port by Sulaiman Abdul-Khabir and contributors (`sabdul-khabir/SDL3_gfx`) was reviewed for
+  fixes that also apply here (PRIM-002, PRIM-003, IMGF-003).
+
+## Method
+
+| Tool / technique | Baseline (unchanged code) |
+|---|---|
+| MSVC 19.51 `/W4` | 214 warnings (C4100 unused parameters, C4244 conversions, C4701 possibly uninitialized, C4456 shadowing) |
+| MSVC `/analyze` (`scripts/analyze.ps1`) | 0 C6xxx defects |
+| clang-tidy 23 (`.clang-tidy`) | 23 (+287 `bugprone-signed-bitwise`, disabled as noise) |
+| cppcheck 2.22 | 6 |
+| Golden-image and unit tests (`test/`) | API-001, FONT-001, FRM-001, IMGF-002, PRIM-004, PRIM-005, ROTO-001, TOOL-001 |
+| libFuzzer + ASan (`fuzz/`), 5 min per target | ROTO-002 (crash), PERF-001 (timeouts); image filters and fonts clean |
+| Manual review | PRIM-006, PRIM-007, PERF-002, IMGF-001/003/004 |
+
+## Findings
+
+Severity: **critical** (wrong results in common use), **high** (crash, memory safety, or clearly
+wrong output), **medium**, **low**. Status: open / fixed (commit) / wontfix (reason).
+
+| ID | Sev. | Area | Summary | Status |
+|---|---|---|---|---|
+| IMGF-002 | critical | imageFilter | On MMX-capable CPUs without `USE_MMX` (every MSVC x64 build) the `...MMX` helpers return -1 without doing anything, the result is ignored, and only the last `length % 8` bytes are computed; every filter returns 0 with wrong output for `length > 7`. | fixed ("Replace the MMX image filters with portable C") |
+| API-001 | high | primitives | `...Color` functions decode the color from its bytes in memory (`(Uint8 *)&color`), i.e. `0xAABBGGRR` on little-endian machines, not the documented `0xRRGGBBAA` (SDL_gfx 1.2 decodes with shifts). Golden images show "magenta" `0xFF00FFFF` drawn yellow. | open — decision needed (Q19) |
+| FONT-001 | high | primitives/text | The glyph texture cache `gfxPrimitivesFont[256]` is global and not tied to a renderer: after `SDL_DestroyRenderer` the cached textures dangle (use-after-free, double free in the next `gfxPrimitivesSetFont`); with a second renderer text drawing fails. | open |
+| IMGF-001 | high | imageFilter | Convolution/Sobel functions exist only as 32-bit x86 MMX assembly; elsewhere they return 0 without computing. In SDL2_gfx they are defined but not declared in `SDL2_imageFilter.h`. | fixed ("Replace the MMX image filters with portable C") — removed (Q18) |
+| PRIM-004 | high | primitives | `roundedBoxRGBA` with a radius larger than half the box floods (almost) the whole render target (`roundedRectangleRGBA` clamps correctly). | open |
+| ROTO-001 | high | rotozoom | `_rotozoomSurfaceSizeTrig` multiplies sin by `zoomx` and cos by `zoomy` (axes mixed): `rotozoomSurfaceXY`/`rotozoomSurfaceSizeXY` are wrong for `zoomx != zoomy` (GitHub SDL_gfx#2). | open |
+| ROTO-002 | high | rotozoom | `_zoomSurfaceY` (8-bit) stores signed steps in `Uint32` arrays; a negative zoom stores -1 as `0xFFFFFFFF` and the source pointer jumps +4 GB on 64-bit: wild read/crash. | open |
+| SA-001 | high | primitives | Static analyzers flag the pie vertex buffer (`vx = vy = malloc(2 * sizeof(Uint16) * n)`, Sint16 vs Uint16 sizeof, possible out-of-bounds) — verify/clarify. | open |
+| TOOL-001 | high | imageFilter | MSVC 19.51 `/O2` vectorizer drops `abs()` in `abs((int)a - (int)b)` narrowed to a byte → wrong `SDL_imageFilterAbsDiff` in Release (VS 2022 and `/Od` are fine). | fixed (workaround commit "Work around MSVC 19.51 optimizer bug") |
+| PORT-001 | high | primitives | Local MSVC `lrint()` replacement: C2169 in optimized builds (GitHub #1) and rounding through `float`. | fixed ("Fix MSVC Release build") |
+| FRM-001 | medium | framerate | `SDL_setFramerate(NULL, …)` dereferences NULL. | open |
+| IMGF-003 | medium | imageFilter | `ShiftRightUint`/`ShiftLeftUint`: `(i + 4) < length` skips the last full word, tail bytes are ignored, `unsigned int` read through unaligned byte pointers (UB). | fixed ("Replace the MMX image filters with portable C") — whole buffer as native-endian words, zero-padded tail |
+| PERF-001 | medium | primitives | Polygon fill scans all lines of the polygon, not clipped to the render target; pie vertex count grows with the radius: `filledPieRGBA(rad = 25557)` takes > 10 s. | open |
+| PERF-002 | medium | primitives | Blend mode/color set per scanline, one `SDL_RenderDrawLine` per span, per-pixel SDL calls in AA code: batch draw calls. | open |
+| PRIM-001 | medium | primitives | `texturedPolygonMT` calls `SDL_RenderPresent` (GitHub SDL_gfx#3). | open |
+| PRIM-002 | medium | primitives | Global polygon intersection buffer is never freed and not thread-safe (SDL3 port PR #23). | open |
+| PRIM-003 | medium | primitives | Circles/ellipses with radii between 0 and 1 loop forever in the float-based SDL3 port (PR #20) — verify for the `Sint16` API. | open |
+| PRIM-006 | medium | primitives | Polygon fill `realloc` failure path tests the wrong condition: continues with the old, smaller buffer → heap overflow; old block leaked. | open |
+| PRIM-007 | medium | primitives | Fixed-point edge intersection `65536 * (y - y1) / (y2 - y1) * (x2 - x1)` overflows `int` for polygons spanning more than ~32k pixels. | open |
+| SA-002 | medium | primitives | Negative shift counts (clang-analyzer) in the AA line/ellipse helpers. | open |
+| SA-003 | medium | rotozoom | `dst` used before its NULL check; `malloc` element type mismatch; integer division in a floating-point context. | open |
+| BLD-001 | low | headers | Export macros only handle `_MSC_VER`; MinGW DLLs export implicitly, no `visibility("default")` for GCC/clang. | open |
+| IMGF-005 | medium | imageFilter | `ClipToRange` shortcut tests `Tmax == 25` (typo for 255) and copies the input: clipping to [0, 25] does nothing. | fixed ("Replace the MMX image filters with portable C") |
+| IMGF-004 | low | imageFilter | `NormalizeLinear` truncates the scale factor to an integer (`255 / 100 = 2`); `Cmax == Cmin` returns 0 without writing `Dest`. | fixed ("Replace the MMX image filters with portable C") — exact 64-bit formula, `Cmax == Cmin` returns -1 |
+| PRIM-005 | low | primitives | `arcRGBA(…, 0, 360)` draws nothing (angles reduced modulo 360 → empty range). | open |
+| SA-004 | low | craft | Dead stores, `switch` without `default`. | open |
+
+## Decisions pending
+
+- **Q18 (IMGF-001):** the undeclared convolution/Sobel functions are removed from SDL2_gfx (they never
+  worked on x64, are not exported on Windows, and are not part of the public header). SDL_gfx 1.2,
+  where they are public, gets portable C implementations.
+- **Q19 (API-001):** either (a) document the actual memory byte order and keep the behavior, or
+  (b) decode `0xRRGGBBAA` as documented (behavior change; users who adapted their colors must change
+  them) — e.g. with a version bump to 1.1.0 and a CHANGELOG entry.
+
+## Appendix: MSVC 19.51 auto-vectorizer repro (TOOL-001)
+
+```c
+#include <stdio.h>
+#include <stdlib.h>
+__declspec(noinline) void absdiff(const unsigned char *a, const unsigned char *b, unsigned char *d, unsigned int n)
+{
+    unsigned int i;
+    for (i = 0; i < n; i++) {
+        int result = abs((int)a[i] - (int)b[i]);
+        d[i] = (unsigned char)result;
+    }
+}
+int main(void)
+{
+    unsigned char a[64], b[64], d[64];
+    int i, bad = 0;
+    for (i = 0; i < 64; i++) { a[i] = (unsigned char)(i * 37 + 3); b[i] = (unsigned char)(i * 11 + 200); }
+    absdiff(a, b, d, 64);
+    for (i = 0; i < 64; i++) bad += d[i] != abs((int)a[i] - (int)b[i]);
+    printf("%s (%d mismatches)\n", bad ? "MISCOMPILED" : "OK", bad);
+    return bad != 0;
+}
+```
+
+`cl /O2 repro.c` (19.51.36260, x64): `MISCOMPILED (19 mismatches)`; `/Od` or cl 19.44: `OK`.

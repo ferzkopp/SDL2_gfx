@@ -12,6 +12,16 @@ All notable changes to SDL2_gfx. The `archive/1.0.4` branch and tag `v1.0.4` con
 - Added scripts to set up the Windows and Linux development environment and build a pinned SDL2.
 - Moved the interactive test programs to `demo/` and the sample images to `test/data/`; added CTest.
 - Added `LICENSE` (zlib) and this changelog; documentation in `docs/BUILDING.md`.
+- Image filters rewritten in portable C (the inline MMX assembly was removed):
+  - fixed: on x64/MSVC builds every filter processed only the last `length % 8` bytes (IMGF-002)
+  - fixed: `ClipToRange` did nothing for `Tmin = 0, Tmax = 25` (IMGF-005)
+  - changed: `ShiftRightUint`/`ShiftLeftUint` process all bytes (native-endian 32-bit words, zero-padded
+    tail) instead of skipping the last word (IMGF-003)
+  - changed: `NormalizeLinear` uses the exact scale factor; `Cmax == Cmin` returns -1 (IMGF-004)
+  - deprecated: `SDL_imageFilterMMXdetect` (always 0), `SDL_imageFilterMMXoff`/`On` (no effect)
+  - removed: the undeclared, non-functional convolution/Sobel functions (IMGF-001)
+  - in-place operation (`Dest == Src`) is supported by all filters
+- Worked around an MSVC 19.51 optimizer bug that broke `SDL_imageFilterAbsDiff` in Release builds.
 
 ## 1.0.4 - 2018-02-11
 

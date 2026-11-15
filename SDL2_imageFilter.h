@@ -50,15 +50,12 @@ extern "C" {
 #define SDL2_IMAGEFILTER_SCOPE extern
 #endif
 
-	/* Comments:                                                                           */
-	/*  1.) MMX functions work best if all data blocks are aligned on a 32 bytes boundary. */
-	/*  2.) Data that is not within an 8 byte boundary is processed using the C routine.   */
-	/*  3.) Convolution routines do not have C routines at this time.                      */
+	/* All filters are implemented in portable C and accept Dest == Src1 or Dest == Src2 (in place). */
 
-	// Detect MMX capability in CPU
+	// Deprecated: the filters no longer use MMX; always returns 0.
 	SDL2_IMAGEFILTER_SCOPE int SDL_imageFilterMMXdetect(void);
 
-	// Force use of MMX off (or turn possible use back on)
+	// Deprecated: no effect.
 	SDL2_IMAGEFILTER_SCOPE void SDL_imageFilterMMXoff(void);
 	SDL2_IMAGEFILTER_SCOPE void SDL_imageFilterMMXon(void);
 
@@ -83,7 +80,7 @@ extern "C" {
 	//  SDL_imageFilterMult: D = saturation(S1 * S2)
 	SDL2_IMAGEFILTER_SCOPE int SDL_imageFilterMult(unsigned char *Src1, unsigned char *Src2, unsigned char *Dest, unsigned int length);
 
-	//  SDL_imageFilterMultNor: D = S1 * S2   (non-MMX)
+	//  SDL_imageFilterMultNor: D = S1 * S2 (modulo 256)
 	SDL2_IMAGEFILTER_SCOPE int SDL_imageFilterMultNor(unsigned char *Src1, unsigned char *Src2, unsigned char *Dest, unsigned int length);
 
 	//  SDL_imageFilterMultDivby2: D = saturation255(S1/2 * S2)
@@ -100,7 +97,7 @@ extern "C" {
 	//  SDL_imageFilterBitOr: D = S1 | S2
 	SDL2_IMAGEFILTER_SCOPE int SDL_imageFilterBitOr(unsigned char *Src1, unsigned char *Src2, unsigned char *Dest, unsigned int length);
 
-	//  SDL_imageFilterDiv: D = S1 / S2   (non-MMX)
+	//  SDL_imageFilterDiv: D = S1 / S2 (255 where S2 is 0)
 	SDL2_IMAGEFILTER_SCOPE int SDL_imageFilterDiv(unsigned char *Src1, unsigned char *Src2, unsigned char *Dest, unsigned int length);
 
 	//  SDL_imageFilterBitNegation: D = !S
@@ -109,7 +106,7 @@ extern "C" {
 	//  SDL_imageFilterAddByte: D = saturation255(S + C)
 	SDL2_IMAGEFILTER_SCOPE int SDL_imageFilterAddByte(unsigned char *Src1, unsigned char *Dest, unsigned int length, unsigned char C);
 
-	//  SDL_imageFilterAddUint: D = saturation255(S + (uint)C)
+	//  SDL_imageFilterAddUint: D[i] = saturation255(S[i] + byte (i % 4) of C, least significant byte first)
 	SDL2_IMAGEFILTER_SCOPE int SDL_imageFilterAddUint(unsigned char *Src1, unsigned char *Dest, unsigned int length, unsigned int C);
 
 	//  SDL_imageFilterAddByteToHalf: D = saturation255(S/2 + C)
@@ -119,13 +116,13 @@ extern "C" {
 	//  SDL_imageFilterSubByte: D = saturation0(S - C)
 	SDL2_IMAGEFILTER_SCOPE int SDL_imageFilterSubByte(unsigned char *Src1, unsigned char *Dest, unsigned int length, unsigned char C);
 
-	//  SDL_imageFilterSubUint: D = saturation0(S - (uint)C)
+	//  SDL_imageFilterSubUint: D[i] = saturation0(S[i] - byte (i % 4) of C, least significant byte first)
 	SDL2_IMAGEFILTER_SCOPE int SDL_imageFilterSubUint(unsigned char *Src1, unsigned char *Dest, unsigned int length, unsigned int C);
 
 	//  SDL_imageFilterShiftRight: D = saturation0(S >> N)
 	SDL2_IMAGEFILTER_SCOPE int SDL_imageFilterShiftRight(unsigned char *Src1, unsigned char *Dest, unsigned int length, unsigned char N);
 
-	//  SDL_imageFilterShiftRightUint: D = saturation0((uint)S >> N)
+	//  SDL_imageFilterShiftRightUint: D = (uint)S >> N on native-endian 32-bit words (tail zero padded), N <= 32
 	SDL2_IMAGEFILTER_SCOPE int SDL_imageFilterShiftRightUint(unsigned char *Src1, unsigned char *Dest, unsigned int length, unsigned char N);
 
 	//  SDL_imageFilterMultByByte: D = saturation255(S * C)
@@ -139,7 +136,7 @@ extern "C" {
 	SDL2_IMAGEFILTER_SCOPE int SDL_imageFilterShiftLeftByte(unsigned char *Src1, unsigned char *Dest, unsigned int length,
 		unsigned char N);
 
-	//  SDL_imageFilterShiftLeftUint: D = ((uint)S << N)
+	//  SDL_imageFilterShiftLeftUint: D = (uint)S << N on native-endian 32-bit words (tail zero padded), N <= 32
 	SDL2_IMAGEFILTER_SCOPE int SDL_imageFilterShiftLeftUint(unsigned char *Src1, unsigned char *Dest, unsigned int length,
 		unsigned char N);
 
@@ -150,11 +147,11 @@ extern "C" {
 	SDL2_IMAGEFILTER_SCOPE int SDL_imageFilterBinarizeUsingThreshold(unsigned char *Src1, unsigned char *Dest, unsigned int length,
 		unsigned char T);
 
-	//  SDL_imageFilterClipToRange: D = (S >= Tmin) & (S <= Tmax) 255:0
+	//  SDL_imageFilterClipToRange: D = (S < Tmin) ? Tmin : ((S > Tmax) ? Tmax : S)
 	SDL2_IMAGEFILTER_SCOPE int SDL_imageFilterClipToRange(unsigned char *Src1, unsigned char *Dest, unsigned int length,
 		unsigned char Tmin, unsigned char Tmax);
 
-	//  SDL_imageFilterNormalizeLinear: D = saturation255((Nmax - Nmin)/(Cmax - Cmin)*(S - Cmin) + Nmin)
+	//  SDL_imageFilterNormalizeLinear: D = saturation255((Nmax - Nmin)/(Cmax - Cmin)*(S - Cmin) + Nmin), Cmax != Cmin
 	SDL2_IMAGEFILTER_SCOPE int SDL_imageFilterNormalizeLinear(unsigned char *Src, unsigned char *Dest, unsigned int length, int Cmin,
 		int Cmax, int Nmin, int Nmax);
 

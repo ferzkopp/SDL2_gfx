@@ -3,8 +3,7 @@
  * in SDL2_imageFilter.h, for all lengths 0..67 and unaligned buffer offsets, including a canary
  * check that no byte beyond 'length' is written.
  *
- * The suite runs on the portable C path (SDL_imageFilterMMXoff). Functions without an unambiguous
- * documented formula are covered by characterization checksums (current behavior).
+ * The ...Uint and NormalizeLinear functions are checked against their documented definitions in\n * SDL2_imageFilter.c. SDL_imageFilterMMXoff/on are kept for compatibility and have no effect.
  */
 #include "testutils.h"
 
@@ -241,7 +240,7 @@ static const unsigned char p_none[][2] = {{0, 0}};
 static const unsigned char p_byte[][2] = {{0, 0}, {1, 0}, {7, 0}, {100, 0}, {255, 0}};
 static const unsigned char p_shift[][2] = {{0, 0}, {1, 0}, {3, 0}, {7, 0}};
 static const unsigned char p_shrmult[][2] = {{0, 3}, {1, 2}, {4, 17}, {7, 255}};
-static const unsigned char p_clip[][2] = {{0, 255}, {10, 200}, {100, 100}, {0, 0}};
+static const unsigned char p_clip[][2] = {{0, 255}, {0, 25}, {10, 200}, {100, 100}, {0, 0}}; /* {0, 25}: IMGF-005 */
 
 #define UNARY_TEST(fn, op, params)                                \
 	static int test_##fn(void *arg)                               \
@@ -282,77 +281,102 @@ static int test_parameters(void *arg)
 	return TEST_COMPLETED;
 }
 
-/* Characterization of functions without an unambiguous documented formula (see CODE_REVIEW). */
-static Uint32 crc_of(const unsigned char *buf, unsigned int len)
+/* Byte-wise constant from a 32-bit value: byte i uses byte (i % 4) of C, least significant first. */
+static unsigned char uint_byte(unsigned int c, unsigned int i)
 {
-	SDLTest_Crc32Context ctx;
-	CrcUint32 crc = 0;
-	SDLTest_Crc32Init(&ctx);
-	SDLTest_Crc32Calc(&ctx, (CrcUint8 *)buf, len, &crc);
-	SDLTest_Crc32Done(&ctx);
-	return crc;
+	return (unsigned char)((c >> (8 * (i & 3))) & 0xff);
 }
 
-static int test_characterization(void *arg)
+/* Reference for the ...Uint shifts: native-endian 32-bit words, partial tail word zero padded. */
+static void ref_shift_words(const unsigned char *s, unsigned char *d, unsigned int len, unsigned int n, int left)
 {
-	unsigned char s[64], d[64];
 	unsigned int i;
-	Uint32 crc[6], expected[6] = {0};
-	char path[1024];
-	SDL_RWops *rw;
+	for (i = 0; i < len; i += 4) {
+		Uint32 w = 0;
+		unsigned int bytes = (len - i < 4) ? (len - i) : 4;
+		SDL_memcpy(&w, s + i, bytes);
+		w = (n >= 32) ? 0 : (left ? (w << n) : (w >> n));
+		SDL_memcpy(d + i, &w, bytes);
+	}
+}
+
+/* AddUint/SubUint/ShiftRightUint/ShiftLeftUint (IMGF-003): every byte incl. the tail is processed. */
+static int test_uint_functions(void *arg)
+{
+	unsigned char s[MAXLEN + PAD], d[MAXLEN + 2 * PAD], r[MAXLEN + PAD];
+	static const unsigned int consts[] = {0, 0x01020304u, 0xFF00FF80u, 0xFFFFFFFFu};
+	static const unsigned char shifts[] = {0, 1, 7, 8, 13, 31, 32};
+	unsigned int len, off, i, k;
+	int errors = 0;
 	(void)arg;
-	for (i = 0; i < sizeof(s); i++) {
-		s[i] = (unsigned char)(i * 37 + 11);
-	}
-	SDL_memset(d, 0, sizeof(d));
-	SDL_imageFilterAddUint(s, d, 61, 0x01020304);
-	crc[0] = crc_of(d, 64);
-	SDL_memset(d, 0, sizeof(d));
-	SDL_imageFilterSubUint(s, d, 61, 0x01020304);
-	crc[1] = crc_of(d, 64);
-	SDL_memset(d, 0, sizeof(d));
-	SDL_imageFilterShiftRightUint(s, d, 61, 3);
-	crc[2] = crc_of(d, 64);
-	SDL_memset(d, 0, sizeof(d));
-	SDL_imageFilterShiftLeftUint(s, d, 61, 3);
-	crc[3] = crc_of(d, 64);
-	SDL_memset(d, 0, sizeof(d));
-	SDL_imageFilterNormalizeLinear(s, d, 61, 0, 255, 0, 255);
-	crc[4] = crc_of(d, 64);
-	SDL_memset(d, 0, sizeof(d));
-	SDL_imageFilterNormalizeLinear(s, d, 61, 50, 150, 0, 255);
-	crc[5] = crc_of(d, 64);
-
-	GfxTest_Path(path, sizeof(path), gfxtest_options.golden_dir, "imagefilter_crc.txt");
-	if (gfxtest_options.generate) {
-		char text[128];
-		int n = SDL_snprintf(text, sizeof(text), "%08x %08x %08x %08x %08x %08x\n", (unsigned int)crc[0], (unsigned int)crc[1],
-			(unsigned int)crc[2], (unsigned int)crc[3], (unsigned int)crc[4], (unsigned int)crc[5]);
-		rw = SDL_RWFromFile(path, "wb");
-		SDLTest_AssertCheck(rw != NULL && SDL_RWwrite(rw, text, 1, (size_t)n) == (size_t)n, "Write %s", path);
-		if (rw) {
-			SDL_RWclose(rw);
+	for (len = 0; len <= MAXLEN; len++) {
+		off = len % 4;
+		fill_random(s + off, (int)len);
+		for (k = 0; k < SDL_arraysize(consts); k++) {
+			unsigned char *dst = d + PAD + off;
+			SDL_memset(d, CANARY, sizeof(d));
+			SDL_imageFilterAddUint(s + off, dst, len, consts[k]);
+			for (i = 0; i < len; i++) {
+				errors += dst[i] != sat(s[off + i] + uint_byte(consts[k], i));
+			}
+			errors += dst[-1] != CANARY || dst[len] != CANARY;
+			SDL_memset(d, CANARY, sizeof(d));
+			SDL_imageFilterSubUint(s + off, dst, len, consts[k]);
+			for (i = 0; i < len; i++) {
+				errors += dst[i] != sat(s[off + i] - uint_byte(consts[k], i));
+			}
+			errors += dst[-1] != CANARY || dst[len] != CANARY;
 		}
-		return TEST_COMPLETED;
+		for (k = 0; k < SDL_arraysize(shifts); k++) {
+			unsigned char *dst = d + PAD + off;
+			int left;
+			for (left = 0; left < 2; left++) {
+				SDL_memset(d, CANARY, sizeof(d));
+				if (left) {
+					SDL_imageFilterShiftLeftUint(s + off, dst, len, shifts[k]);
+				} else {
+					SDL_imageFilterShiftRightUint(s + off, dst, len, shifts[k]);
+				}
+				ref_shift_words(s + off, r, len, shifts[k], left);
+				errors += SDL_memcmp(dst, r, len) != 0;
+				errors += dst[-1] != CANARY || dst[len] != CANARY;
+			}
+		}
 	}
-
-	rw = SDL_RWFromFile(path, "rb");
-	if (!SDLTest_AssertCheck(rw != NULL, "Read %s", path)) {
-		return TEST_ABORTED;
-	}
-	{
-		char text[128] = {0};
-		SDL_RWread(rw, text, 1, sizeof(text) - 1);
-		SDL_RWclose(rw);
-		SDL_sscanf(text, "%x %x %x %x %x %x", &expected[0], &expected[1], &expected[2], &expected[3], &expected[4], &expected[5]);
-	}
-	for (i = 0; i < 6; i++) {
-		SDLTest_AssertCheck(crc[i] == expected[i], "Characterization checksum %u: 0x%08x (expected 0x%08x)", i,
-			(unsigned int)crc[i], (unsigned int)expected[i]);
-	}
+	SDLTest_AssertCheck(errors == 0, "AddUint/SubUint/ShiftRightUint/ShiftLeftUint match their definitions (errors: %d)", errors);
+	SDLTest_AssertCheck(SDL_imageFilterShiftRightUint(s, d, 4, 33) == -1, "ShiftRightUint(N=33) returns -1");
+	SDLTest_AssertCheck(SDL_imageFilterShiftLeftUint(s, d, 4, 33) == -1, "ShiftLeftUint(N=33) returns -1");
 	return TEST_COMPLETED;
 }
 
+/* NormalizeLinear (IMGF-004): exact scale factor, Cmax == Cmin rejected. */
+static int test_normalize_linear(void *arg)
+{
+	static const int params[][4] = {{0, 255, 0, 255}, {50, 150, 0, 255}, {0, 100, 255, 0}, {200, 100, 10, 20}, {-1000, 1000, 0, 255},
+		{0, 1, 0, 2147483647}};
+	unsigned char s[256], d[256];
+	unsigned int i, k;
+	int errors = 0;
+	(void)arg;
+	for (i = 0; i < 256; i++) {
+		s[i] = (unsigned char)i;
+	}
+	for (k = 0; k < SDL_arraysize(params); k++) {
+		const int cmin = params[k][0], cmax = params[k][1], nmin = params[k][2], nmax = params[k][3];
+		SDLTest_AssertCheck(SDL_imageFilterNormalizeLinear(s, d, 256, cmin, cmax, nmin, nmax) == 0, "NormalizeLinear(%d,%d,%d,%d)", cmin, cmax,
+			nmin, nmax);
+		for (i = 0; i < 256; i++) {
+			Sint64 v = ((Sint64)nmax - nmin) * ((Sint64)i - cmin) / ((Sint64)cmax - cmin) + nmin;
+			errors += d[i] != (unsigned char)(v < 0 ? 0 : (v > 255 ? 255 : v));
+		}
+	}
+	SDLTest_AssertCheck(errors == 0, "NormalizeLinear matches the exact formula (errors: %d)", errors);
+	SDLTest_AssertCheck(SDL_imageFilterNormalizeLinear(s, d, 256, 7, 7, 0, 255) == -1, "NormalizeLinear with Cmax == Cmin returns -1");
+	/* 50..150 -> 0..255: 100 maps to 127 (the former integer factor 255/100 = 2 gave 100) */
+	SDL_imageFilterNormalizeLinear(s, d, 256, 50, 150, 0, 255);
+	SDLTest_AssertCheck(d[100] == 127, "NormalizeLinear(50,150,0,255) maps 100 to %u (expected 127)", d[100]);
+	return TEST_COMPLETED;
+}
 /* The default (MMX-detecting) path must produce the same result as the C path (finding IMGF-002). */
 static int test_default_path_matches_c(void *arg)
 {
@@ -369,15 +393,15 @@ static int test_default_path_matches_c(void *arg)
 }
 
 static const SDLTest_TestCaseReference test_parameters_ref = {test_parameters, "imageFilterParameters", "Parameter validation", TEST_ENABLED};
-static const SDLTest_TestCaseReference test_characterization_ref = {test_characterization, "imageFilterCharacterization", "Uint/Normalize characterization", TEST_ENABLED};
-/* Disabled until IMGF-002 is fixed: only the trailing length%8 bytes are processed on MMX CPUs without USE_MMX. */
-static const SDLTest_TestCaseReference test_default_path_ref = {test_default_path_matches_c, "imageFilterDefaultPath", "Default path == C path (IMGF-002)", TEST_DISABLED};
+static const SDLTest_TestCaseReference test_uint_ref = {test_uint_functions, "imageFilterUint", "...Uint functions (IMGF-003)", TEST_ENABLED};
+static const SDLTest_TestCaseReference test_normalize_ref = {test_normalize_linear, "imageFilterNormalizeLinear", "NormalizeLinear (IMGF-004)", TEST_ENABLED};
+static const SDLTest_TestCaseReference test_default_path_ref = {test_default_path_matches_c, "imageFilterDefaultPath", "Default path == C path (IMGF-002)", TEST_ENABLED};
 
 static const SDLTest_TestCaseReference *imageFilterTests[] = {
 	&test_Add_ref, &test_Mean_ref, &test_Sub_ref, &test_AbsDiff_ref, &test_Mult_ref, &test_MultNor_ref, &test_MultDivby2_ref,
 	&test_MultDivby4_ref, &test_BitAnd_ref, &test_BitOr_ref, &test_Div_ref, &test_BitNegation_ref, &test_AddByte_ref,
 	&test_AddByteToHalf_ref, &test_SubByte_ref, &test_ShiftRight_ref, &test_MultByByte_ref, &test_ShiftRightAndMultByByte_ref,
 	&test_ShiftLeftByte_ref, &test_ShiftLeft_ref, &test_BinarizeUsingThreshold_ref, &test_ClipToRange_ref, &test_parameters_ref,
-	&test_characterization_ref, &test_default_path_ref, NULL};
+	&test_uint_ref, &test_normalize_ref, &test_default_path_ref, NULL};
 
 SDLTest_TestSuiteReference imageFilterTestSuite = {"ImageFilter", setup, imageFilterTests, teardown};
