@@ -26,11 +26,13 @@ static int test_api(void *arg)
 	return TEST_COMPLETED;
 }
 
-/* Disabled until FRM-001 is fixed: SDL_setFramerate dereferences a NULL manager. */
+/* FRM-001: SDL_setFramerate dereferenced a NULL manager. */
 static int test_null_manager(void *arg)
 {
 	(void)arg;
 	SDLTest_AssertCheck(SDL_setFramerate(NULL, 30) == -1, "setFramerate(NULL) returns -1");
+	SDL_initFramerate(NULL);
+	SDLTest_AssertPass("initFramerate(NULL) returns");
 	return TEST_COMPLETED;
 }
 
@@ -70,7 +72,7 @@ static int test_timing(void *arg)
 }
 
 static const SDLTest_TestCaseReference apiRef = {test_api, "framerate_api", "Parameter validation and limits", TEST_ENABLED};
-static const SDLTest_TestCaseReference nullRef = {test_null_manager, "framerate_null_manager", "NULL manager (FRM-001)", TEST_DISABLED};
+static const SDLTest_TestCaseReference nullRef = {test_null_manager, "framerate_null_manager", "NULL manager (FRM-001)", TEST_ENABLED};
 static const SDLTest_TestCaseReference countRef = {test_framecount, "framerate_framecount", "Frame counting", TEST_ENABLED};
 static const SDLTest_TestCaseReference timingRef = {test_timing, "framerate_timing", "Delay accuracy", TEST_ENABLED};
 

@@ -545,13 +545,7 @@ int roundedBoxRGBA(SDL_Renderer *renderer, Sint16 x1, Sint16 y1, Sint16 x2,
 {
 	int result;
 	Sint16 w, h, r2, tmp;
-	Sint16 cx = 0;
-	Sint16 cy = rad;
-	Sint16 ocx = (Sint16)0xffff;
-	Sint16 ocy = (Sint16)0xffff;
-	Sint16 df = 1 - rad;
-	Sint16 d_e = 3;
-	Sint16 d_se = -2 * rad + 5;
+	Sint16 cx, cy, ocx, ocy, df, d_e, d_se;
 	Sint16 xpcx, xmcx, xpcy, xmcy;
 	Sint16 ypcy, ymcy, ypcx, ymcx;
 	Sint16 x, y, dx, dy;
@@ -628,7 +622,14 @@ int roundedBoxRGBA(SDL_Renderer *renderer, Sint16 x1, Sint16 y1, Sint16 x2,
 		rad = h / 2;
 	}
 
-	/* Setup filled circle drawing for corners */
+	/* Setup filled circle drawing for corners (after clamping the radius, PRIM-004) */
+	cx = 0;
+	cy = rad;
+	ocx = -1;
+	ocy = -1;
+	df = 1 - rad;
+	d_e = 3;
+	d_se = -2 * rad + 5;
 	x = x1 + rad;
 	y = y1 + rad;
 	dx = x2 - x1 - rad - rad;
@@ -690,8 +691,8 @@ int roundedBoxRGBA(SDL_Renderer *renderer, Sint16 x1, Sint16 y1, Sint16 x2,
 		cx++;
 	} while (cx <= cy);
 
-	/* Inside */
-	if (dx > 0 && dy > 0) {
+	/* Inside (full width; also when the corners touch horizontally, PRIM-012) */
+	if (dy > 0) {
 		result |= boxRGBA(renderer, x1, y1 + rad + 1, x2, y2 - rad, r, g, b, a);
 	}
 
@@ -1219,6 +1220,13 @@ int arcRGBA(SDL_Renderer *renderer, Sint16 x, Sint16 y, Sint16 rad, Sint16 start
 	*/
 	if (rad == 0) {
 		return (pixelRGBA(renderer, x, y, r, g, b, a));
+	}
+
+	/*
+	* Special case for a full turn (e.g. 0..360) - draw a circle (PRIM-005)
+	*/
+	if ((start != end) && ((((int)end - (int)start) % 360) == 0)) {
+		return (circleRGBA(renderer, x, y, rad, r, g, b, a));
 	}
 
 	/*
@@ -3123,7 +3131,6 @@ int texturedPolygonMT(SDL_Renderer *renderer, const Sint16 *vx, const Sint16 *vy
 		}
 	}
 
-	SDL_RenderPresent(renderer);
 	SDL_DestroyTexture(textureAsTexture);
 
 	return (result);

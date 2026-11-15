@@ -14,6 +14,11 @@ All notable changes to SDL2_gfx. The `archive/1.0.4` branch and tag `v1.0.4` con
   (ROTO-001, GitHub SDL_gfx#2).
 - Fixed a crash when zooming 8-bit surfaces with negative (mirroring) factors on 64-bit platforms (ROTO-002).
 - `shrinkSurface` returns NULL for factors < 1 instead of dividing by zero (ROTO-003).
+- `roundedBoxRGBA` clamps large radii instead of flooding the target (PRIM-004) and fills narrow boxes
+  completely (PRIM-012).
+- `arcRGBA`/`arcColor` with a span of 360 degrees (e.g. 0 to 360) draw a full circle instead of nothing (PRIM-005).
+- `texturedPolygon`/`texturedPolygonMT` no longer call `SDL_RenderPresent` (PRIM-001).
+- `SDL_initFramerate`/`SDL_setFramerate` accept a NULL manager (no-op / -1) instead of crashing (FRM-001).
 - GitHub is now the primary development repository.
 - Build: replaced the Visual Studio solution/projects with CMake (presets for Windows/MSVC and Linux),
   exported CMake package (`find_package(SDL2_gfx)`, targets `SDL2_gfx::SDL2_gfx` /

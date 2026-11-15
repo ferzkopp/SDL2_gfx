@@ -593,6 +593,59 @@ static int api_invalid_parameters(void *arg)
 	return TEST_COMPLETED;
 }
 
+/* Rounded boxes must stay inside their rectangle and be completely filled (PRIM-004). */
+static int api_rounded_box_fill(void *arg)
+{
+	GfxTestCanvas c;
+	static const Sint16 boxes[][5] = {{10, 10, 30, 50, 10}, {10, 10, 30, 50, 50}, {5, 20, 58, 30, 100}, {10, 10, 40, 40, 15}, {10, 10, 50, 30, 3}};
+	int i, x, y, outside, holes;
+	(void)arg;
+	if (GfxTest_CreateCanvas(&c, 64, 64)) {
+		return TEST_ABORTED;
+	}
+	for (i = 0; i < (int)SDL_arraysize(boxes); i++) {
+		const Sint16 x1 = boxes[i][0], y1 = boxes[i][1], x2 = boxes[i][2], y2 = boxes[i][3], rad = boxes[i][4];
+		const int cx = (x1 + x2) / 2;
+		GfxTest_ClearCanvas(&c, 0, 0, 0);
+		roundedBoxRGBA(c.renderer, x1, y1, x2, y2, rad, WHITE, 255);
+		outside = holes = 0;
+		for (y = 0; y < 64; y++) {
+			for (x = 0; x < 64; x++) {
+				const int set = GfxTest_GetPixel(&c, x, y) != 0xFF000000;
+				if (set && (x < x1 || x > x2 || y < y1 || y > y2)) {
+					outside++;
+				}
+			}
+			/* the center column is always inside a rounded box */
+			if (y >= y1 && y <= y2 && GfxTest_GetPixel(&c, cx, y) == 0xFF000000) {
+				holes++;
+			}
+		}
+		SDLTest_AssertCheck(outside == 0 && holes == 0, "roundedBox(%d,%d,%d,%d,rad=%d): %d pixels outside, %d unfilled rows", x1, y1, x2,
+			y2, rad, outside, holes);
+	}
+	GfxTest_DestroyCanvas(&c);
+	return TEST_COMPLETED;
+}
+
+/* An arc from 0 to 360 degrees is a full circle (PRIM-005). */
+static int api_arc_full_circle(void *arg)
+{
+	GfxTestCanvas a, b;
+	(void)arg;
+	if (GfxTest_CreateCanvas(&a, 32, 32) || GfxTest_CreateCanvas(&b, 32, 32)) {
+		return TEST_ABORTED;
+	}
+	arcRGBA(a.renderer, 16, 16, 10, 0, 360, WHITE, 255);
+	circleRGBA(b.renderer, 16, 16, 10, WHITE, 255);
+	SDL_RenderFlush(a.renderer);
+	SDL_RenderFlush(b.renderer);
+	SDLTest_AssertCheck(GfxTest_CountPixelsNot(&a, 0xFF000000) > 0, "arc(0, 360) draws something");
+	SDLTest_AssertCheck(SDLTest_CompareSurfaces(a.surface, b.surface, 0) == 0, "arc(0, 360) equals circle");
+	GfxTest_DestroyCanvas(&a);
+	GfxTest_DestroyCanvas(&b);
+	return TEST_COMPLETED;
+}
 /* Drawing with a NULL renderer must fail cleanly. */
 static int api_null_renderer(void *arg)
 {
@@ -651,6 +704,8 @@ static int api_text_two_renderers(void *arg)
 }
 static const SDLTest_TestCaseReference api_color_ref = {api_color_equals_rgba, "api_color_equals_rgba", "...Color == ...RGBA (0xRRGGBBAA, API-001)", TEST_ENABLED};
 static const SDLTest_TestCaseReference api_invalid_ref = {api_invalid_parameters, "api_invalid_parameters", "Invalid parameters return -1", TEST_ENABLED};
+static const SDLTest_TestCaseReference api_rbox_ref = {api_rounded_box_fill, "api_rounded_box_fill", "Rounded box bounds and fill (PRIM-004)", TEST_ENABLED};
+static const SDLTest_TestCaseReference api_arc_ref = {api_arc_full_circle, "api_arc_full_circle", "arc 0..360 (PRIM-005)", TEST_ENABLED};
 static const SDLTest_TestCaseReference api_null_ref = {api_null_renderer, "api_null_renderer", "NULL renderer returns -1", TEST_ENABLED};
 static const SDLTest_TestCaseReference api_text_ref = {api_text_after_renderer_change, "api_text_after_renderer_change", "Text with a new renderer", TEST_ENABLED};
 static const SDLTest_TestCaseReference api_text2_ref = {api_text_two_renderers, "api_text_two_renderers", "Text on two renderers (FONT-001)", TEST_ENABLED};
@@ -661,6 +716,6 @@ static const SDLTest_TestCaseReference *primitivesTests[] = {
 	&golden_aacircle_ref, &golden_filled_circle_ref, &golden_arc_ref, &golden_ellipse_ref, &golden_aaellipse_ref,
 	&golden_filled_ellipse_ref, &golden_pie_ref, &golden_filled_pie_ref, &golden_trigon_ref, &golden_polygon_ref,
 	&golden_aapolygon_ref, &golden_filled_polygon_ref, &golden_textured_polygon_ref, &golden_bezier_ref, &golden_text_ref,
-	&golden_blend_overlap_ref, &api_color_ref, &api_invalid_ref, &api_null_ref, &api_text_ref, &api_text2_ref, NULL};
+	&golden_blend_overlap_ref, &api_color_ref, &api_invalid_ref, &api_rbox_ref, &api_arc_ref, &api_null_ref, &api_text_ref, &api_text2_ref, NULL};
 
 SDLTest_TestSuiteReference primitivesTestSuite = {"Primitives", NULL, primitivesTests, NULL};
