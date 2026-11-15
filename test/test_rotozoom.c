@@ -234,8 +234,8 @@ static int test_golden_rotozoom(void *arg)
 	tile[2] = rotozoomSurfaceXY(src, 0.0, 1.25, 0.75, SMOOTHING_ON);
 	tile[3] = zoomSurface(src, 0.6, 1.3, SMOOTHING_ON);
 	for (i = 0; i < 4; i++) {
-		SDL_Rect dst = { (i % 2) * 32, (i / 2) * 32, 32, 32 };
-		SDL_Rect clip = { 0, 0, 32, 32 };
+		SDL_Rect dst = {(i % 2) * 32, (i / 2) * 32, 32, 32};
+		SDL_Rect clip = {0, 0, 32, 32};
 		if (SDLTest_AssertCheck(tile[i] != NULL, "Tile %d created", i)) {
 			SDL_SetSurfaceBlendMode(tile[i], SDL_BLENDMODE_NONE);
 			SDL_BlitSurface(tile[i], &clip, canvas.surface, &dst);
@@ -248,14 +248,14 @@ static int test_golden_rotozoom(void *arg)
 	return TEST_COMPLETED;
 }
 
-static const SDLTest_TestCaseReference sizeRef = { test_size_functions, "rotozoom_size", "Size calculations", TEST_ENABLED };
-static const SDLTest_TestCaseReference sizeXYRef = { test_size_xy, "rotozoom_size_xy", "rotozoomSurfaceSizeXY (ROTO-001)", TEST_DISABLED };
-static const SDLTest_TestCaseReference zoomRef = { test_zoom_identity_and_flip, "rotozoom_zoom_identity_flip", "Zoom identity, flips, 2x", TEST_ENABLED };
-static const SDLTest_TestCaseReference rot90Ref = { test_rotate90, "rotozoom_rotate90", "rotateSurface90Degrees", TEST_ENABLED };
-static const SDLTest_TestCaseReference shrinkRef = { test_shrink, "rotozoom_shrink", "shrinkSurface", TEST_ENABLED };
-static const SDLTest_TestCaseReference formatsRef = { test_formats, "rotozoom_formats", "8/24/32-bit handling", TEST_ENABLED };
-static const SDLTest_TestCaseReference goldenRef = { test_golden_rotozoom, "golden_rotozoom", "Golden image: rotozoom", TEST_ENABLED };
+static const SDLTest_TestCaseReference sizeRef = {test_size_functions, "rotozoom_size", "Size calculations", TEST_ENABLED};
+static const SDLTest_TestCaseReference sizeXYRef = {test_size_xy, "rotozoom_size_xy", "rotozoomSurfaceSizeXY (ROTO-001)", TEST_DISABLED};
+static const SDLTest_TestCaseReference zoomRef = {test_zoom_identity_and_flip, "rotozoom_zoom_identity_flip", "Zoom identity, flips, 2x", TEST_ENABLED};
+static const SDLTest_TestCaseReference rot90Ref = {test_rotate90, "rotozoom_rotate90", "rotateSurface90Degrees", TEST_ENABLED};
+static const SDLTest_TestCaseReference shrinkRef = {test_shrink, "rotozoom_shrink", "shrinkSurface", TEST_ENABLED};
+static const SDLTest_TestCaseReference formatsRef = {test_formats, "rotozoom_formats", "8/24/32-bit handling", TEST_ENABLED};
+static const SDLTest_TestCaseReference goldenRef = {test_golden_rotozoom, "golden_rotozoom", "Golden image: rotozoom", TEST_ENABLED};
 
-static const SDLTest_TestCaseReference *rotozoomTests[] = { &sizeRef, &sizeXYRef, &zoomRef, &rot90Ref, &shrinkRef, &formatsRef, &goldenRef, NULL };
+static const SDLTest_TestCaseReference *rotozoomTests[] = {&sizeRef, &sizeXYRef, &zoomRef, &rot90Ref, &shrinkRef, &formatsRef, &goldenRef, NULL};
 
-SDLTest_TestSuiteReference rotozoomTestSuite = { "Rotozoom", NULL, rotozoomTests, NULL };
+SDLTest_TestSuiteReference rotozoomTestSuite = {"Rotozoom", NULL, rotozoomTests, NULL};

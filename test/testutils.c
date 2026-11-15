@@ -2,7 +2,7 @@
 
 #include "SDL2_gfxPrimitives.h"
 
-GfxTestOptions gfxtest_options = { GFXTEST_GOLDEN_DIR, GFXTEST_DATA_DIR, "failed", 0 };
+GfxTestOptions gfxtest_options = {GFXTEST_GOLDEN_DIR, GFXTEST_DATA_DIR, "failed", 0};
 
 int GfxTest_CreateCanvas(GfxTestCanvas *canvas, int w, int h)
 {

@@ -10,10 +10,10 @@
 
 #include "SDL2_gfxPrimitives.h"
 
-#define RED 255, 0, 0
-#define GREEN 0, 255, 0
-#define BLUE 0, 0, 255
-#define WHITE 255, 255, 255
+#define RED    255, 0, 0
+#define GREEN  0, 255, 0
+#define BLUE   0, 0, 255
+#define WHITE  255, 255, 255
 #define YELLOW 255, 255, 0
 
 /* Runs a scene on a fresh canvas and compares it with the golden image. */
@@ -29,14 +29,14 @@ static int run_golden(const char *name, void (*scene)(SDL_Renderer *))
 	return TEST_COMPLETED;
 }
 
-#define GOLDEN_TEST(name)                                     \
-	static int golden_##name(void *arg)                      \
-	{                                                         \
-		(void)arg;                                            \
-		return run_golden(#name, scene_##name);               \
-	}                                                         \
+#define GOLDEN_TEST(name)                                        \
+	static int golden_##name(void *arg)                          \
+	{                                                            \
+		(void)arg;                                               \
+		return run_golden(#name, scene_##name);                  \
+	}                                                            \
 	static const SDLTest_TestCaseReference golden_##name##_ref = \
-		{ golden_##name, "golden_" #name, "Golden image: " #name, TEST_ENABLED };
+		{golden_##name, "golden_" #name, "Golden image: " #name, TEST_ENABLED};
 
 /* --- Scenes ------------------------------------------------------------------------------- */
 
@@ -123,8 +123,8 @@ static void scene_rounded_box(SDL_Renderer *r)
 
 static void star(SDL_Renderer *r, int aa)
 {
-	static const Sint16 ends[][2] = { { 62, 32 }, { 62, 50 }, { 62, 62 }, { 50, 62 }, { 32, 62 }, { 14, 62 }, { 1, 62 }, { 1, 50 },
-		{ 1, 32 }, { 1, 14 }, { 1, 1 }, { 14, 1 }, { 32, 1 }, { 50, 1 }, { 62, 1 }, { 62, 14 } };
+	static const Sint16 ends[][2] = {{62, 32}, {62, 50}, {62, 62}, {50, 62}, {32, 62}, {14, 62}, {1, 62}, {1, 50},
+		{1, 32}, {1, 14}, {1, 1}, {14, 1}, {32, 1}, {50, 1}, {62, 1}, {62, 14}};
 	int i;
 	for (i = 0; i < 16; i++) {
 		Uint8 c = (Uint8)(80 + i * 10);
@@ -270,14 +270,14 @@ static void scene_trigon(SDL_Renderer *r)
 	filledTrigonColor(r, 20, 40, 44, 40, 32, 60, 0xFFFFFF80);
 }
 
-static const Sint16 concave_x[] = { 4, 28, 16, 28, 4 };
-static const Sint16 concave_y[] = { 4, 4, 16, 28, 28 };
-static const Sint16 star_x[] = { 48, 52, 62, 54, 58, 48, 38, 42, 34, 44 };
-static const Sint16 star_y[] = { 2, 12, 12, 18, 28, 22, 28, 18, 12, 12 };
-static const Sint16 bowtie_x[] = { 4, 28, 4, 28 };
-static const Sint16 bowtie_y[] = { 36, 60, 60, 36 };
-static const Sint16 clip_x[] = { 40, 80, 50 };
-static const Sint16 clip_y[] = { 40, 50, 80 };
+static const Sint16 concave_x[] = {4, 28, 16, 28, 4};
+static const Sint16 concave_y[] = {4, 4, 16, 28, 28};
+static const Sint16 star_x[] = {48, 52, 62, 54, 58, 48, 38, 42, 34, 44};
+static const Sint16 star_y[] = {2, 12, 12, 18, 28, 22, 28, 18, 12, 12};
+static const Sint16 bowtie_x[] = {4, 28, 4, 28};
+static const Sint16 bowtie_y[] = {36, 60, 60, 36};
+static const Sint16 clip_x[] = {40, 80, 50};
+static const Sint16 clip_y[] = {40, 50, 80};
 
 static void scene_polygon(SDL_Renderer *r)
 {
@@ -319,10 +319,10 @@ static void scene_textured_polygon(SDL_Renderer *r)
 
 static void scene_bezier(SDL_Renderer *r)
 {
-	static const Sint16 bx[] = { 2, 20, 44, 62 };
-	static const Sint16 by[] = { 30, 2, 62, 30 };
-	static const Sint16 cx[] = { 2, 32, 62 };
-	static const Sint16 cy[] = { 62, 20, 62 };
+	static const Sint16 bx[] = {2, 20, 44, 62};
+	static const Sint16 by[] = {30, 2, 62, 30};
+	static const Sint16 cx[] = {2, 32, 62};
+	static const Sint16 cy[] = {62, 20, 62};
 	bezierRGBA(r, bx, by, 4, 2, RED, 255);
 	bezierRGBA(r, bx, by, 4, 20, GREEN, 255);
 	bezierColor(r, cx, cy, 3, 10, 0x0000FFFF);
@@ -398,10 +398,16 @@ static int compare_color_variants(int documented)
 	int i, ok = 1;
 
 	if (documented) {
-		cr = (Uint8)(color >> 24); cg = (Uint8)(color >> 16); cb = (Uint8)(color >> 8); ca = (Uint8)color;
+		cr = (Uint8)(color >> 24);
+		cg = (Uint8)(color >> 16);
+		cb = (Uint8)(color >> 8);
+		ca = (Uint8)color;
 	} else {
 		const Uint8 *bytes = (const Uint8 *)&color;
-		cr = bytes[0]; cg = bytes[1]; cb = bytes[2]; ca = bytes[3];
+		cr = bytes[0];
+		cg = bytes[1];
+		cb = bytes[2];
+		ca = bytes[3];
 	}
 	if (GfxTest_CreateCanvas(&a, 64, 64) || GfxTest_CreateCanvas(&b, 64, 64)) {
 		return TEST_ABORTED;
@@ -411,36 +417,114 @@ static int compare_color_variants(int documented)
 		GfxTest_ClearCanvas(&a, 20, 20, 20);
 		GfxTest_ClearCanvas(&b, 20, 20, 20);
 		switch (i) {
-			case 0: pixelColor(ra, 5, 5, color); pixelRGBA(rb, 5, 5, cr, cg, cb, ca); break;
-			case 1: hlineColor(ra, 2, 50, 5, color); hlineRGBA(rb, 2, 50, 5, cr, cg, cb, ca); break;
-			case 2: vlineColor(ra, 5, 2, 50, color); vlineRGBA(rb, 5, 2, 50, cr, cg, cb, ca); break;
-			case 3: rectangleColor(ra, 2, 2, 50, 40, color); rectangleRGBA(rb, 2, 2, 50, 40, cr, cg, cb, ca); break;
-			case 4: roundedRectangleColor(ra, 2, 2, 50, 40, 6, color); roundedRectangleRGBA(rb, 2, 2, 50, 40, 6, cr, cg, cb, ca); break;
-			case 5: boxColor(ra, 2, 2, 50, 40, color); boxRGBA(rb, 2, 2, 50, 40, cr, cg, cb, ca); break;
-			case 6: roundedBoxColor(ra, 2, 2, 50, 40, 6, color); roundedBoxRGBA(rb, 2, 2, 50, 40, 6, cr, cg, cb, ca); break;
-			case 7: lineColor(ra, 2, 3, 60, 50, color); lineRGBA(rb, 2, 3, 60, 50, cr, cg, cb, ca); break;
-			case 8: aalineColor(ra, 2, 3, 60, 50, color); aalineRGBA(rb, 2, 3, 60, 50, cr, cg, cb, ca); break;
-			case 9: thickLineColor(ra, 2, 3, 60, 50, 4, color); thickLineRGBA(rb, 2, 3, 60, 50, 4, cr, cg, cb, ca); break;
-			case 10: circleColor(ra, 32, 32, 20, color); circleRGBA(rb, 32, 32, 20, cr, cg, cb, ca); break;
-			case 11: arcColor(ra, 32, 32, 20, 10, 200, color); arcRGBA(rb, 32, 32, 20, 10, 200, cr, cg, cb, ca); break;
-			case 12: aacircleColor(ra, 32, 32, 20, color); aacircleRGBA(rb, 32, 32, 20, cr, cg, cb, ca); break;
-			case 13: filledCircleColor(ra, 32, 32, 20, color); filledCircleRGBA(rb, 32, 32, 20, cr, cg, cb, ca); break;
-			case 14: ellipseColor(ra, 32, 32, 20, 10, color); ellipseRGBA(rb, 32, 32, 20, 10, cr, cg, cb, ca); break;
-			case 15: aaellipseColor(ra, 32, 32, 20, 10, color); aaellipseRGBA(rb, 32, 32, 20, 10, cr, cg, cb, ca); break;
-			case 16: filledEllipseColor(ra, 32, 32, 20, 10, color); filledEllipseRGBA(rb, 32, 32, 20, 10, cr, cg, cb, ca); break;
-			case 17: pieColor(ra, 32, 32, 20, 10, 200, color); pieRGBA(rb, 32, 32, 20, 10, 200, cr, cg, cb, ca); break;
-			case 18: filledPieColor(ra, 32, 32, 20, 10, 200, color); filledPieRGBA(rb, 32, 32, 20, 10, 200, cr, cg, cb, ca); break;
-			case 19: trigonColor(ra, 2, 2, 60, 10, 30, 60, color); trigonRGBA(rb, 2, 2, 60, 10, 30, 60, cr, cg, cb, ca); break;
-			case 20: aatrigonColor(ra, 2, 2, 60, 10, 30, 60, color); aatrigonRGBA(rb, 2, 2, 60, 10, 30, 60, cr, cg, cb, ca); break;
-			case 21: filledTrigonColor(ra, 2, 2, 60, 10, 30, 60, color); filledTrigonRGBA(rb, 2, 2, 60, 10, 30, 60, cr, cg, cb, ca); break;
-			case 22: polygonColor(ra, star_x, star_y, 10, color); polygonRGBA(rb, star_x, star_y, 10, cr, cg, cb, ca);
-				aapolygonColor(ra, concave_x, concave_y, 5, color); aapolygonRGBA(rb, concave_x, concave_y, 5, cr, cg, cb, ca); break;
-			case 23: filledPolygonColor(ra, star_x, star_y, 10, color); filledPolygonRGBA(rb, star_x, star_y, 10, cr, cg, cb, ca); break;
-			case 24: stringColor(ra, 2, 2, "Color", color); characterColor(ra, 2, 20, 'X', color);
+			case 0:
+				pixelColor(ra, 5, 5, color);
+				pixelRGBA(rb, 5, 5, cr, cg, cb, ca);
+				break;
+			case 1:
+				hlineColor(ra, 2, 50, 5, color);
+				hlineRGBA(rb, 2, 50, 5, cr, cg, cb, ca);
+				break;
+			case 2:
+				vlineColor(ra, 5, 2, 50, color);
+				vlineRGBA(rb, 5, 2, 50, cr, cg, cb, ca);
+				break;
+			case 3:
+				rectangleColor(ra, 2, 2, 50, 40, color);
+				rectangleRGBA(rb, 2, 2, 50, 40, cr, cg, cb, ca);
+				break;
+			case 4:
+				roundedRectangleColor(ra, 2, 2, 50, 40, 6, color);
+				roundedRectangleRGBA(rb, 2, 2, 50, 40, 6, cr, cg, cb, ca);
+				break;
+			case 5:
+				boxColor(ra, 2, 2, 50, 40, color);
+				boxRGBA(rb, 2, 2, 50, 40, cr, cg, cb, ca);
+				break;
+			case 6:
+				roundedBoxColor(ra, 2, 2, 50, 40, 6, color);
+				roundedBoxRGBA(rb, 2, 2, 50, 40, 6, cr, cg, cb, ca);
+				break;
+			case 7:
+				lineColor(ra, 2, 3, 60, 50, color);
+				lineRGBA(rb, 2, 3, 60, 50, cr, cg, cb, ca);
+				break;
+			case 8:
+				aalineColor(ra, 2, 3, 60, 50, color);
+				aalineRGBA(rb, 2, 3, 60, 50, cr, cg, cb, ca);
+				break;
+			case 9:
+				thickLineColor(ra, 2, 3, 60, 50, 4, color);
+				thickLineRGBA(rb, 2, 3, 60, 50, 4, cr, cg, cb, ca);
+				break;
+			case 10:
+				circleColor(ra, 32, 32, 20, color);
+				circleRGBA(rb, 32, 32, 20, cr, cg, cb, ca);
+				break;
+			case 11:
+				arcColor(ra, 32, 32, 20, 10, 200, color);
+				arcRGBA(rb, 32, 32, 20, 10, 200, cr, cg, cb, ca);
+				break;
+			case 12:
+				aacircleColor(ra, 32, 32, 20, color);
+				aacircleRGBA(rb, 32, 32, 20, cr, cg, cb, ca);
+				break;
+			case 13:
+				filledCircleColor(ra, 32, 32, 20, color);
+				filledCircleRGBA(rb, 32, 32, 20, cr, cg, cb, ca);
+				break;
+			case 14:
+				ellipseColor(ra, 32, 32, 20, 10, color);
+				ellipseRGBA(rb, 32, 32, 20, 10, cr, cg, cb, ca);
+				break;
+			case 15:
+				aaellipseColor(ra, 32, 32, 20, 10, color);
+				aaellipseRGBA(rb, 32, 32, 20, 10, cr, cg, cb, ca);
+				break;
+			case 16:
+				filledEllipseColor(ra, 32, 32, 20, 10, color);
+				filledEllipseRGBA(rb, 32, 32, 20, 10, cr, cg, cb, ca);
+				break;
+			case 17:
+				pieColor(ra, 32, 32, 20, 10, 200, color);
+				pieRGBA(rb, 32, 32, 20, 10, 200, cr, cg, cb, ca);
+				break;
+			case 18:
+				filledPieColor(ra, 32, 32, 20, 10, 200, color);
+				filledPieRGBA(rb, 32, 32, 20, 10, 200, cr, cg, cb, ca);
+				break;
+			case 19:
+				trigonColor(ra, 2, 2, 60, 10, 30, 60, color);
+				trigonRGBA(rb, 2, 2, 60, 10, 30, 60, cr, cg, cb, ca);
+				break;
+			case 20:
+				aatrigonColor(ra, 2, 2, 60, 10, 30, 60, color);
+				aatrigonRGBA(rb, 2, 2, 60, 10, 30, 60, cr, cg, cb, ca);
+				break;
+			case 21:
+				filledTrigonColor(ra, 2, 2, 60, 10, 30, 60, color);
+				filledTrigonRGBA(rb, 2, 2, 60, 10, 30, 60, cr, cg, cb, ca);
+				break;
+			case 22:
+				polygonColor(ra, star_x, star_y, 10, color);
+				polygonRGBA(rb, star_x, star_y, 10, cr, cg, cb, ca);
+				aapolygonColor(ra, concave_x, concave_y, 5, color);
+				aapolygonRGBA(rb, concave_x, concave_y, 5, cr, cg, cb, ca);
+				break;
+			case 23:
+				filledPolygonColor(ra, star_x, star_y, 10, color);
+				filledPolygonRGBA(rb, star_x, star_y, 10, cr, cg, cb, ca);
+				break;
+			case 24:
+				stringColor(ra, 2, 2, "Color", color);
+				characterColor(ra, 2, 20, 'X', color);
 				gfxPrimitivesSetFont(NULL, 0, 0); /* glyph cache belongs to one renderer (FONT-001) */
-				stringRGBA(rb, 2, 2, "Color", cr, cg, cb, ca); characterRGBA(rb, 2, 20, 'X', cr, cg, cb, ca);
-				gfxPrimitivesSetFont(NULL, 0, 0); break;
-			default: break;
+				stringRGBA(rb, 2, 2, "Color", cr, cg, cb, ca);
+				characterRGBA(rb, 2, 20, 'X', cr, cg, cb, ca);
+				gfxPrimitivesSetFont(NULL, 0, 0);
+				break;
+			default:
+				break;
 		}
 		SDL_RenderFlush(ra);
 		SDL_RenderFlush(rb);
@@ -473,8 +557,8 @@ static int api_color_documented_format(void *arg)
 static int api_invalid_parameters(void *arg)
 {
 	GfxTestCanvas c;
-	static const Sint16 vx[] = { 1, 10, 5 };
-	static const Sint16 vy[] = { 1, 1, 10 };
+	static const Sint16 vx[] = {1, 10, 5};
+	static const Sint16 vy[] = {1, 1, 10};
 	SDL_Surface *texture;
 	(void)arg;
 
@@ -517,8 +601,8 @@ static int api_invalid_parameters(void *arg)
 /* Drawing with a NULL renderer must fail cleanly. */
 static int api_null_renderer(void *arg)
 {
-	static const Sint16 vx[] = { 1, 10, 5 };
-	static const Sint16 vy[] = { 1, 1, 10 };
+	static const Sint16 vx[] = {1, 10, 5};
+	static const Sint16 vy[] = {1, 1, 10};
 	(void)arg;
 	SDLTest_AssertCheck(pixelRGBA(NULL, 1, 1, WHITE, 255) == -1, "pixelRGBA(NULL) returns -1");
 	SDLTest_AssertCheck(hlineRGBA(NULL, 1, 5, 1, WHITE, 255) == -1, "hlineRGBA(NULL) returns -1");
@@ -547,11 +631,11 @@ static int api_text_after_renderer_change(void *arg)
 	return TEST_COMPLETED;
 }
 
-static const SDLTest_TestCaseReference api_color_ref = { api_color_equals_rgba, "api_color_equals_rgba", "...Color == ...RGBA (memory byte order)", TEST_ENABLED };
-static const SDLTest_TestCaseReference api_color_doc_ref = { api_color_documented_format, "api_color_documented_format", "...Color uses 0xRRGGBBAA (API-001)", TEST_DISABLED };
-static const SDLTest_TestCaseReference api_invalid_ref = { api_invalid_parameters, "api_invalid_parameters", "Invalid parameters return -1", TEST_ENABLED };
-static const SDLTest_TestCaseReference api_null_ref = { api_null_renderer, "api_null_renderer", "NULL renderer returns -1", TEST_ENABLED };
-static const SDLTest_TestCaseReference api_text_ref = { api_text_after_renderer_change, "api_text_after_renderer_change", "Text with a new renderer", TEST_ENABLED };
+static const SDLTest_TestCaseReference api_color_ref = {api_color_equals_rgba, "api_color_equals_rgba", "...Color == ...RGBA (memory byte order)", TEST_ENABLED};
+static const SDLTest_TestCaseReference api_color_doc_ref = {api_color_documented_format, "api_color_documented_format", "...Color uses 0xRRGGBBAA (API-001)", TEST_DISABLED};
+static const SDLTest_TestCaseReference api_invalid_ref = {api_invalid_parameters, "api_invalid_parameters", "Invalid parameters return -1", TEST_ENABLED};
+static const SDLTest_TestCaseReference api_null_ref = {api_null_renderer, "api_null_renderer", "NULL renderer returns -1", TEST_ENABLED};
+static const SDLTest_TestCaseReference api_text_ref = {api_text_after_renderer_change, "api_text_after_renderer_change", "Text with a new renderer", TEST_ENABLED};
 
 static const SDLTest_TestCaseReference *primitivesTests[] = {
 	&golden_pixel_ref, &golden_hline_vline_ref, &golden_rectangle_ref, &golden_rounded_rectangle_ref, &golden_box_ref,
@@ -559,7 +643,6 @@ static const SDLTest_TestCaseReference *primitivesTests[] = {
 	&golden_aacircle_ref, &golden_filled_circle_ref, &golden_arc_ref, &golden_ellipse_ref, &golden_aaellipse_ref,
 	&golden_filled_ellipse_ref, &golden_pie_ref, &golden_filled_pie_ref, &golden_trigon_ref, &golden_polygon_ref,
 	&golden_aapolygon_ref, &golden_filled_polygon_ref, &golden_textured_polygon_ref, &golden_bezier_ref, &golden_text_ref,
-	&golden_blend_overlap_ref, &api_color_ref, &api_color_doc_ref, &api_invalid_ref, &api_null_ref, &api_text_ref, NULL
-};
+	&golden_blend_overlap_ref, &api_color_ref, &api_color_doc_ref, &api_invalid_ref, &api_null_ref, &api_text_ref, NULL};
 
-SDLTest_TestSuiteReference primitivesTestSuite = { "Primitives", NULL, primitivesTests, NULL };
+SDLTest_TestSuiteReference primitivesTestSuite = {"Primitives", NULL, primitivesTests, NULL};

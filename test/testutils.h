@@ -21,9 +21,9 @@ typedef struct GfxTestCanvas {
 /* Command line options shared by all suites (set by main). */
 typedef struct GfxTestOptions {
 	const char *golden_dir; /* reference images */
-	const char *data_dir;   /* sample images (test/data) */
+	const char *data_dir; /* sample images (test/data) */
 	const char *output_dir; /* actual images of failed comparisons */
-	int generate;           /* write golden images instead of comparing */
+	int generate; /* write golden images instead of comparing */
 } GfxTestOptions;
 
 extern GfxTestOptions gfxtest_options;

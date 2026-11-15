@@ -20,8 +20,7 @@ static SDLTest_TestSuiteReference *testSuites[] = {
 	&imageFilterTestSuite,
 	&framerateTestSuite,
 	&framerateTimingTestSuite,
-	NULL
-};
+	NULL};
 
 int main(int argc, char *argv[])
 {
@@ -51,7 +50,8 @@ int main(int argc, char *argv[])
 			i++;
 		} else {
 			SDL_Log("Usage: %s [--filter <suite|test>] [--seed <seed>] [--golden-dir <dir>] [--data-dir <dir>] "
-				"[--output-dir <dir>] [--generate]", argv[0]);
+					"[--output-dir <dir>] [--generate]",
+				argv[0]);
 			return 2;
 		}
 	}

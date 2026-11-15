@@ -69,13 +69,13 @@ static int test_timing(void *arg)
 	return TEST_COMPLETED;
 }
 
-static const SDLTest_TestCaseReference apiRef = { test_api, "framerate_api", "Parameter validation and limits", TEST_ENABLED };
-static const SDLTest_TestCaseReference nullRef = { test_null_manager, "framerate_null_manager", "NULL manager (FRM-001)", TEST_DISABLED };
-static const SDLTest_TestCaseReference countRef = { test_framecount, "framerate_framecount", "Frame counting", TEST_ENABLED };
-static const SDLTest_TestCaseReference timingRef = { test_timing, "framerate_timing", "Delay accuracy", TEST_ENABLED };
+static const SDLTest_TestCaseReference apiRef = {test_api, "framerate_api", "Parameter validation and limits", TEST_ENABLED};
+static const SDLTest_TestCaseReference nullRef = {test_null_manager, "framerate_null_manager", "NULL manager (FRM-001)", TEST_DISABLED};
+static const SDLTest_TestCaseReference countRef = {test_framecount, "framerate_framecount", "Frame counting", TEST_ENABLED};
+static const SDLTest_TestCaseReference timingRef = {test_timing, "framerate_timing", "Delay accuracy", TEST_ENABLED};
 
-static const SDLTest_TestCaseReference *framerateTests[] = { &apiRef, &nullRef, &countRef, NULL };
-static const SDLTest_TestCaseReference *framerateTimingTests[] = { &timingRef, NULL };
+static const SDLTest_TestCaseReference *framerateTests[] = {&apiRef, &nullRef, &countRef, NULL};
+static const SDLTest_TestCaseReference *framerateTimingTests[] = {&timingRef, NULL};
 
-SDLTest_TestSuiteReference framerateTestSuite = { "Framerate", NULL, framerateTests, NULL };
-SDLTest_TestSuiteReference framerateTimingTestSuite = { "FramerateTiming", NULL, framerateTimingTests, NULL };
+SDLTest_TestSuiteReference framerateTestSuite = {"Framerate", NULL, framerateTests, NULL};
+SDLTest_TestSuiteReference framerateTimingTestSuite = {"FramerateTiming", NULL, framerateTimingTests, NULL};

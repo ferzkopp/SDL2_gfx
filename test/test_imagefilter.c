@@ -11,7 +11,7 @@
 #include "SDL2_imageFilter.h"
 
 #define MAXLEN 67
-#define PAD 8
+#define PAD    8
 #define CANARY 0xA5
 
 typedef int (*Filter2)(unsigned char *, unsigned char *, unsigned char *, unsigned int);
@@ -22,17 +22,28 @@ static unsigned char sat(int v)
 	return (unsigned char)(v < 0 ? 0 : (v > 255 ? 255 : v));
 }
 
-static unsigned char ref_add(unsigned char a, unsigned char b) { return sat(a + b); }
-static unsigned char ref_mean(unsigned char a, unsigned char b) { return (unsigned char)(a / 2 + b / 2); }
-static unsigned char ref_sub(unsigned char a, unsigned char b) { return sat(a - b); }
-static unsigned char ref_absdiff(unsigned char a, unsigned char b) { return (unsigned char)(a > b ? a - b : b - a); }
-static unsigned char ref_mult(unsigned char a, unsigned char b) { return sat(a * b); }
-static unsigned char ref_multnor(unsigned char a, unsigned char b) { return (unsigned char)(a * b); }
-static unsigned char ref_multdiv2(unsigned char a, unsigned char b) { return sat((a / 2) * b); }
-static unsigned char ref_multdiv4(unsigned char a, unsigned char b) { return sat((a / 2) * (b / 2)); }
-static unsigned char ref_and(unsigned char a, unsigned char b) { return (unsigned char)(a & b); }
-static unsigned char ref_or(unsigned char a, unsigned char b) { return (unsigned char)(a | b); }
-static unsigned char ref_div(unsigned char a, unsigned char b) { return (unsigned char)(b == 0 ? 255 : a / b); }
+static unsigned char ref_add(unsigned char a, unsigned char b)
+{ return sat(a + b); }
+static unsigned char ref_mean(unsigned char a, unsigned char b)
+{ return (unsigned char)(a / 2 + b / 2); }
+static unsigned char ref_sub(unsigned char a, unsigned char b)
+{ return sat(a - b); }
+static unsigned char ref_absdiff(unsigned char a, unsigned char b)
+{ return (unsigned char)(a > b ? a - b : b - a); }
+static unsigned char ref_mult(unsigned char a, unsigned char b)
+{ return sat(a * b); }
+static unsigned char ref_multnor(unsigned char a, unsigned char b)
+{ return (unsigned char)(a * b); }
+static unsigned char ref_multdiv2(unsigned char a, unsigned char b)
+{ return sat((a / 2) * b); }
+static unsigned char ref_multdiv4(unsigned char a, unsigned char b)
+{ return sat((a / 2) * (b / 2)); }
+static unsigned char ref_and(unsigned char a, unsigned char b)
+{ return (unsigned char)(a & b); }
+static unsigned char ref_or(unsigned char a, unsigned char b)
+{ return (unsigned char)(a | b); }
+static unsigned char ref_div(unsigned char a, unsigned char b)
+{ return (unsigned char)(b == 0 ? 255 : a / b); }
 
 static void fill_random(unsigned char *buf, int n)
 {
@@ -97,14 +108,14 @@ static int check_binary(const char *name, Filter2 f, Ref2 ref)
 	return errors;
 }
 
-#define BINARY_TEST(fn, ref)                                                                    \
-	static int test_##fn(void *arg)                                                             \
-	{                                                                                           \
-		(void)arg;                                                                              \
-		check_binary(#fn, SDL_imageFilter##fn, ref);                                            \
-		return TEST_COMPLETED;                                                                  \
-	}                                                                                           \
-	static const SDLTest_TestCaseReference test_##fn##_ref = { test_##fn, "imageFilter" #fn, "SDL_imageFilter" #fn, TEST_ENABLED };
+#define BINARY_TEST(fn, ref)                         \
+	static int test_##fn(void *arg)                  \
+	{                                                \
+		(void)arg;                                   \
+		check_binary(#fn, SDL_imageFilter##fn, ref); \
+		return TEST_COMPLETED;                       \
+	}                                                \
+	static const SDLTest_TestCaseReference test_##fn##_ref = {test_##fn, "imageFilter" #fn, "SDL_imageFilter" #fn, TEST_ENABLED};
 
 BINARY_TEST(Add, ref_add)
 BINARY_TEST(Mean, ref_mean)
@@ -120,42 +131,76 @@ BINARY_TEST(Div, ref_div)
 
 /* Unary filters with byte parameters: op selects the documented formula. */
 enum UnaryOp {
-	U_NEG, U_ADDBYTE, U_ADDBYTETOHALF, U_SUBBYTE, U_SHR, U_MULTBYBYTE, U_SHRMULT, U_SHLBYTE, U_SHL, U_BINARIZE, U_CLIP
+	U_NEG,
+	U_ADDBYTE,
+	U_ADDBYTETOHALF,
+	U_SUBBYTE,
+	U_SHR,
+	U_MULTBYBYTE,
+	U_SHRMULT,
+	U_SHLBYTE,
+	U_SHL,
+	U_BINARIZE,
+	U_CLIP
 };
 
 static unsigned char ref_unary(int op, unsigned char s, unsigned char p1, unsigned char p2)
 {
 	switch (op) {
-		case U_NEG: return (unsigned char)~s;
-		case U_ADDBYTE: return sat(s + p1);
-		case U_ADDBYTETOHALF: return sat(s / 2 + p1);
-		case U_SUBBYTE: return sat(s - p1);
-		case U_SHR: return (unsigned char)(s >> p1);
-		case U_MULTBYBYTE: return sat(s * p1);
-		case U_SHRMULT: return sat((s >> p1) * p2);
-		case U_SHLBYTE: return (unsigned char)(s << p1);
-		case U_SHL: return sat(s << p1);
-		case U_BINARIZE: return (unsigned char)(s >= p1 ? 255 : 0);
-		case U_CLIP: return (unsigned char)(s < p1 ? p1 : (s > p2 ? p2 : s));
-		default: return 0;
+		case U_NEG:
+			return (unsigned char)~s;
+		case U_ADDBYTE:
+			return sat(s + p1);
+		case U_ADDBYTETOHALF:
+			return sat(s / 2 + p1);
+		case U_SUBBYTE:
+			return sat(s - p1);
+		case U_SHR:
+			return (unsigned char)(s >> p1);
+		case U_MULTBYBYTE:
+			return sat(s * p1);
+		case U_SHRMULT:
+			return sat((s >> p1) * p2);
+		case U_SHLBYTE:
+			return (unsigned char)(s << p1);
+		case U_SHL:
+			return sat(s << p1);
+		case U_BINARIZE:
+			return (unsigned char)(s >= p1 ? 255 : 0);
+		case U_CLIP:
+			return (unsigned char)(s < p1 ? p1 : (s > p2 ? p2 : s));
+		default:
+			return 0;
 	}
 }
 
 static int call_unary(int op, unsigned char *s, unsigned char *d, unsigned int len, unsigned char p1, unsigned char p2)
 {
 	switch (op) {
-		case U_NEG: return SDL_imageFilterBitNegation(s, d, len);
-		case U_ADDBYTE: return SDL_imageFilterAddByte(s, d, len, p1);
-		case U_ADDBYTETOHALF: return SDL_imageFilterAddByteToHalf(s, d, len, p1);
-		case U_SUBBYTE: return SDL_imageFilterSubByte(s, d, len, p1);
-		case U_SHR: return SDL_imageFilterShiftRight(s, d, len, p1);
-		case U_MULTBYBYTE: return SDL_imageFilterMultByByte(s, d, len, p1);
-		case U_SHRMULT: return SDL_imageFilterShiftRightAndMultByByte(s, d, len, p1, p2);
-		case U_SHLBYTE: return SDL_imageFilterShiftLeftByte(s, d, len, p1);
-		case U_SHL: return SDL_imageFilterShiftLeft(s, d, len, p1);
-		case U_BINARIZE: return SDL_imageFilterBinarizeUsingThreshold(s, d, len, p1);
-		case U_CLIP: return SDL_imageFilterClipToRange(s, d, len, p1, p2);
-		default: return -1;
+		case U_NEG:
+			return SDL_imageFilterBitNegation(s, d, len);
+		case U_ADDBYTE:
+			return SDL_imageFilterAddByte(s, d, len, p1);
+		case U_ADDBYTETOHALF:
+			return SDL_imageFilterAddByteToHalf(s, d, len, p1);
+		case U_SUBBYTE:
+			return SDL_imageFilterSubByte(s, d, len, p1);
+		case U_SHR:
+			return SDL_imageFilterShiftRight(s, d, len, p1);
+		case U_MULTBYBYTE:
+			return SDL_imageFilterMultByByte(s, d, len, p1);
+		case U_SHRMULT:
+			return SDL_imageFilterShiftRightAndMultByByte(s, d, len, p1, p2);
+		case U_SHLBYTE:
+			return SDL_imageFilterShiftLeftByte(s, d, len, p1);
+		case U_SHL:
+			return SDL_imageFilterShiftLeft(s, d, len, p1);
+		case U_BINARIZE:
+			return SDL_imageFilterBinarizeUsingThreshold(s, d, len, p1);
+		case U_CLIP:
+			return SDL_imageFilterClipToRange(s, d, len, p1, p2);
+		default:
+			return -1;
 	}
 }
 
@@ -192,20 +237,20 @@ static int check_unary(const char *name, int op, const unsigned char (*params)[2
 	return errors;
 }
 
-static const unsigned char p_none[][2] = { { 0, 0 } };
-static const unsigned char p_byte[][2] = { { 0, 0 }, { 1, 0 }, { 7, 0 }, { 100, 0 }, { 255, 0 } };
-static const unsigned char p_shift[][2] = { { 0, 0 }, { 1, 0 }, { 3, 0 }, { 7, 0 } };
-static const unsigned char p_shrmult[][2] = { { 0, 3 }, { 1, 2 }, { 4, 17 }, { 7, 255 } };
-static const unsigned char p_clip[][2] = { { 0, 255 }, { 10, 200 }, { 100, 100 }, { 0, 0 } };
+static const unsigned char p_none[][2] = {{0, 0}};
+static const unsigned char p_byte[][2] = {{0, 0}, {1, 0}, {7, 0}, {100, 0}, {255, 0}};
+static const unsigned char p_shift[][2] = {{0, 0}, {1, 0}, {3, 0}, {7, 0}};
+static const unsigned char p_shrmult[][2] = {{0, 3}, {1, 2}, {4, 17}, {7, 255}};
+static const unsigned char p_clip[][2] = {{0, 255}, {10, 200}, {100, 100}, {0, 0}};
 
-#define UNARY_TEST(fn, op, params)                                                              \
-	static int test_##fn(void *arg)                                                             \
-	{                                                                                           \
-		(void)arg;                                                                              \
-		check_unary(#fn, op, params, (int)SDL_arraysize(params));                              \
-		return TEST_COMPLETED;                                                                  \
-	}                                                                                           \
-	static const SDLTest_TestCaseReference test_##fn##_ref = { test_##fn, "imageFilter" #fn, "SDL_imageFilter" #fn, TEST_ENABLED };
+#define UNARY_TEST(fn, op, params)                                \
+	static int test_##fn(void *arg)                               \
+	{                                                             \
+		(void)arg;                                                \
+		check_unary(#fn, op, params, (int)SDL_arraysize(params)); \
+		return TEST_COMPLETED;                                    \
+	}                                                             \
+	static const SDLTest_TestCaseReference test_##fn##_ref = {test_##fn, "imageFilter" #fn, "SDL_imageFilter" #fn, TEST_ENABLED};
 
 UNARY_TEST(BitNegation, U_NEG, p_none)
 UNARY_TEST(AddByte, U_ADDBYTE, p_byte)
@@ -252,19 +297,31 @@ static int test_characterization(void *arg)
 {
 	unsigned char s[64], d[64];
 	unsigned int i;
-	Uint32 crc[6], expected[6] = { 0 };
+	Uint32 crc[6], expected[6] = {0};
 	char path[1024];
 	SDL_RWops *rw;
 	(void)arg;
 	for (i = 0; i < sizeof(s); i++) {
 		s[i] = (unsigned char)(i * 37 + 11);
 	}
-	SDL_memset(d, 0, sizeof(d)); SDL_imageFilterAddUint(s, d, 61, 0x01020304); crc[0] = crc_of(d, 64);
-	SDL_memset(d, 0, sizeof(d)); SDL_imageFilterSubUint(s, d, 61, 0x01020304); crc[1] = crc_of(d, 64);
-	SDL_memset(d, 0, sizeof(d)); SDL_imageFilterShiftRightUint(s, d, 61, 3); crc[2] = crc_of(d, 64);
-	SDL_memset(d, 0, sizeof(d)); SDL_imageFilterShiftLeftUint(s, d, 61, 3); crc[3] = crc_of(d, 64);
-	SDL_memset(d, 0, sizeof(d)); SDL_imageFilterNormalizeLinear(s, d, 61, 0, 255, 0, 255); crc[4] = crc_of(d, 64);
-	SDL_memset(d, 0, sizeof(d)); SDL_imageFilterNormalizeLinear(s, d, 61, 50, 150, 0, 255); crc[5] = crc_of(d, 64);
+	SDL_memset(d, 0, sizeof(d));
+	SDL_imageFilterAddUint(s, d, 61, 0x01020304);
+	crc[0] = crc_of(d, 64);
+	SDL_memset(d, 0, sizeof(d));
+	SDL_imageFilterSubUint(s, d, 61, 0x01020304);
+	crc[1] = crc_of(d, 64);
+	SDL_memset(d, 0, sizeof(d));
+	SDL_imageFilterShiftRightUint(s, d, 61, 3);
+	crc[2] = crc_of(d, 64);
+	SDL_memset(d, 0, sizeof(d));
+	SDL_imageFilterShiftLeftUint(s, d, 61, 3);
+	crc[3] = crc_of(d, 64);
+	SDL_memset(d, 0, sizeof(d));
+	SDL_imageFilterNormalizeLinear(s, d, 61, 0, 255, 0, 255);
+	crc[4] = crc_of(d, 64);
+	SDL_memset(d, 0, sizeof(d));
+	SDL_imageFilterNormalizeLinear(s, d, 61, 50, 150, 0, 255);
+	crc[5] = crc_of(d, 64);
 
 	GfxTest_Path(path, sizeof(path), gfxtest_options.golden_dir, "imagefilter_crc.txt");
 	if (gfxtest_options.generate) {
@@ -284,7 +341,7 @@ static int test_characterization(void *arg)
 		return TEST_ABORTED;
 	}
 	{
-		char text[128] = { 0 };
+		char text[128] = {0};
 		SDL_RWread(rw, text, 1, sizeof(text) - 1);
 		SDL_RWclose(rw);
 		SDL_sscanf(text, "%x %x %x %x %x %x", &expected[0], &expected[1], &expected[2], &expected[3], &expected[4], &expected[5]);
@@ -311,17 +368,16 @@ static int test_default_path_matches_c(void *arg)
 	return TEST_COMPLETED;
 }
 
-static const SDLTest_TestCaseReference test_parameters_ref = { test_parameters, "imageFilterParameters", "Parameter validation", TEST_ENABLED };
-static const SDLTest_TestCaseReference test_characterization_ref = { test_characterization, "imageFilterCharacterization", "Uint/Normalize characterization", TEST_ENABLED };
+static const SDLTest_TestCaseReference test_parameters_ref = {test_parameters, "imageFilterParameters", "Parameter validation", TEST_ENABLED};
+static const SDLTest_TestCaseReference test_characterization_ref = {test_characterization, "imageFilterCharacterization", "Uint/Normalize characterization", TEST_ENABLED};
 /* Disabled until IMGF-002 is fixed: only the trailing length%8 bytes are processed on MMX CPUs without USE_MMX. */
-static const SDLTest_TestCaseReference test_default_path_ref = { test_default_path_matches_c, "imageFilterDefaultPath", "Default path == C path (IMGF-002)", TEST_DISABLED };
+static const SDLTest_TestCaseReference test_default_path_ref = {test_default_path_matches_c, "imageFilterDefaultPath", "Default path == C path (IMGF-002)", TEST_DISABLED};
 
 static const SDLTest_TestCaseReference *imageFilterTests[] = {
 	&test_Add_ref, &test_Mean_ref, &test_Sub_ref, &test_AbsDiff_ref, &test_Mult_ref, &test_MultNor_ref, &test_MultDivby2_ref,
 	&test_MultDivby4_ref, &test_BitAnd_ref, &test_BitOr_ref, &test_Div_ref, &test_BitNegation_ref, &test_AddByte_ref,
 	&test_AddByteToHalf_ref, &test_SubByte_ref, &test_ShiftRight_ref, &test_MultByByte_ref, &test_ShiftRightAndMultByByte_ref,
 	&test_ShiftLeftByte_ref, &test_ShiftLeft_ref, &test_BinarizeUsingThreshold_ref, &test_ClipToRange_ref, &test_parameters_ref,
-	&test_characterization_ref, &test_default_path_ref, NULL
-};
+	&test_characterization_ref, &test_default_path_ref, NULL};
 
-SDLTest_TestSuiteReference imageFilterTestSuite = { "ImageFilter", setup, imageFilterTests, teardown };
+SDLTest_TestSuiteReference imageFilterTestSuite = {"ImageFilter", setup, imageFilterTests, teardown};
