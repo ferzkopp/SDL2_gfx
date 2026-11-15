@@ -1,4 +1,55 @@
-# Automated tests (CTest). Labels: package
+# Automated tests (CTest). Labels: unit, golden, timing (excluded by the presets), package
+
+# --- SDL_test based suites -----------------------------------------------------------------------
+set(SDL2GFX_TEST_LIB SDL2_gfx::SDL2_gfx)
+if(NOT TARGET SDL2_gfx::SDL2_gfx)
+    set(SDL2GFX_TEST_LIB SDL2_gfx::SDL2_gfx-static)
+endif()
+
+set(SDL2GFX_GOLDEN_DIR "${CMAKE_CURRENT_SOURCE_DIR}/golden/sdl2")
+set(SDL2GFX_FAILED_DIR "${CMAKE_CURRENT_BINARY_DIR}/failed")
+file(MAKE_DIRECTORY "${SDL2GFX_FAILED_DIR}")
+
+add_executable(gfxtests
+    testsuites.c
+    testutils.c
+    testutils.h
+    test_primitives.c
+    test_rotozoom.c
+    test_imagefilter.c
+    test_framerate.c)
+target_link_libraries(gfxtests PRIVATE ${SDL2GFX_TEST_LIB} SDL2::SDL2test sdl2gfx_build_flags)
+if(TARGET SDL2::SDL2main)
+    target_link_libraries(gfxtests PRIVATE SDL2::SDL2main)
+endif()
+if(UNIX)
+    target_link_libraries(gfxtests PRIVATE m)
+endif()
+target_compile_definitions(gfxtests PRIVATE
+    GFXTEST_GOLDEN_DIR="${SDL2GFX_GOLDEN_DIR}"
+    GFXTEST_DATA_DIR="${CMAKE_CURRENT_SOURCE_DIR}/data")
+set_target_properties(gfxtests PROPERTIES C_STANDARD 99 FOLDER test RUNTIME_OUTPUT_DIRECTORY "${SDL2GFX_RUNTIME_DIR}")
+add_dependencies(gfxtests sdl2gfx_runtime)
+
+foreach(suite Primitives Rotozoom ImageFilter Framerate FramerateTiming)
+    add_test(NAME ${suite} COMMAND gfxtests --filter ${suite} --output-dir "${SDL2GFX_FAILED_DIR}"
+        WORKING_DIRECTORY "${SDL2GFX_FAILED_DIR}")
+    set_tests_properties(${suite} PROPERTIES
+        ENVIRONMENT "SDL_VIDEODRIVER=dummy;SDL_AUDIODRIVER=dummy"
+        TIMEOUT 120)
+endforeach()
+set_tests_properties(Primitives Rotozoom PROPERTIES LABELS "golden;unit")
+set_tests_properties(ImageFilter Framerate PROPERTIES LABELS unit)
+set_tests_properties(FramerateTiming PROPERTIES LABELS timing RUN_SERIAL TRUE)
+
+# Regenerate the golden images and checksums from the current code:
+#   cmake --build --preset win-debug --target gfxtests_generate_golden
+add_custom_target(gfxtests_generate_golden
+    COMMAND gfxtests --generate --golden-dir "${SDL2GFX_GOLDEN_DIR}"
+    DEPENDS gfxtests
+    WORKING_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}"
+    COMMENT "Writing golden images to ${SDL2GFX_GOLDEN_DIR}"
+    VERBATIM)
 
 # --- Package test: install into a scratch prefix, then build and run a find_package() consumer.
 if(SDL2GFX_INSTALL)

@@ -8,6 +8,7 @@ for Windows (MSVC + Ninja) and Linux.
 - [Windows](#windows)
 - [Linux](#linux)
 - [VS Code](#vs-code)
+- [Tests](#tests)
 - [Code style and static analysis](#code-style-and-static-analysis)
 - [Build options](#build-options)
 - [Using an installed SDL2_gfx](#using-an-installed-sdl2_gfx)
@@ -89,6 +90,35 @@ Recommended extensions are listed in `.vscode/extensions.json` (CMake Tools, C/C
 - *Build*, *Test* (CTest) and *Debug* are available from the status bar / CMake side bar.
 - `.vscode/launch.json` debugs the selected launch target with the working directory set to the
   executable folder, where the sample images are copied.
+
+## Tests
+
+`ctest --preset <preset>` runs the automated tests (the presets skip the `timing` label):
+
+| CTest name | Labels | Content |
+|---|---|---|
+| `Primitives` | golden, unit | Golden-image test per primitive family (edge cases: reversed/degenerate coordinates, clipping, alpha blending, text), `...Color` vs `...RGBA` equivalence, parameter validation |
+| `Rotozoom` | golden, unit | Size calculations, exact zoom/flip/90° rotation/shrink mappings, 8/24/32-bit handling, golden image |
+| `ImageFilter` | unit | Every byte filter against its documented formula (lengths 0..67, unaligned buffers, canary bytes) |
+| `Framerate` | unit | Parameter validation and frame counting |
+| `FramerateTiming` | timing | Delay accuracy (machine dependent; run with `ctest --test-dir build/<preset> -L timing`) |
+| `package.find_package` | package | Installs into a scratch prefix and builds/runs a `find_package(SDL2_gfx)` consumer |
+
+The suites use SDL2's `SDL_test` harness in one executable, `gfxtests` (`gfxtests --help`). Rendering
+is headless: a software renderer draws into an `SDL_Surface` (64x64 canvas) that is compared with
+`test/golden/sdl2/*.bmp` without tolerance. On a mismatch the actual image is written to
+`build/<preset>/test/failed/`.
+
+Golden images capture the behavior of the code when they were generated. After an intentional change,
+regenerate them and review the image diff before committing (reference the finding in
+`docs/CODE_REVIEW.md`):
+
+```powershell
+cmake --build --preset win-debug --target gfxtests_generate_golden
+```
+
+Test cases that document a known bug are present but disabled (`TEST_DISABLED`) with the finding ID
+in their description; they are enabled together with the fix.
 
 ## Code style and static analysis
 
