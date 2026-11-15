@@ -8,6 +8,7 @@ for Windows (MSVC + Ninja) and Linux.
 - [Windows](#windows)
 - [Linux](#linux)
 - [VS Code](#vs-code)
+- [Code style and static analysis](#code-style-and-static-analysis)
 - [Build options](#build-options)
 - [Using an installed SDL2_gfx](#using-an-installed-sdl2_gfx)
 
@@ -88,6 +89,17 @@ Recommended extensions are listed in `.vscode/extensions.json` (CMake Tools, C/C
 - *Build*, *Test* (CTest) and *Debug* are available from the status bar / CMake side bar.
 - `.vscode/launch.json` debugs the selected launch target with the working directory set to the
   executable folder, where the sample images are copied.
+
+## Code style and static analysis
+
+- Formatting is defined in `.clang-format` (tabs, Linux brace style, existing line breaks kept).
+  Run `scripts/format.ps1` (Windows) or `scripts/format.sh` (Linux) to format all sources, or add
+  `-Check` / `--check` to verify only. Files in `.clang-format-ignore` are skipped. The bulk
+  reformatting commit is listed in `.git-blame-ignore-revs`; enable it locally with
+  `git config blame.ignoreRevsFile .git-blame-ignore-revs`.
+- `scripts/analyze.ps1` runs MSVC `/analyze` (preset `win-analyze`), clang-tidy (`.clang-tidy`) and
+  cppcheck on the library sources and writes reports to `build/analysis/`; `scripts/analyze.sh` runs
+  clang-tidy and cppcheck on Linux. Use `-Strict` / `--strict` to fail on any finding.
 
 ## Build options
 
