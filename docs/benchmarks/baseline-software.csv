@@ -1,0 +1,69 @@
+renderer,group,item,value,unit,count
+software,primitive,"pixel",10335996.555,ops/s,3100800
+software,primitive,"pixel (blend)",9513627.964,ops/s,2854096
+software,primitive,"hline",7007628.611,ops/s,2102304
+software,primitive,"hline (blend)",1257187.275,ops/s,377168
+software,primitive,"vline",3306887.037,ops/s,992080
+software,primitive,"vline (blend)",1676244.317,ops/s,502880
+software,primitive,"rectangle",1757078.416,ops/s,527136
+software,primitive,"rectangle (blend)",409355.146,ops/s,122816
+software,primitive,"roundedRectangle",234670.876,ops/s,70416
+software,primitive,"roundedRectangle (blend)",157140.177,ops/s,47152
+software,primitive,"box",24883.840,ops/s,7472
+software,primitive,"box (blend)",8244.684,ops/s,2480
+software,primitive,"roundedBox",28035.932,ops/s,8432
+software,primitive,"roundedBox (blend)",8421.673,ops/s,2528
+software,primitive,"line",1414574.668,ops/s,424384
+software,primitive,"line (blend)",488905.037,ops/s,146672
+software,primitive,"aaline",12114.112,ops/s,3648
+software,primitive,"aaline (blend)",16301.156,ops/s,4896
+software,primitive,"thickLine(5)",32914.589,ops/s,9888
+software,primitive,"thickLine(5) (blend)",27935.558,ops/s,8384
+software,primitive,"circle",32926.777,ops/s,9888
+software,primitive,"circle (blend)",29932.426,ops/s,8992
+software,primitive,"aacircle",12446.589,ops/s,3744
+software,primitive,"aacircle (blend)",12125.773,ops/s,3648
+software,primitive,"filledCircle",46547.773,ops/s,13968
+software,primitive,"filledCircle (blend)",22335.573,ops/s,6704
+software,primitive,"arc",65894.696,ops/s,19776
+software,primitive,"arc (blend)",63503.057,ops/s,19072
+software,primitive,"ellipse",31658.240,ops/s,9504
+software,primitive,"ellipse (blend)",29879.802,ops/s,8976
+software,primitive,"aaellipse",12207.645,ops/s,3664
+software,primitive,"aaellipse (blend)",11665.189,ops/s,3504
+software,primitive,"filledEllipse",53226.560,ops/s,15968
+software,primitive,"filledEllipse (blend)",24074.760,ops/s,7232
+software,primitive,"pie",277081.578,ops/s,83136
+software,primitive,"pie (blend)",224745.019,ops/s,67424
+software,primitive,"filledPie",31293.742,ops/s,9392
+software,primitive,"filledPie (blend)",20569.108,ops/s,6176
+software,primitive,"trigon",607509.140,ops/s,182272
+software,primitive,"trigon (blend)",194630.011,ops/s,58400
+software,primitive,"aatrigon",5276.728,ops/s,1584
+software,primitive,"aatrigon (blend)",4094.430,ops/s,1232
+software,primitive,"filledTrigon",22044.208,ops/s,6624
+software,primitive,"filledTrigon (blend)",6789.807,ops/s,2048
+software,primitive,"polygon(8)",650692.020,ops/s,195216
+software,primitive,"polygon(8) (blend)",235705.677,ops/s,70720
+software,primitive,"aapolygon(8)",6161.157,ops/s,1856
+software,primitive,"aapolygon(8) (blend)",6376.977,ops/s,1920
+software,primitive,"filledPolygon(8)",22730.146,ops/s,6832
+software,primitive,"filledPolygon(8) (blend)",17389.686,ops/s,5232
+software,primitive,"texturedPolygon(8)",13812.348,ops/s,4144
+software,primitive,"bezier(4,32)",36107.392,ops/s,10848
+software,primitive,"bezier(4,32) (blend)",28109.020,ops/s,8448
+software,primitive,"string(19)",93152.778,ops/s,27952
+software,primitive,"string(19) (blend)",77702.911,ops/s,23312
+software,rotozoom,"rotozoom 30deg x1",2175.585,ops/s(256^2),653
+software,rotozoom,"rotozoom 30deg x1 smooth",760.208,ops/s(256^2),229
+software,rotozoom,"zoom x2",1447.646,ops/s(256^2),435
+software,rotozoom,"zoom x2 smooth",391.844,ops/s(256^2),118
+software,rotozoom,"zoom x0.5 smooth",7048.485,ops/s(256^2),2115
+software,imagefilter,"Add",560.800,MB/s,169
+software,imagefilter,"Mean",1677.408,MB/s,504
+software,imagefilter,"AbsDiff",19566.112,MB/s,5870
+software,imagefilter,"Mult",726.369,MB/s,219
+software,imagefilter,"AddByte",611.357,MB/s,184
+software,imagefilter,"ShiftRight",1448.429,MB/s,435
+software,imagefilter,"BinarizeUsingThreshold",37999.937,MB/s,11400
+software,imagefilter,"NormalizeLinear",528.696,MB/s,159
