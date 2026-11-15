@@ -46,14 +46,16 @@ All functions accept Dest == Src1 (or Dest == Src2) for in-place operation.
 
 /* ------ Helpers ----- */
 
-static unsigned char saturate255(int v)
+/* Saturation written as unsigned min/max so that compilers vectorize the filter loops. */
+static unsigned char saturate255(unsigned int v)
 {
-	return (unsigned char)((v > 255) ? 255 : v);
+	return (unsigned char)((v < 255u) ? v : 255u);
 }
 
-static unsigned char saturate0(int v)
+/* a - b clamped at 0 */
+static unsigned char subtract0(unsigned int a, unsigned int b)
 {
-	return (unsigned char)((v < 0) ? 0 : v);
+	return (unsigned char)((a > b) ? (a - b) : 0u);
 }
 
 static unsigned char saturate(Sint64 v)
@@ -108,7 +110,7 @@ int SDL_imageFilterAdd(unsigned char *Src1, unsigned char *Src2, unsigned char *
 		return (-1);
 	}
 	for (i = 0; i < length; i++) {
-		Dest[i] = saturate255((int)Src1[i] + (int)Src2[i]);
+		Dest[i] = saturate255((unsigned int)Src1[i] + Src2[i]);
 	}
 	return (0);
 }
@@ -152,7 +154,7 @@ int SDL_imageFilterSub(unsigned char *Src1, unsigned char *Src2, unsigned char *
 		return (-1);
 	}
 	for (i = 0; i < length; i++) {
-		Dest[i] = saturate0((int)Src1[i] - (int)Src2[i]);
+		Dest[i] = subtract0(Src1[i], Src2[i]);
 	}
 	return (0);
 }
@@ -197,7 +199,7 @@ int SDL_imageFilterMult(unsigned char *Src1, unsigned char *Src2, unsigned char 
 		return (-1);
 	}
 	for (i = 0; i < length; i++) {
-		Dest[i] = saturate255((int)Src1[i] * (int)Src2[i]);
+		Dest[i] = saturate255((unsigned int)Src1[i] * Src2[i]);
 	}
 	return (0);
 }
@@ -241,7 +243,7 @@ int SDL_imageFilterMultDivby2(unsigned char *Src1, unsigned char *Src2, unsigned
 		return (-1);
 	}
 	for (i = 0; i < length; i++) {
-		Dest[i] = saturate255((int)(Src1[i] >> 1) * (int)Src2[i]);
+		Dest[i] = saturate255((unsigned int)(Src1[i] >> 1) * Src2[i]);
 	}
 	return (0);
 }
@@ -263,7 +265,7 @@ int SDL_imageFilterMultDivby4(unsigned char *Src1, unsigned char *Src2, unsigned
 		return (-1);
 	}
 	for (i = 0; i < length; i++) {
-		Dest[i] = saturate255((int)(Src1[i] >> 1) * (int)(Src2[i] >> 1));
+		Dest[i] = saturate255((unsigned int)(Src1[i] >> 1) * (unsigned int)(Src2[i] >> 1));
 	}
 	return (0);
 }
@@ -374,7 +376,7 @@ int SDL_imageFilterAddByte(unsigned char *Src1, unsigned char *Dest, unsigned in
 		return (-1);
 	}
 	for (i = 0; i < length; i++) {
-		Dest[i] = saturate255((int)Src1[i] + (int)C);
+		Dest[i] = saturate255((unsigned int)Src1[i] + C);
 	}
 	return (0);
 }
@@ -399,7 +401,7 @@ int SDL_imageFilterAddUint(unsigned char *Src1, unsigned char *Dest, unsigned in
 		return (-1);
 	}
 	for (i = 0; i < length; i++) {
-		Dest[i] = saturate255((int)Src1[i] + (int)((C >> (8 * (i & 3))) & 0xff));
+		Dest[i] = saturate255((unsigned int)Src1[i] + ((C >> (8 * (i & 3))) & 0xffu));
 	}
 	return (0);
 }
@@ -421,7 +423,7 @@ int SDL_imageFilterAddByteToHalf(unsigned char *Src1, unsigned char *Dest, unsig
 		return (-1);
 	}
 	for (i = 0; i < length; i++) {
-		Dest[i] = saturate255((int)(Src1[i] >> 1) + (int)C);
+		Dest[i] = saturate255((unsigned int)(Src1[i] >> 1) + C);
 	}
 	return (0);
 }
@@ -443,7 +445,7 @@ int SDL_imageFilterSubByte(unsigned char *Src1, unsigned char *Dest, unsigned in
 		return (-1);
 	}
 	for (i = 0; i < length; i++) {
-		Dest[i] = saturate0((int)Src1[i] - (int)C);
+		Dest[i] = subtract0(Src1[i], C);
 	}
 	return (0);
 }
@@ -468,7 +470,7 @@ int SDL_imageFilterSubUint(unsigned char *Src1, unsigned char *Dest, unsigned in
 		return (-1);
 	}
 	for (i = 0; i < length; i++) {
-		Dest[i] = saturate0((int)Src1[i] - (int)((C >> (8 * (i & 3))) & 0xff));
+		Dest[i] = subtract0(Src1[i], (C >> (8 * (i & 3))) & 0xffu);
 	}
 	return (0);
 }
@@ -552,7 +554,7 @@ int SDL_imageFilterMultByByte(unsigned char *Src1, unsigned char *Dest, unsigned
 		return (-1);
 	}
 	for (i = 0; i < length; i++) {
-		Dest[i] = saturate255((int)Src1[i] * (int)C);
+		Dest[i] = saturate255((unsigned int)Src1[i] * C);
 	}
 	return (0);
 }
@@ -576,7 +578,7 @@ int SDL_imageFilterShiftRightAndMultByByte(unsigned char *Src1, unsigned char *D
 		return (-1);
 	}
 	for (i = 0; i < length; i++) {
-		Dest[i] = saturate255((int)(Src1[i] >> N) * (int)C);
+		Dest[i] = saturate255((unsigned int)(Src1[i] >> N) * C);
 	}
 	return (0);
 }
@@ -642,7 +644,7 @@ int SDL_imageFilterShiftLeft(unsigned char *Src1, unsigned char *Dest, unsigned 
 		return (-1);
 	}
 	for (i = 0; i < length; i++) {
-		Dest[i] = saturate255((int)Src1[i] << N);
+		Dest[i] = saturate255((unsigned int)Src1[i] << N);
 	}
 	return (0);
 }
