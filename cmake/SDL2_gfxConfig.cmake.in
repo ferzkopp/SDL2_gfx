@@ -1,0 +1,26 @@
+@PACKAGE_INIT@
+
+# SDL2_gfx CMake package
+#
+#   find_package(SDL2_gfx REQUIRED)
+#   target_link_libraries(app PRIVATE SDL2_gfx::SDL2_gfx)
+#
+# Imported targets (depending on how SDL2_gfx was built):
+#   SDL2_gfx::SDL2_gfx         shared library (alias of SDL2_gfx-static if only the static library exists)
+#   SDL2_gfx::SDL2_gfx-static  static library
+
+include(CMakeFindDependencyMacro)
+find_dependency(SDL2 @SDL2GFX_SDL_REQUIRED_VERSION@ CONFIG)
+
+include("${CMAKE_CURRENT_LIST_DIR}/SDL2_gfxTargets.cmake")
+
+if(NOT TARGET SDL2_gfx::SDL2_gfx AND TARGET SDL2_gfx::SDL2_gfx-static)
+    if(CMAKE_VERSION VERSION_GREATER_EQUAL 3.18)
+        add_library(SDL2_gfx::SDL2_gfx ALIAS SDL2_gfx::SDL2_gfx-static)
+    else()
+        add_library(SDL2_gfx::SDL2_gfx INTERFACE IMPORTED)
+        set_target_properties(SDL2_gfx::SDL2_gfx PROPERTIES INTERFACE_LINK_LIBRARIES SDL2_gfx::SDL2_gfx-static)
+    endif()
+endif()
+
+check_required_components(SDL2_gfx)

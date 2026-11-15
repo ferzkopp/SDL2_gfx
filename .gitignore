@@ -452,3 +452,9 @@ FodyWeavers.xsd
 
 # JetBrains Rider
 *.sln.iml
+
+# CMake build trees (presets use build/<preset>) and local user presets
+/build/
+/out/
+CMakeUserPresets.json
+compile_commands.json
