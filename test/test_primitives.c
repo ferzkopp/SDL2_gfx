@@ -518,10 +518,8 @@ static int compare_color_variants(int documented)
 			case 24:
 				stringColor(ra, 2, 2, "Color", color);
 				characterColor(ra, 2, 20, 'X', color);
-				gfxPrimitivesSetFont(NULL, 0, 0); /* glyph cache belongs to one renderer (FONT-001) */
 				stringRGBA(rb, 2, 2, "Color", cr, cg, cb, ca);
 				characterRGBA(rb, 2, 20, 'X', cr, cg, cb, ca);
-				gfxPrimitivesSetFont(NULL, 0, 0);
 				break;
 			default:
 				break;
@@ -623,15 +621,39 @@ static int api_text_after_renderer_change(void *arg)
 		}
 		SDLTest_AssertCheck(stringRGBA(c.renderer, 0, 0, "Ab", WHITE, 255) == 0, "stringRGBA succeeds on renderer %d", i);
 		SDLTest_AssertCheck(GfxTest_CountPixelsNot(&c, 0xFF000000) > 0, "Text drawn on renderer %d", i);
-		GfxTest_DestroyCanvas(&c); /* flushes the font cache (workaround, see testutils.c) */
+		GfxTest_DestroyCanvas(&c); /* releases the glyph cache before the renderer (documented usage) */
 	}
 	return TEST_COMPLETED;
 }
 
+/* Two live renderers drawing text alternately must both render correctly (FONT-001). */
+static int api_text_two_renderers(void *arg)
+{
+	GfxTestCanvas a, b;
+	int round;
+	(void)arg;
+	if (GfxTest_CreateCanvas(&a, 40, 16) || GfxTest_CreateCanvas(&b, 40, 16)) {
+		return TEST_ABORTED;
+	}
+	for (round = 0; round < 2; round++) {
+		GfxTest_ClearCanvas(&a, 0, 0, 0);
+		GfxTest_ClearCanvas(&b, 0, 0, 0);
+		SDLTest_AssertCheck(stringRGBA(a.renderer, 1, 1, "Ab1", WHITE, 255) == 0, "Text on renderer A (round %d)", round);
+		SDLTest_AssertCheck(stringRGBA(b.renderer, 1, 1, "Ab1", WHITE, 255) == 0, "Text on renderer B (round %d)", round);
+		SDL_RenderFlush(a.renderer);
+		SDL_RenderFlush(b.renderer);
+		SDLTest_AssertCheck(GfxTest_CountPixelsNot(&b, 0xFF000000) > 0, "Renderer B shows text (round %d)", round);
+		SDLTest_AssertCheck(SDLTest_CompareSurfaces(a.surface, b.surface, 0) == 0, "Both renderers show the same text (round %d)", round);
+	}
+	GfxTest_DestroyCanvas(&b);
+	GfxTest_DestroyCanvas(&a);
+	return TEST_COMPLETED;
+}
 static const SDLTest_TestCaseReference api_color_ref = {api_color_equals_rgba, "api_color_equals_rgba", "...Color == ...RGBA (0xRRGGBBAA, API-001)", TEST_ENABLED};
 static const SDLTest_TestCaseReference api_invalid_ref = {api_invalid_parameters, "api_invalid_parameters", "Invalid parameters return -1", TEST_ENABLED};
 static const SDLTest_TestCaseReference api_null_ref = {api_null_renderer, "api_null_renderer", "NULL renderer returns -1", TEST_ENABLED};
 static const SDLTest_TestCaseReference api_text_ref = {api_text_after_renderer_change, "api_text_after_renderer_change", "Text with a new renderer", TEST_ENABLED};
+static const SDLTest_TestCaseReference api_text2_ref = {api_text_two_renderers, "api_text_two_renderers", "Text on two renderers (FONT-001)", TEST_ENABLED};
 
 static const SDLTest_TestCaseReference *primitivesTests[] = {
 	&golden_pixel_ref, &golden_hline_vline_ref, &golden_rectangle_ref, &golden_rounded_rectangle_ref, &golden_box_ref,
@@ -639,6 +661,6 @@ static const SDLTest_TestCaseReference *primitivesTests[] = {
 	&golden_aacircle_ref, &golden_filled_circle_ref, &golden_arc_ref, &golden_ellipse_ref, &golden_aaellipse_ref,
 	&golden_filled_ellipse_ref, &golden_pie_ref, &golden_filled_pie_ref, &golden_trigon_ref, &golden_polygon_ref,
 	&golden_aapolygon_ref, &golden_filled_polygon_ref, &golden_textured_polygon_ref, &golden_bezier_ref, &golden_text_ref,
-	&golden_blend_overlap_ref, &api_color_ref, &api_invalid_ref, &api_null_ref, &api_text_ref, NULL};
+	&golden_blend_overlap_ref, &api_color_ref, &api_invalid_ref, &api_null_ref, &api_text_ref, &api_text2_ref, NULL};
 
 SDLTest_TestSuiteReference primitivesTestSuite = {"Primitives", NULL, primitivesTests, NULL};

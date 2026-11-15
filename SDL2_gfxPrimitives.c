@@ -3157,8 +3157,35 @@ int texturedPolygon(SDL_Renderer *renderer, const Sint16 *vx, const Sint16 *vy, 
 
 /*!
 \brief Global cache for NxM pixel font textures created at runtime.
+
+The textures belong to gfxPrimitivesFontRenderer. When text is drawn with another renderer the cache
+is reset without destroying the textures (they are released by SDL together with their renderer).
 */
 static SDL_Texture *gfxPrimitivesFont[256];
+
+/*!
+\brief Renderer that owns the textures in gfxPrimitivesFont.
+*/
+static SDL_Renderer *gfxPrimitivesFontRenderer = NULL;
+
+/*!
+\brief Resets the glyph texture cache.
+
+\param destroy Destroy the cached textures (only valid while their renderer exists) or just forget them.
+*/
+static void _gfxPrimitivesFontCacheReset(int destroy)
+{
+	int i;
+	for (i = 0; i < 256; i++) {
+		if (gfxPrimitivesFont[i] && destroy) {
+			SDL_DestroyTexture(gfxPrimitivesFont[i]);
+		}
+		gfxPrimitivesFont[i] = NULL;
+	}
+	if (destroy) {
+		gfxPrimitivesFontRenderer = NULL;
+	}
+}
 
 /*!
 \brief Pointer to the current font data. Default is a 8x8 pixel internal font. 
@@ -3210,13 +3237,15 @@ The font data array is organized in follows:
 [bit n] = [0 for transparent pixel|1 for colored pixel]
 
 \param fontdata Pointer to array of font data. Set to NULL, to reset global font to the default 8x8 font.
-\param cw Width of character in bytes. Ignored if fontdata==NULL.
-\param ch Height of character in bytes. Ignored if fontdata==NULL.
+The data is used directly (not copied) and must stay valid while the font is set.
+\param cw Width of a character in pixels. Ignored if fontdata==NULL.
+\param ch Height of a character in pixels. Ignored if fontdata==NULL.
+
+Glyphs are cached as textures of the renderer that draws text. Calling this function releases the
+cache: call gfxPrimitivesSetFont(NULL, 0, 0) before destroying a renderer that was used to draw text.
 */
 void gfxPrimitivesSetFont(const void *fontdata, Uint32 cw, Uint32 ch)
 {
-	int i;
-
 	if ((fontdata) && (cw) && (ch)) {
 		currentFontdata = (unsigned char *)fontdata;
 		charWidth = cw;
@@ -3239,13 +3268,8 @@ void gfxPrimitivesSetFont(const void *fontdata, Uint32 cw, Uint32 ch)
 		charHeightLocal = charHeight;
 	}
 
-	/* Clear character cache */
-	for (i = 0; i < 256; i++) {
-		if (gfxPrimitivesFont[i]) {
-			SDL_DestroyTexture(gfxPrimitivesFont[i]);
-			gfxPrimitivesFont[i] = NULL;
-		}
-	}
+	/* Release the character cache */
+	_gfxPrimitivesFontCacheReset(1);
 }
 
 /*!
@@ -3258,8 +3282,6 @@ Changing the rotation, will reset the character cache.
 */
 void gfxPrimitivesSetFontRotation(Uint32 rotation)
 {
-	int i;
-
 	rotation = rotation & 3;
 	if (charRotation != rotation) {
 		/* Store rotation */
@@ -3274,13 +3296,8 @@ void gfxPrimitivesSetFontRotation(Uint32 rotation)
 			charHeightLocal = charHeight;
 		}
 
-		/* Clear character cache */
-		for (i = 0; i < 256; i++) {
-			if (gfxPrimitivesFont[i]) {
-				SDL_DestroyTexture(gfxPrimitivesFont[i]);
-				gfxPrimitivesFont[i] = NULL;
-			}
-		}
+		/* Release the character cache */
+		_gfxPrimitivesFontCacheReset(1);
 	}
 }
 
@@ -3328,6 +3345,12 @@ int characterRGBA(SDL_Renderer *renderer, Sint16 x, Sint16 y, char c, Uint8 r, U
 	drect.y = y;
 	drect.w = charWidthLocal;
 	drect.h = charHeightLocal;
+
+	/* The cached textures belong to one renderer (FONT-001) */
+	if (renderer != gfxPrimitivesFontRenderer) {
+		_gfxPrimitivesFontCacheReset(0);
+		gfxPrimitivesFontRenderer = renderer;
+	}
 
 	/* Character index in cache */
 	ci = (unsigned char)c;

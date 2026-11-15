@@ -228,6 +228,9 @@ extern "C" {
 
 	/* Characters/Strings */
 
+	/* Glyphs are cached as textures of the renderer that draws text; gfxPrimitivesSetFont() releases
+	   the cache. Call gfxPrimitivesSetFont(NULL, 0, 0) before destroying a renderer used for text. */
+
 	SDL2_GFXPRIMITIVES_SCOPE void gfxPrimitivesSetFont(const void *fontdata, Uint32 cw, Uint32 ch);
 	SDL2_GFXPRIMITIVES_SCOPE void gfxPrimitivesSetFontRotation(Uint32 rotation);
 	SDL2_GFXPRIMITIVES_SCOPE int characterColor(SDL_Renderer *renderer, Sint16 x, Sint16 y, char c, Uint32 color);
