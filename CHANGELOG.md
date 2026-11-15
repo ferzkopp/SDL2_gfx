@@ -10,6 +10,10 @@ All notable changes to SDL2_gfx. The `archive/1.0.4` branch and tag `v1.0.4` con
   Build with the CMake option `SDL2GFX_LEGACY_COLOR_BYTE_ORDER=ON` to keep the old behavior.
 - Fixed text drawing with more than one renderer: the glyph texture cache now tracks its renderer
   (FONT-001). Call `gfxPrimitivesSetFont(NULL, 0, 0)` before destroying a renderer used for text.
+- Fixed `rotozoomSurfaceXY`/`rotozoomSurfaceSizeXY` with different horizontal and vertical zoom factors
+  (ROTO-001, GitHub SDL_gfx#2).
+- Fixed a crash when zooming 8-bit surfaces with negative (mirroring) factors on 64-bit platforms (ROTO-002).
+- `shrinkSurface` returns NULL for factors < 1 instead of dividing by zero (ROTO-003).
 - GitHub is now the primary development repository.
 - Build: replaced the Visual Studio solution/projects with CMake (presets for Windows/MSVC and Linux),
   exported CMake package (`find_package(SDL2_gfx)`, targets `SDL2_gfx::SDL2_gfx` /

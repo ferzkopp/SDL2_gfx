@@ -5,5 +5,4 @@ finding is fixed, move the input into `fuzz/corpus/<target>/` so it is replayed 
 
 | File | Finding | Notes |
 |---|---|---|
-| `rotozoom-crash-ba8f8715...` | ROTO-002 | 8-bit `zoomSurface` with negative zoom: wild read (Uint32 step table) |
 | `primitives-timeout-b993262a...` | PERF-001 | `filledPieRGBA` with radius 25557 runs > 10 s |
