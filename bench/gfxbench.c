@@ -56,7 +56,7 @@ static void report(const char *group, const char *name, double value, const char
 {
 	printf("%-12s %-28s %14.1f %s\n", group, name, value, unit);
 	if (csv) {
-		fprintf(csv, "%s,%s,%s,%.3f,%s,%llu\n", renderer_name, group, name, value, unit, (unsigned long long)count);
+		fprintf(csv, "%s,%s,\"%s\",%.3f,%s,%llu\n", renderer_name, group, name, value, unit, (unsigned long long)count);
 	}
 }
 
