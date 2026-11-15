@@ -55,32 +55,86 @@ int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)
 		}
 
 		switch (op % 32) {
-			case 0: pixelRGBA(renderer, x1, y1, r, g, b, a); pixelColor(renderer, x2, y2, color); break;
-			case 1: hlineRGBA(renderer, x1, x2, y1, r, g, b, a); vlineColor(renderer, x1, y1, y2, color); break;
-			case 2: rectangleRGBA(renderer, x1, y1, x2, y2, r, g, b, a); break;
-			case 3: roundedRectangleRGBA(renderer, x1, y1, x2, y2, rad, r, g, b, a); break;
-			case 4: boxRGBA(renderer, x1, y1, x2, y2, r, g, b, a); break;
-			case 5: roundedBoxRGBA(renderer, x1, y1, x2, y2, rad, r, g, b, a); break;
-			case 6: lineRGBA(renderer, x1, y1, x2, y2, r, g, b, a); break;
-			case 7: aalineRGBA(renderer, x1, y1, x2, y2, r, g, b, a); break;
-			case 8: thickLineRGBA(renderer, x1, y1, x2, y2, (Uint8)rad, r, g, b, a); break;
-			case 9: circleRGBA(renderer, x1, y1, rad, r, g, b, a); break;
-			case 10: arcRGBA(renderer, x1, y1, rad, x2, y2, r, g, b, a); break;
-			case 11: aacircleRGBA(renderer, x1, y1, rad, r, g, b, a); break;
-			case 12: filledCircleRGBA(renderer, x1, y1, rad, r, g, b, a); break;
-			case 13: ellipseRGBA(renderer, x1, y1, rad, x2, r, g, b, a); break;
-			case 14: aaellipseRGBA(renderer, x1, y1, rad, x2, r, g, b, a); break;
-			case 15: filledEllipseRGBA(renderer, x1, y1, rad, x2, r, g, b, a); break;
-			case 16: pieRGBA(renderer, x1, y1, rad, x2, y2, r, g, b, a); break;
-			case 17: filledPieRGBA(renderer, x1, y1, rad, x2, y2, r, g, b, a); break;
-			case 18: trigonRGBA(renderer, x1, y1, x2, y2, x3, y3, r, g, b, a); break;
-			case 19: aatrigonRGBA(renderer, x1, y1, x2, y2, x3, y3, r, g, b, a); break;
-			case 20: filledTrigonRGBA(renderer, x1, y1, x2, y2, x3, y3, r, g, b, a); break;
-			case 21: polygonRGBA(renderer, vx, vy, n, r, g, b, a); break;
-			case 22: aapolygonRGBA(renderer, vx, vy, n, r, g, b, a); break;
-			case 23: filledPolygonRGBA(renderer, vx, vy, n, r, g, b, a); break;
-			case 24: texturedPolygon(renderer, vx, vy, n, texture, x1, y1); break;
-			case 25: bezierRGBA(renderer, vx, vy, n, rad % 64, r, g, b, a); break;
+			case 0:
+				pixelRGBA(renderer, x1, y1, r, g, b, a);
+				pixelColor(renderer, x2, y2, color);
+				break;
+			case 1:
+				hlineRGBA(renderer, x1, x2, y1, r, g, b, a);
+				vlineColor(renderer, x1, y1, y2, color);
+				break;
+			case 2:
+				rectangleRGBA(renderer, x1, y1, x2, y2, r, g, b, a);
+				break;
+			case 3:
+				roundedRectangleRGBA(renderer, x1, y1, x2, y2, rad, r, g, b, a);
+				break;
+			case 4:
+				boxRGBA(renderer, x1, y1, x2, y2, r, g, b, a);
+				break;
+			case 5:
+				roundedBoxRGBA(renderer, x1, y1, x2, y2, rad, r, g, b, a);
+				break;
+			case 6:
+				lineRGBA(renderer, x1, y1, x2, y2, r, g, b, a);
+				break;
+			case 7:
+				aalineRGBA(renderer, x1, y1, x2, y2, r, g, b, a);
+				break;
+			case 8:
+				thickLineRGBA(renderer, x1, y1, x2, y2, (Uint8)rad, r, g, b, a);
+				break;
+			case 9:
+				circleRGBA(renderer, x1, y1, rad, r, g, b, a);
+				break;
+			case 10:
+				arcRGBA(renderer, x1, y1, rad, x2, y2, r, g, b, a);
+				break;
+			case 11:
+				aacircleRGBA(renderer, x1, y1, rad, r, g, b, a);
+				break;
+			case 12:
+				filledCircleRGBA(renderer, x1, y1, rad, r, g, b, a);
+				break;
+			case 13:
+				ellipseRGBA(renderer, x1, y1, rad, x2, r, g, b, a);
+				break;
+			case 14:
+				aaellipseRGBA(renderer, x1, y1, rad, x2, r, g, b, a);
+				break;
+			case 15:
+				filledEllipseRGBA(renderer, x1, y1, rad, x2, r, g, b, a);
+				break;
+			case 16:
+				pieRGBA(renderer, x1, y1, rad, x2, y2, r, g, b, a);
+				break;
+			case 17:
+				filledPieRGBA(renderer, x1, y1, rad, x2, y2, r, g, b, a);
+				break;
+			case 18:
+				trigonRGBA(renderer, x1, y1, x2, y2, x3, y3, r, g, b, a);
+				break;
+			case 19:
+				aatrigonRGBA(renderer, x1, y1, x2, y2, x3, y3, r, g, b, a);
+				break;
+			case 20:
+				filledTrigonRGBA(renderer, x1, y1, x2, y2, x3, y3, r, g, b, a);
+				break;
+			case 21:
+				polygonRGBA(renderer, vx, vy, n, r, g, b, a);
+				break;
+			case 22:
+				aapolygonRGBA(renderer, vx, vy, n, r, g, b, a);
+				break;
+			case 23:
+				filledPolygonRGBA(renderer, vx, vy, n, r, g, b, a);
+				break;
+			case 24:
+				texturedPolygon(renderer, vx, vy, n, texture, x1, y1);
+				break;
+			case 25:
+				bezierRGBA(renderer, vx, vy, n, rad % 64, r, g, b, a);
+				break;
 			case 26:
 				for (i = 0; i < (int)sizeof(text) - 1; i++) {
 					text[i] = (char)fuzz_u8(&in);
@@ -93,11 +147,21 @@ int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)
 				stringRGBA(renderer, x1, y1, text, r, g, b, a);
 				gfxPrimitivesSetFontRotation(0);
 				break;
-			case 27: characterColor(renderer, x1, y1, (char)r, color); break;
-			case 28: thickLineColor(renderer, x1, y1, x2, y2, (Uint8)(rad & 0x0F), color); break;
-			case 29: filledPolygonColor(renderer, vx, vy, n, color); break;
-			case 30: aaellipseColor(renderer, x1, y1, (Sint16)(rad & 0x3FF), (Sint16)(x2 & 0x3FF), color); break;
-			default: arcColor(renderer, x1, y1, (Sint16)(rad & 0x3FF), x2, y2, color); break;
+			case 27:
+				characterColor(renderer, x1, y1, (char)r, color);
+				break;
+			case 28:
+				thickLineColor(renderer, x1, y1, x2, y2, (Uint8)(rad & 0x0F), color);
+				break;
+			case 29:
+				filledPolygonColor(renderer, vx, vy, n, color);
+				break;
+			case 30:
+				aaellipseColor(renderer, x1, y1, (Sint16)(rad & 0x3FF), (Sint16)(x2 & 0x3FF), color);
+				break;
+			default:
+				arcColor(renderer, x1, y1, (Sint16)(rad & 0x3FF), x2, y2, color);
+				break;
 		}
 	}
 	SDL_RenderFlush(renderer);

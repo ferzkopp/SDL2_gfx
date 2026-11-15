@@ -37,14 +37,17 @@ static Uint32 rnd(void)
 	return rng_state;
 }
 
-static Sint16 rx(void) { return (Sint16)(rnd() % W); }
-static Sint16 ry(void) { return (Sint16)(rnd() % H); }
-static Uint8 rc(void) { return (Uint8)rnd(); }
+static Sint16 rx(void)
+{ return (Sint16)(rnd() % W); }
+static Sint16 ry(void)
+{ return (Sint16)(rnd() % H); }
+static Uint8 rc(void)
+{ return (Uint8)rnd(); }
 
 static void sync_renderer(void)
 {
 	Uint32 pixel;
-	SDL_Rect r = { 0, 0, 1, 1 };
+	SDL_Rect r = {0, 0, 1, 1};
 	SDL_RenderFlush(renderer);
 	SDL_RenderReadPixels(renderer, &r, SDL_PIXELFORMAT_ARGB8888, &pixel, 4);
 }
@@ -87,28 +90,50 @@ static void run_primitive(const char *name, DrawFn fn, Uint8 alpha)
 	report("primitive", label, (double)count * (double)freq / (double)(now - start), "ops/s", count);
 }
 
-static void d_pixel(Uint8 a) { pixelRGBA(renderer, rx(), ry(), rc(), rc(), rc(), a); }
-static void d_hline(Uint8 a) { hlineRGBA(renderer, rx(), rx(), ry(), rc(), rc(), rc(), a); }
-static void d_vline(Uint8 a) { vlineRGBA(renderer, rx(), ry(), ry(), rc(), rc(), rc(), a); }
-static void d_rectangle(Uint8 a) { rectangleRGBA(renderer, rx(), ry(), rx(), ry(), rc(), rc(), rc(), a); }
-static void d_rounded_rectangle(Uint8 a) { roundedRectangleRGBA(renderer, rx(), ry(), rx(), ry(), 8, rc(), rc(), rc(), a); }
-static void d_box(Uint8 a) { boxRGBA(renderer, rx(), ry(), rx(), ry(), rc(), rc(), rc(), a); }
-static void d_rounded_box(Uint8 a) { roundedBoxRGBA(renderer, rx(), ry(), rx(), ry(), 8, rc(), rc(), rc(), a); }
-static void d_line(Uint8 a) { lineRGBA(renderer, rx(), ry(), rx(), ry(), rc(), rc(), rc(), a); }
-static void d_aaline(Uint8 a) { aalineRGBA(renderer, rx(), ry(), rx(), ry(), rc(), rc(), rc(), a); }
-static void d_thick_line(Uint8 a) { thickLineRGBA(renderer, rx(), ry(), rx(), ry(), 5, rc(), rc(), rc(), a); }
-static void d_circle(Uint8 a) { circleRGBA(renderer, rx(), ry(), (Sint16)(rnd() % 100), rc(), rc(), rc(), a); }
-static void d_aacircle(Uint8 a) { aacircleRGBA(renderer, rx(), ry(), (Sint16)(rnd() % 100), rc(), rc(), rc(), a); }
-static void d_filled_circle(Uint8 a) { filledCircleRGBA(renderer, rx(), ry(), (Sint16)(rnd() % 100), rc(), rc(), rc(), a); }
-static void d_arc(Uint8 a) { arcRGBA(renderer, rx(), ry(), (Sint16)(rnd() % 100), (Sint16)(rnd() % 360), (Sint16)(rnd() % 360), rc(), rc(), rc(), a); }
-static void d_ellipse(Uint8 a) { ellipseRGBA(renderer, rx(), ry(), (Sint16)(rnd() % 100), (Sint16)(rnd() % 100), rc(), rc(), rc(), a); }
-static void d_aaellipse(Uint8 a) { aaellipseRGBA(renderer, rx(), ry(), (Sint16)(rnd() % 100), (Sint16)(rnd() % 100), rc(), rc(), rc(), a); }
-static void d_filled_ellipse(Uint8 a) { filledEllipseRGBA(renderer, rx(), ry(), (Sint16)(rnd() % 100), (Sint16)(rnd() % 100), rc(), rc(), rc(), a); }
-static void d_pie(Uint8 a) { pieRGBA(renderer, rx(), ry(), (Sint16)(rnd() % 100), (Sint16)(rnd() % 360), (Sint16)(rnd() % 360), rc(), rc(), rc(), a); }
-static void d_filled_pie(Uint8 a) { filledPieRGBA(renderer, rx(), ry(), (Sint16)(rnd() % 100), (Sint16)(rnd() % 360), (Sint16)(rnd() % 360), rc(), rc(), rc(), a); }
-static void d_trigon(Uint8 a) { trigonRGBA(renderer, rx(), ry(), rx(), ry(), rx(), ry(), rc(), rc(), rc(), a); }
-static void d_aatrigon(Uint8 a) { aatrigonRGBA(renderer, rx(), ry(), rx(), ry(), rx(), ry(), rc(), rc(), rc(), a); }
-static void d_filled_trigon(Uint8 a) { filledTrigonRGBA(renderer, rx(), ry(), rx(), ry(), rx(), ry(), rc(), rc(), rc(), a); }
+static void d_pixel(Uint8 a)
+{ pixelRGBA(renderer, rx(), ry(), rc(), rc(), rc(), a); }
+static void d_hline(Uint8 a)
+{ hlineRGBA(renderer, rx(), rx(), ry(), rc(), rc(), rc(), a); }
+static void d_vline(Uint8 a)
+{ vlineRGBA(renderer, rx(), ry(), ry(), rc(), rc(), rc(), a); }
+static void d_rectangle(Uint8 a)
+{ rectangleRGBA(renderer, rx(), ry(), rx(), ry(), rc(), rc(), rc(), a); }
+static void d_rounded_rectangle(Uint8 a)
+{ roundedRectangleRGBA(renderer, rx(), ry(), rx(), ry(), 8, rc(), rc(), rc(), a); }
+static void d_box(Uint8 a)
+{ boxRGBA(renderer, rx(), ry(), rx(), ry(), rc(), rc(), rc(), a); }
+static void d_rounded_box(Uint8 a)
+{ roundedBoxRGBA(renderer, rx(), ry(), rx(), ry(), 8, rc(), rc(), rc(), a); }
+static void d_line(Uint8 a)
+{ lineRGBA(renderer, rx(), ry(), rx(), ry(), rc(), rc(), rc(), a); }
+static void d_aaline(Uint8 a)
+{ aalineRGBA(renderer, rx(), ry(), rx(), ry(), rc(), rc(), rc(), a); }
+static void d_thick_line(Uint8 a)
+{ thickLineRGBA(renderer, rx(), ry(), rx(), ry(), 5, rc(), rc(), rc(), a); }
+static void d_circle(Uint8 a)
+{ circleRGBA(renderer, rx(), ry(), (Sint16)(rnd() % 100), rc(), rc(), rc(), a); }
+static void d_aacircle(Uint8 a)
+{ aacircleRGBA(renderer, rx(), ry(), (Sint16)(rnd() % 100), rc(), rc(), rc(), a); }
+static void d_filled_circle(Uint8 a)
+{ filledCircleRGBA(renderer, rx(), ry(), (Sint16)(rnd() % 100), rc(), rc(), rc(), a); }
+static void d_arc(Uint8 a)
+{ arcRGBA(renderer, rx(), ry(), (Sint16)(rnd() % 100), (Sint16)(rnd() % 360), (Sint16)(rnd() % 360), rc(), rc(), rc(), a); }
+static void d_ellipse(Uint8 a)
+{ ellipseRGBA(renderer, rx(), ry(), (Sint16)(rnd() % 100), (Sint16)(rnd() % 100), rc(), rc(), rc(), a); }
+static void d_aaellipse(Uint8 a)
+{ aaellipseRGBA(renderer, rx(), ry(), (Sint16)(rnd() % 100), (Sint16)(rnd() % 100), rc(), rc(), rc(), a); }
+static void d_filled_ellipse(Uint8 a)
+{ filledEllipseRGBA(renderer, rx(), ry(), (Sint16)(rnd() % 100), (Sint16)(rnd() % 100), rc(), rc(), rc(), a); }
+static void d_pie(Uint8 a)
+{ pieRGBA(renderer, rx(), ry(), (Sint16)(rnd() % 100), (Sint16)(rnd() % 360), (Sint16)(rnd() % 360), rc(), rc(), rc(), a); }
+static void d_filled_pie(Uint8 a)
+{ filledPieRGBA(renderer, rx(), ry(), (Sint16)(rnd() % 100), (Sint16)(rnd() % 360), (Sint16)(rnd() % 360), rc(), rc(), rc(), a); }
+static void d_trigon(Uint8 a)
+{ trigonRGBA(renderer, rx(), ry(), rx(), ry(), rx(), ry(), rc(), rc(), rc(), a); }
+static void d_aatrigon(Uint8 a)
+{ aatrigonRGBA(renderer, rx(), ry(), rx(), ry(), rx(), ry(), rc(), rc(), rc(), a); }
+static void d_filled_trigon(Uint8 a)
+{ filledTrigonRGBA(renderer, rx(), ry(), rx(), ry(), rx(), ry(), rc(), rc(), rc(), a); }
 
 static void random_polygon(Sint16 *vx, Sint16 *vy, int n)
 {
@@ -120,27 +145,77 @@ static void random_polygon(Sint16 *vx, Sint16 *vy, int n)
 	}
 }
 
-static void d_polygon(Uint8 a) { Sint16 vx[8], vy[8]; random_polygon(vx, vy, 8); polygonRGBA(renderer, vx, vy, 8, rc(), rc(), rc(), a); }
-static void d_aapolygon(Uint8 a) { Sint16 vx[8], vy[8]; random_polygon(vx, vy, 8); aapolygonRGBA(renderer, vx, vy, 8, rc(), rc(), rc(), a); }
-static void d_filled_polygon(Uint8 a) { Sint16 vx[8], vy[8]; random_polygon(vx, vy, 8); filledPolygonRGBA(renderer, vx, vy, 8, rc(), rc(), rc(), a); }
-static void d_bezier(Uint8 a) { Sint16 vx[4], vy[4]; random_polygon(vx, vy, 4); bezierRGBA(renderer, vx, vy, 4, 32, rc(), rc(), rc(), a); }
-static void d_string(Uint8 a) { stringRGBA(renderer, rx(), ry(), "The quick brown fox", rc(), rc(), rc(), a); }
+static void d_polygon(Uint8 a)
+{
+	Sint16 vx[8], vy[8];
+	random_polygon(vx, vy, 8);
+	polygonRGBA(renderer, vx, vy, 8, rc(), rc(), rc(), a);
+}
+static void d_aapolygon(Uint8 a)
+{
+	Sint16 vx[8], vy[8];
+	random_polygon(vx, vy, 8);
+	aapolygonRGBA(renderer, vx, vy, 8, rc(), rc(), rc(), a);
+}
+static void d_filled_polygon(Uint8 a)
+{
+	Sint16 vx[8], vy[8];
+	random_polygon(vx, vy, 8);
+	filledPolygonRGBA(renderer, vx, vy, 8, rc(), rc(), rc(), a);
+}
+static void d_bezier(Uint8 a)
+{
+	Sint16 vx[4], vy[4];
+	random_polygon(vx, vy, 4);
+	bezierRGBA(renderer, vx, vy, 4, 32, rc(), rc(), rc(), a);
+}
+static void d_string(Uint8 a)
+{ stringRGBA(renderer, rx(), ry(), "The quick brown fox", rc(), rc(), rc(), a); }
 
 static SDL_Surface *texture;
-static void d_textured_polygon(Uint8 a) { Sint16 vx[8], vy[8]; (void)a; random_polygon(vx, vy, 8); texturedPolygon(renderer, vx, vy, 8, texture, 0, 0); }
+static void d_textured_polygon(Uint8 a)
+{
+	Sint16 vx[8], vy[8];
+	(void)a;
+	random_polygon(vx, vy, 8);
+	texturedPolygon(renderer, vx, vy, 8, texture, 0, 0);
+}
 
 static void bench_primitives(void)
 {
-	static const struct { const char *name; DrawFn fn; int blend; } items[] = {
-		{ "pixel", d_pixel, 1 }, { "hline", d_hline, 1 }, { "vline", d_vline, 1 }, { "rectangle", d_rectangle, 1 },
-		{ "roundedRectangle", d_rounded_rectangle, 1 }, { "box", d_box, 1 }, { "roundedBox", d_rounded_box, 1 },
-		{ "line", d_line, 1 }, { "aaline", d_aaline, 1 }, { "thickLine(5)", d_thick_line, 1 }, { "circle", d_circle, 1 },
-		{ "aacircle", d_aacircle, 1 }, { "filledCircle", d_filled_circle, 1 }, { "arc", d_arc, 1 }, { "ellipse", d_ellipse, 1 },
-		{ "aaellipse", d_aaellipse, 1 }, { "filledEllipse", d_filled_ellipse, 1 }, { "pie", d_pie, 1 },
-		{ "filledPie", d_filled_pie, 1 }, { "trigon", d_trigon, 1 }, { "aatrigon", d_aatrigon, 1 },
-		{ "filledTrigon", d_filled_trigon, 1 }, { "polygon(8)", d_polygon, 1 }, { "aapolygon(8)", d_aapolygon, 1 },
-		{ "filledPolygon(8)", d_filled_polygon, 1 }, { "texturedPolygon(8)", d_textured_polygon, 0 },
-		{ "bezier(4,32)", d_bezier, 1 }, { "string(19)", d_string, 1 },
+	static const struct {
+		const char *name;
+		DrawFn fn;
+		int blend;
+	} items[] = {
+		{"pixel", d_pixel, 1},
+		{"hline", d_hline, 1},
+		{"vline", d_vline, 1},
+		{"rectangle", d_rectangle, 1},
+		{"roundedRectangle", d_rounded_rectangle, 1},
+		{"box", d_box, 1},
+		{"roundedBox", d_rounded_box, 1},
+		{"line", d_line, 1},
+		{"aaline", d_aaline, 1},
+		{"thickLine(5)", d_thick_line, 1},
+		{"circle", d_circle, 1},
+		{"aacircle", d_aacircle, 1},
+		{"filledCircle", d_filled_circle, 1},
+		{"arc", d_arc, 1},
+		{"ellipse", d_ellipse, 1},
+		{"aaellipse", d_aaellipse, 1},
+		{"filledEllipse", d_filled_ellipse, 1},
+		{"pie", d_pie, 1},
+		{"filledPie", d_filled_pie, 1},
+		{"trigon", d_trigon, 1},
+		{"aatrigon", d_aatrigon, 1},
+		{"filledTrigon", d_filled_trigon, 1},
+		{"polygon(8)", d_polygon, 1},
+		{"aapolygon(8)", d_aapolygon, 1},
+		{"filledPolygon(8)", d_filled_polygon, 1},
+		{"texturedPolygon(8)", d_textured_polygon, 0},
+		{"bezier(4,32)", d_bezier, 1},
+		{"string(19)", d_string, 1},
 	};
 	size_t i;
 	texture = SDL_CreateRGBSurfaceWithFormat(0, 64, 64, 32, SDL_PIXELFORMAT_ARGB8888);
@@ -156,10 +231,16 @@ static void bench_primitives(void)
 
 static void bench_rotozoom(void)
 {
-	static const struct { const char *name; double angle, zoom; int smooth; } items[] = {
-		{ "rotozoom 30deg x1", 30.0, 1.0, SMOOTHING_OFF }, { "rotozoom 30deg x1 smooth", 30.0, 1.0, SMOOTHING_ON },
-		{ "zoom x2", 0.0, 2.0, SMOOTHING_OFF }, { "zoom x2 smooth", 0.0, 2.0, SMOOTHING_ON },
-		{ "zoom x0.5 smooth", 0.0, 0.5, SMOOTHING_ON },
+	static const struct {
+		const char *name;
+		double angle, zoom;
+		int smooth;
+	} items[] = {
+		{"rotozoom 30deg x1", 30.0, 1.0, SMOOTHING_OFF},
+		{"rotozoom 30deg x1 smooth", 30.0, 1.0, SMOOTHING_ON},
+		{"zoom x2", 0.0, 2.0, SMOOTHING_OFF},
+		{"zoom x2 smooth", 0.0, 2.0, SMOOTHING_ON},
+		{"zoom x0.5 smooth", 0.0, 0.5, SMOOTHING_ON},
 	};
 	SDL_Surface *src = SDL_CreateRGBSurfaceWithFormat(0, 256, 256, 32, SDL_PIXELFORMAT_ABGR8888);
 	size_t i;
@@ -188,9 +269,11 @@ static void bench_imagefilter(void)
 	unsigned char *a = (unsigned char *)malloc(len), *b = (unsigned char *)malloc(len), *d = (unsigned char *)malloc(len);
 	unsigned int i;
 	int k;
-	static const char *names[] = { "Add", "Mean", "AbsDiff", "Mult", "AddByte", "ShiftRight", "BinarizeUsingThreshold", "NormalizeLinear" };
+	static const char *names[] = {"Add", "Mean", "AbsDiff", "Mult", "AddByte", "ShiftRight", "BinarizeUsingThreshold", "NormalizeLinear"};
 	if (!a || !b || !d) {
-		free(a); free(b); free(d);
+		free(a);
+		free(b);
+		free(d);
 		return;
 	}
 	for (i = 0; i < len; i++) {
@@ -205,14 +288,30 @@ static void bench_imagefilter(void)
 		}
 		do {
 			switch (k) {
-				case 0: SDL_imageFilterAdd(a, b, d, len); break;
-				case 1: SDL_imageFilterMean(a, b, d, len); break;
-				case 2: SDL_imageFilterAbsDiff(a, b, d, len); break;
-				case 3: SDL_imageFilterMult(a, b, d, len); break;
-				case 4: SDL_imageFilterAddByte(a, d, len, 17); break;
-				case 5: SDL_imageFilterShiftRight(a, d, len, 2); break;
-				case 6: SDL_imageFilterBinarizeUsingThreshold(a, d, len, 128); break;
-				default: SDL_imageFilterNormalizeLinear(a, d, len, 0, 255, 50, 200); break;
+				case 0:
+					SDL_imageFilterAdd(a, b, d, len);
+					break;
+				case 1:
+					SDL_imageFilterMean(a, b, d, len);
+					break;
+				case 2:
+					SDL_imageFilterAbsDiff(a, b, d, len);
+					break;
+				case 3:
+					SDL_imageFilterMult(a, b, d, len);
+					break;
+				case 4:
+					SDL_imageFilterAddByte(a, d, len, 17);
+					break;
+				case 5:
+					SDL_imageFilterShiftRight(a, d, len, 2);
+					break;
+				case 6:
+					SDL_imageFilterBinarizeUsingThreshold(a, d, len, 128);
+					break;
+				default:
+					SDL_imageFilterNormalizeLinear(a, d, len, 0, 255, 50, 200);
+					break;
 			}
 			count++;
 			now = SDL_GetPerformanceCounter();

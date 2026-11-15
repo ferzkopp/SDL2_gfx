@@ -52,9 +52,12 @@ static Sint16 fuzz_coord(FuzzReader *r)
 {
 	Uint8 mode = fuzz_u8(r);
 	switch (mode & 7) {
-		case 0: return (Sint16)fuzz_u16(r);
-		case 1: return (Sint16)((mode & 0x80) ? 32767 : -32768);
-		default: return (Sint16)((Sint8)fuzz_u8(r)) + 32;
+		case 0:
+			return (Sint16)fuzz_u16(r);
+		case 1:
+			return (Sint16)((mode & 0x80) ? 32767 : -32768);
+		default:
+			return (Sint16)((Sint8)fuzz_u8(r)) + 32;
 	}
 }
 
@@ -69,9 +72,12 @@ static double fuzz_double(FuzzReader *r)
 			memcpy(&d, &bits, sizeof(d)); /* any bit pattern incl. NaN/Inf/denormals */
 			return d;
 		}
-		case 1: return 0.0;
-		case 2: return -0.0;
-		default: return ((double)(Sint16)fuzz_u16(r)) / 1024.0;
+		case 1:
+			return 0.0;
+		case 2:
+			return -0.0;
+		default:
+			return ((double)(Sint16)fuzz_u16(r)) / 1024.0;
 	}
 }
 
