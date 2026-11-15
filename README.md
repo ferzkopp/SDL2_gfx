@@ -1,112 +1,72 @@
 # SDL2_gfx
 
-Library containing 20+ graphics primitives (line, box, circle, polygon,...) for SDL2.
+Graphics primitives (line, box, circle, polygon, ...), surface rotozoomer, framerate control and
+image filters for [SDL2](https://github.com/libsdl-org/SDL).
 
 ![Screenshot of Filled Circle Test](Screenshots/FilledCircle.jpg)
 
-## Contact and License
+## Components
 
-Email aschiffler at ferzkopp dot net to contact the author or check author's homepage at http://www.ferzkopp.net 
-for the most up-to-date contact information.
+| Component | Header | Description |
+|---|---|---|
+| Graphics primitives | `SDL2_gfxPrimitives.h` | Pixels, lines (plain, anti-aliased, thick), rectangles, rounded boxes, circles, arcs, ellipses, pies, triangles, polygons (filled, textured), Bézier curves, 8x8 bitmap font text — drawn with an `SDL_Renderer` |
+| Rotozoomer | `SDL2_rotozoom.h` | Rotate, zoom, shrink and flip `SDL_Surface`s (with optional smoothing) |
+| Framerate control | `SDL2_framerate.h` | Simple frame-rate limiter (`FPSmanager`) |
+| Image filters | `SDL2_imageFilter.h` | Byte-buffer arithmetic and filter functions (add, mean, multiply, shift, binarize, ...) |
 
-This library is licenced under the same terms as the [zlib License](http://www.zlib.net/zlib_license.html).
+SDL2_gfx works with SDL 2.0 (for SDL 1.2 use [SDL_gfx](https://github.com/ferzkopp/SDL_gfx), for SDL3
+use [SDL3_gfx](https://github.com/ferzkopp/SDL3_gfx)).
 
-## Introduction
+## Quick start
 
-The SDL2_gfx library provides the basic drawing functions such as lines,
-circles or polygons provided by SDL_gfx on SDL2 against renderers of SDL2.
+Build with CMake against an installed SDL2 (see [docs/BUILDING.md](docs/BUILDING.md) for the full
+Windows/Linux setup, presets and VS Code integration):
 
-The current components of the SDL2_gfx library are:
-- Graphic Primitives (SDL2_gfxPrimitives.h, SDL2_gfxPrimitives.c)
-- Surface Rotozoomer (SDL2_rotozoom.h, SDL2_rotozoom.c)
-- Framerate control (SDL2_framerate.h, SDL2_framerate.c)
-- MMX image filters (SDL2_imageFilter.h, SDL2_imageFilter.c)
-- Build-in 8x8 Font (SDL2_gfxPrimitives_font.h)
+```bash
+cmake -S . -B build -DCMAKE_PREFIX_PATH=/path/to/SDL2
+cmake --build build
+ctest --test-dir build
+cmake --install build --prefix /path/to/install
+```
 
-Note that SDL2_gfx is compatible with SDL version 2.0 (not SDL 1.2).
+Use it from CMake:
 
-## Installation
+```cmake
+find_package(SDL2 REQUIRED CONFIG)
+find_package(SDL2_gfx REQUIRED CONFIG)
+target_link_libraries(app PRIVATE SDL2_gfx::SDL2_gfx SDL2::SDL2main)
+```
 
-### Windows
+```c
+#include "SDL.h"
+#include "SDL2_gfxPrimitives.h"
 
-Open the SDL2_gfx.sln solution file with VS2022, right click on the solution and choose 'Rebuild'.
+/* ... after creating an SDL_Renderer: */
+filledCircleRGBA(renderer, 160, 120, 50, 255, 128, 0, 255);
+aalineRGBA(renderer, 0, 0, 319, 239, 255, 255, 255, 255);
+stringRGBA(renderer, 10, 10, "Hello SDL2_gfx", 255, 255, 255, 255);
+SDL_RenderPresent(renderer);
+```
 
-The SDL folder must be placed in a directory alongside SDL2_gfx and build in the same configuration, 
-i.e. Debug or Release, beforehand so the referenced SDL2.lib file can be found.
+Drawing functions return 0 on success and -1 on error.
 
-### Unix/Linux
+## Demos and tests
 
-TBD
-
-#### Linker Configuration
-
-TBD
-
-#### MMX Code
-
-Do not define ```USE_MMX``` precompiler flag on non-MMX platform such as ARM as well as x64.
-
-## Tests
-
-Several test programs for the libraries functions can be found in the ```Tests``` folder. 
-See the source in the Tests/*.c files for some sample code and implementation hints.
-
-Test code may require the SDL2_gfx library to be previously compiled and installed.
+- `demo/` contains interactive programs (`testgfx`, `testrotozoom`, `testframerate`,
+  `testimagefilter`) that show and benchmark the library; run them with `--help` for options.
+- `test/` contains the automated CTest suites (`ctest --preset win-debug`).
 
 ## Documentation
 
-Refer to the Doxygen-generated API documentation found in the ```Docs/html``` folder as well as the test programs.
+API documentation is in the public headers and source files (Doxygen comments). Build instructions:
+[docs/BUILDING.md](docs/BUILDING.md). Release history: [CHANGELOG.md](CHANGELOG.md).
 
-## Change Log
+## Contributing
 
-- Sun, Feb 11, 2018  16:55:00 PM
-  - version rev to 1.0.4
-  - fix int overflow in ellipseRGBA for large radii (thanks for reporting David)
-  - fix aaline wrong direction hline bug (thanks Andre)
-  - fix off-by-1 error in rotateSurface90Degrees (thanks Austin)
-- Mon, Feb 20, 2017  9:04:29 PM
-  - version rev to 1.0.3
-  - updates to VS solution
-  - update README for VS2015
-  - fix to rotozoomSurfaceSizeTrig (thanks hydren)
-  - fix for special case of roundedBoxRGBA (thanks LukeMS)
-- Thu, Dec 10, 2015  8:11:26 AM
-  - added XCode.zip (thanks Matthias for contributing)
-- Sun, Jul 13, 2014  9:21:00 AM
-  - added TestFramerate
-- Fri, Jul 11, 2014  7:33:12 PM
-  - rewrote thick line algorithm using polygon drawing (much less code and faster than original Murphy-Bresenham algorithm)
-  - update TestThickLine accuracy test in TestGfx
-  - update file headers
-Fri, Jul 04, 2014  4:00:21 PM
-  - rewrote ellipse algorithm used by non-AA line/filled circle/ellipse functions: integer midpoint algorithm with 4x overscan for visual accuracy
-  - fix bugs in TestGfx
-  - add screenshot image
-- Sun, Jun 15, 2014  3:12:31 PM
-  - fixed roundedBox by rewriting algorithm and base it on filledCircle
-  - fixed textured polygon algorithm
-  - updated testgfx extensively (visual accuracy tests, updated tests for textured polygon)
-  - updated README
-- Mon, Jun 09, 2014  8:48:50 AM
-  - removed VS2010 solution files; updated VS2012 solution files for SDL2 updates
-- Mon, Jun 02, 2014  7:36:24 AM
-  - add patch for pkg-config support (thanks Sylvain)
-  - update tests to use SDLTest library
-  - fix commandline parsing in testgfx
-- Mon, May 12, 2014  7:29:24 AM
-  - fixed BoxRGBA size-off-by-1 error (thanks Stefan for reporting)
-- Sun, Feb 02, 2014 12:00:00 PM
-  - fixed and optimized rotateSurface90Degrees
-  - updated testrotozoom to allow specification of test range
-- Sun, Nov 03, 2013 10:11:16 AM
-  - updated testgfx program for benchmarking primitive rendering performance
-  - updated test programs based on VS warnings
-  - fixed VS2012 solution for Release build
-- Mon, Oct 28, 2013  8:00:05 AM
-  - bugfix to _aaline special cases
-  - added image filter functions
-  - added to documentation
-  - updated readme and changelog
-  - updated solutions for VS2010 and VS2012
-- Tue, Sep 04, 2012  8:27:44 AM
-  - initial release of development version (partially finished)
+Bug reports and pull requests are welcome on [GitHub](https://github.com/ferzkopp/SDL2_gfx/issues).
+
+## License
+
+zlib license — see [LICENSE](LICENSE).
+
+Andreas Schiffler — aschiffler at ferzkopp dot net — <https://www.ferzkopp.net>

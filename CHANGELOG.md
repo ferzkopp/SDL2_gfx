@@ -1,0 +1,87 @@
+# Changelog
+
+All notable changes to SDL2_gfx. The `archive/1.0.4` branch and tag `v1.0.4` contain the exact
+1.0.4 release tarball from ferzkopp.net.
+
+## Unreleased
+
+- GitHub is now the primary development repository.
+- Build: replaced the Visual Studio solution/projects with CMake (presets for Windows/MSVC and Linux),
+  exported CMake package (`find_package(SDL2_gfx)`, targets `SDL2_gfx::SDL2_gfx` /
+  `SDL2_gfx::SDL2_gfx-static`) and pkg-config file `SDL2_gfx.pc`; headers install to `include/SDL2`.
+- Added scripts to set up the Windows and Linux development environment and build a pinned SDL2.
+- Moved the interactive test programs to `demo/` and the sample images to `test/data/`; added CTest.
+- Added `LICENSE` (zlib) and this changelog; documentation in `docs/BUILDING.md`.
+
+## 1.0.4 - 2018-02-11
+
+- Fix int overflow in ellipseRGBA for large radii (thanks for reporting David)
+- Fix aaline wrong direction hline bug (thanks Andre)
+- Fix off-by-1 error in rotateSurface90Degrees (thanks Austin)
+- After the release, on GitHub (2022): VS2022 solution update and an MSVC fix for the `lrint`
+  helper (`C2169: intrinsic function, cannot be defined` in Release builds)
+
+## 1.0.3 - 2017-02-20
+
+- Updates to VS solution; README for VS2015
+- Fix to rotozoomSurfaceSizeTrig (thanks hydren)
+- Fix for special case of roundedBoxRGBA (thanks LukeMS)
+
+## 2015-12-10
+
+- Added XCode.zip (thanks Matthias for contributing)
+
+## 2014-07-13
+
+- Added TestFramerate
+
+## 2014-07-11
+
+- Rewrote thick line algorithm using polygon drawing (much less code and faster than the original
+  Murphy-Bresenham algorithm)
+- Updated TestThickLine accuracy test in TestGfx; updated file headers
+
+## 2014-07-04
+
+- Rewrote the ellipse algorithm used by non-AA line/filled circle/ellipse functions: integer
+  midpoint algorithm with 4x overscan for visual accuracy
+- Fixed bugs in TestGfx; added screenshot image
+
+## 2014-06-15
+
+- Fixed roundedBox by rewriting the algorithm based on filledCircle
+- Fixed textured polygon algorithm
+- Updated testgfx extensively (visual accuracy tests, textured polygon tests); updated README
+
+## 2014-06-09
+
+- Removed VS2010 solution files; updated VS2012 solution files for SDL2 updates
+
+## 2014-06-02
+
+- Added pkg-config support (thanks Sylvain)
+- Updated tests to use the SDLTest library; fixed command line parsing in testgfx
+
+## 2014-05-12
+
+- Fixed boxRGBA size off-by-1 error (thanks Stefan for reporting)
+
+## 2014-02-02
+
+- Fixed and optimized rotateSurface90Degrees
+- Updated testrotozoom to allow specification of test range
+
+## 2013-11-03
+
+- Updated testgfx for benchmarking primitive rendering performance
+- Updated test programs based on VS warnings; fixed VS2012 solution for Release build
+
+## 2013-10-28
+
+- Bugfix to _aaline special cases
+- Added image filter functions; documentation; README and changelog updates
+- Updated solutions for VS2010 and VS2012
+
+## 2012-09-04
+
+- Initial release of the development version (partially finished)
