@@ -1,0 +1,123 @@
+# Building SDL2_gfx
+
+SDL2_gfx is built with CMake (3.21 or newer) against an installed SDL2 (2.0.18 or newer).
+The repository ships helper scripts that build a pinned SDL2 release locally, plus CMake presets
+for Windows (MSVC + Ninja) and Linux.
+
+- [Directory layout](#directory-layout)
+- [Windows](#windows)
+- [Linux](#linux)
+- [VS Code](#vs-code)
+- [Build options](#build-options)
+- [Using an installed SDL2_gfx](#using-an-installed-sdl2_gfx)
+
+## Directory layout
+
+The scripts and presets assume this layout (the folder that contains the repository is called
+`<root>`; any name works):
+
+```
+<root>\
+  SDL2_gfx\            this repository
+  external\SDL2\       SDL2 source (pinned tag, created by scripts/setup-sdl-*)
+  build\SDL2\          SDL2 build tree
+  install\sdl2\        SDL2 install prefix; the presets use it as CMAKE_PREFIX_PATH and install prefix
+```
+
+A different SDL2 location can be used by passing `-DCMAKE_PREFIX_PATH=<prefix>` or by creating a
+`CMakeUserPresets.json` (git-ignored) that inherits from the shipped presets.
+
+## Windows
+
+Requirements: Windows 10/11 x64, [Visual Studio 2022 or later](https://visualstudio.microsoft.com/)
+with the *Desktop development with C++* workload, Git, CMake ≥ 3.21, Python 3.
+
+1. Install the remaining tools (Ninja, LLVM clang-format/clang-tidy, Doxygen, cppcheck; optional
+   Graphviz and GitHub CLI) system-wide via winget. Open a new terminal afterwards.
+
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File .\scripts\setup-tools-windows.ps1
+   ```
+
+2. Build and install SDL2 (default: `release-2.32.10`) into `<root>\install\sdl2`:
+
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File .\scripts\setup-sdl-windows.ps1
+   ```
+
+3. Configure, build and test. Command-line builds need the MSVC environment, which
+   `scripts\devshell.ps1` sets up in the current PowerShell session:
+
+   ```powershell
+   . .\scripts\devshell.ps1
+   cmake --preset win-debug
+   cmake --build --preset win-debug
+   ctest --preset win-debug
+   cmake --install build\win-debug        # installs into <root>\install\sdl2
+   ```
+
+   Executables, `SDL2_gfx.dll`, `SDL2.dll` and the sample images end up in `build\<preset>\bin`.
+
+Available presets: `win-debug`, `win-release` (RelWithDebInfo), `win-analyze` (MSVC `/analyze`).
+
+## Linux
+
+Requirements: a recent Debian/Ubuntu or Fedora. The tool script installs compilers, CMake, Ninja,
+analysis tools and the SDL build dependencies (X11, Wayland, audio, ...).
+
+```bash
+./scripts/setup-tools-linux.sh
+./scripts/setup-sdl-linux.sh            # builds SDL2 into <root>/install/sdl2
+cmake --preset linux-debug
+cmake --build --preset linux-debug
+ctest --preset linux-debug
+```
+
+A distribution SDL2 package (`libsdl2-dev`, `SDL2-devel`) works as well; the presets fall back to
+the system SDL2 when `<root>/install/sdl2` does not exist.
+
+Available presets: `linux-debug`, `linux-release`.
+
+## VS Code
+
+Open the repository folder (or the multi-root `.code-workspace` of the modernization workspace).
+Recommended extensions are listed in `.vscode/extensions.json` (CMake Tools, C/C++).
+
+- CMake Tools reads `CMakePresets.json`; pick a configure preset in the status bar. On Windows,
+  CMake Tools sets up the MSVC environment automatically (no devshell needed).
+- *Build*, *Test* (CTest) and *Debug* are available from the status bar / CMake side bar.
+- `.vscode/launch.json` debugs the selected launch target with the working directory set to the
+  executable folder, where the sample images are copied.
+
+## Build options
+
+| Option | Default | Description |
+|---|---|---|
+| `SDL2GFX_SHARED` | `ON` | Build the shared library (`SDL2_gfx::SDL2_gfx`) |
+| `SDL2GFX_STATIC` | `OFF` | Build the static library (`SDL2_gfx::SDL2_gfx-static`) |
+| `SDL2GFX_DEMOS` | top-level | Build the interactive demo programs in `demo/` |
+| `SDL2GFX_TESTS` | top-level | Build the CTest suites in `test/` |
+| `SDL2GFX_INSTALL` | top-level | Generate install rules |
+| `SDL2GFX_WERROR` | `OFF` | Treat warnings as errors |
+| `SDL2GFX_ANALYZE` | `OFF` | Run the MSVC code analyzer on the library sources |
+
+## Using an installed SDL2_gfx
+
+Installed files: headers in `include/SDL2/`, the library, `lib/cmake/SDL2_gfx/` (CMake package) and
+`lib/pkgconfig/SDL2_gfx.pc`.
+
+CMake:
+
+```cmake
+find_package(SDL2 REQUIRED CONFIG)
+find_package(SDL2_gfx REQUIRED CONFIG)
+target_link_libraries(app PRIVATE SDL2_gfx::SDL2_gfx SDL2::SDL2main)
+```
+
+pkg-config:
+
+```bash
+cc app.c $(pkg-config --cflags --libs SDL2_gfx) -o app
+```
+
+Headers are included like the SDL2 headers: `#include "SDL2_gfxPrimitives.h"`.
