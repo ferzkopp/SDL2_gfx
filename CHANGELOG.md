@@ -3,7 +3,7 @@
 All notable changes to SDL2_gfx. The `archive/1.0.4` branch and tag `v1.0.4` contain the exact
 1.0.4 release tarball from ferzkopp.net.
 
-## Unreleased
+## 1.1.0 (unreleased)
 
 - **Behavior change:** all `...Color` functions now decode the color as `0xRRGGBBAA` as documented.
   Up to 1.0.4 the bytes were used in memory order (`0xAABBGGRR` on little-endian machines, API-001).
