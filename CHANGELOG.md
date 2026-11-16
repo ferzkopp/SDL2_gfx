@@ -20,6 +20,8 @@ All notable changes to SDL2_gfx. The `archive/1.0.4` branch and tag `v1.0.4` con
 - `texturedPolygon`/`texturedPolygonMT` no longer call `SDL_RenderPresent` (PRIM-001).
 - `thickLineRGBA`: a zero-length line of width w is a centered w x w square (was 1.5w and off-centre, PRIM-010).
 - `SDL_initFramerate`/`SDL_setFramerate` accept a NULL manager (no-op / -1) instead of crashing (FRM-001).
+- `SDL_framerateDelay` no longer hangs after the 32-bit tick counter wraps (49.7 days) and keeps an exact frame
+  schedule in long runs (FRM-002).
 - Filled and textured polygons (and everything built on them: pies, trigons, thick lines):
   - thread-safe: no global intersection buffer any more, which also leaked (PRIM-002, PRIM-006)
   - correct for coordinates spanning more than 32767 pixels (PRIM-007)
