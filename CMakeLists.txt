@@ -133,13 +133,17 @@ if(SDL2GFX_SHARED)
     add_library(SDL2_gfx SHARED)
     sdl2gfx_configure_library(SDL2_gfx)
     target_compile_definitions(SDL2_gfx PRIVATE DLL_EXPORT INTERFACE LIBSDL2_GFX_DLL_IMPORT)
-    set_target_properties(SDL2_gfx PROPERTIES EXPORT_NAME SDL2_gfx RUNTIME_OUTPUT_DIRECTORY "${SDL2GFX_RUNTIME_DIR}")
+    # Only functions declared in the public headers are exported (BLD-001)
+    set_target_properties(SDL2_gfx PROPERTIES EXPORT_NAME SDL2_gfx RUNTIME_OUTPUT_DIRECTORY "${SDL2GFX_RUNTIME_DIR}"
+        C_VISIBILITY_PRESET hidden)
     if(UNIX AND NOT APPLE)
-        # Same SONAME as the former autotools build: libSDL2_gfx-1.0.so.0
+        # Same SONAME as the former autotools build (libtool -release 1.0): libSDL2_gfx-1.0.so.0.
+        # It names the ABI series, not the project version: change it only for an incompatible ABI.
+        # The file version must keep increasing (1.0.4 installed libSDL2_gfx-1.0.so.0.0.2).
         set_target_properties(SDL2_gfx PROPERTIES
-            OUTPUT_NAME "SDL2_gfx-${PROJECT_VERSION_MAJOR}.${PROJECT_VERSION_MINOR}"
+            OUTPUT_NAME "SDL2_gfx-1.0"
             SOVERSION 0
-            VERSION 0.0.${PROJECT_VERSION_PATCH})
+            VERSION 0.${PROJECT_VERSION_MINOR}.${PROJECT_VERSION_PATCH})
     endif()
     add_library(SDL2_gfx::SDL2_gfx ALIAS SDL2_gfx)
     list(APPEND SDL2GFX_TARGETS SDL2_gfx)

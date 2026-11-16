@@ -69,14 +69,16 @@ extern "C" {
 
 	/* ---- Function Prototypes */
 
-#ifdef _MSC_VER
+/* Windows (MSVC, MinGW, Cygwin): export when building the DLL, import with LIBSDL2_GFX_DLL_IMPORT.
+   GCC/clang: the library is built with hidden visibility; only these functions are exported (BLD-001). */
+#if defined(_WIN32) || defined(__CYGWIN__)
 #if defined(DLL_EXPORT) && !defined(LIBSDL2_GFX_DLL_IMPORT)
 #define SDL2_FRAMERATE_SCOPE __declspec(dllexport)
-#else
-#ifdef LIBSDL2_GFX_DLL_IMPORT
+#elif defined(LIBSDL2_GFX_DLL_IMPORT)
 #define SDL2_FRAMERATE_SCOPE __declspec(dllimport)
 #endif
-#endif
+#elif defined(__GNUC__) && (__GNUC__ >= 4)
+#define SDL2_FRAMERATE_SCOPE __attribute__((visibility("default")))
 #endif
 #ifndef SDL2_FRAMERATE_SCOPE
 #define SDL2_FRAMERATE_SCOPE extern
