@@ -39,7 +39,7 @@ Andreas Schiffler -- aschiffler at ferzkopp dot net
 
 \return The tick count.
 */
-static Uint32 _getTicks()
+static Uint32 _getTicks(void)
 {
 	Uint32 ticks = SDL_GetTicks();
 
