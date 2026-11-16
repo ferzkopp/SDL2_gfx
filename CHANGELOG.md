@@ -55,6 +55,7 @@ All notable changes to SDL2_gfx. The `archive/1.0.4` branch and tag `v1.0.4` con
 - Image filters rewritten in portable C (the inline MMX assembly was removed):
   - fixed: on x64/MSVC builds every filter processed only the last `length % 8` bytes (IMGF-002)
   - fixed: `ClipToRange` did nothing for `Tmin = 0, Tmax = 25` (IMGF-005)
+  - fixed: copy shortcuts (`AddByte` with C=0, `ShiftRight` with N=0, ...) overwrote Src instead of Dest (IMGF-006)
   - changed: `ShiftRightUint`/`ShiftLeftUint` process all bytes (native-endian 32-bit words, zero-padded
     tail) instead of skipping the last word (IMGF-003)
   - changed: `NormalizeLinear` uses the exact scale factor; `Cmax == Cmin` returns -1 (IMGF-004)

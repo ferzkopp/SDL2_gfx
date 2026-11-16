@@ -24,7 +24,7 @@ name the open finding they document).
 | Hardware renderer tests (`PrimitivesGPU`), A/B benchmarks | PERF-002 |
 | libFuzzer + ASan (`fuzz/`), 5 min per target | ROTO-002 (crash), PERF-001 (timeouts); image filters and fonts clean |
 | libFuzzer + ASan after the fixes, 30 min per target | clean: primitives 3.0M, rotozoom 23M, imagefilter 51M, font 8M executions; no crashes, timeouts or OOMs |
-| Manual review | PRIM-006, PRIM-007, PRIM-014, PERF-002, IMGF-001/003/004 |
+| Manual review | PRIM-006, PRIM-007, PRIM-014, PERF-002, IMGF-001/003/004/006 |
 
 ## Findings
 
@@ -61,6 +61,7 @@ wrong output), **medium**, **low**. Status: open / fixed (commit) / wontfix (rea
 | SA-003 | medium | rotozoom | `dst` used before its NULL check; `malloc` element type mismatch; integer division in a floating-point context. | fixed (ROTO commit: unchecked conversion surface, leak on error, element types; "Resolve static analysis findings": redundant NULL check that made cppcheck assume NULL; the integer halves in `_rotozoomSurfaceSizeTrig` are intended and kept) |
 | BLD-001 | low | headers | Export macros only handle `_MSC_VER`; MinGW DLLs export implicitly, no `visibility("default")` for GCC/clang; on Linux ~30 internal functions with generic names (`pixel`, `hline`, `line`, `polygon`, …) are exported and can be interposed by applications. | fixed ("Export only the public API; keep the 1.0 soname") — MinGW/Cygwin use `dllexport`/`dllimport`; GCC/clang build with hidden visibility and export only the header functions (same 102 symbols as the Windows DLL) |
 | IMGF-005 | medium | imageFilter | `ClipToRange` shortcut tests `Tmax == 25` (typo for 255) and copies the input: clipping to [0, 25] does nothing. | fixed ("Replace the MMX image filters with portable C") |
+| IMGF-006 | high | imageFilter | The copy shortcuts (`AddByte`/`SubByte` with C=0, `MultByByte` with C=1, `ShiftRight`/`ShiftLeft` with N=0, ...) called `memcpy(Src1, Dest, length)` with swapped arguments: the input was overwritten with the uninitialized output. Same as in SDL_gfx. | fixed ("Replace the MMX image filters with portable C") — the filter tests cover these parameters |
 | IMGF-004 | low | imageFilter | `NormalizeLinear` truncates the scale factor to an integer (`255 / 100 = 2`); `Cmax == Cmin` returns 0 without writing `Dest`. | fixed ("Replace the MMX image filters with portable C") — exact 64-bit formula, `Cmax == Cmin` returns -1 |
 | PRIM-014 | low | primitives | `texturedPolygon` maps x with `x - texture_dx` but y with `y + texture_dy`; the documentation described neither. | documented (behavior kept for compatibility) |
 | BLD-002 | low | build | The CMake soname was derived from the project version: 1.1.0 would have built `libSDL2_gfx-1.1.so.0` (not a drop-in replacement for `libSDL2_gfx-1.0.so.0`) with file version `0.0.0` (lower than 1.0.4's `0.0.2`). | fixed ("Export only the public API; keep the 1.0 soname") — soname fixed to the 1.0 ABI series, file version `0.<minor>.<patch>` |
