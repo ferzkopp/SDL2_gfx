@@ -27,6 +27,11 @@ Andreas Schiffler -- aschiffler at ferzkopp dot net
 
 */
 
+/*!
+\file SDL2_rotozoom.h
+\brief Rotation, zooming, shrinking and 90 degree rotation of SDL_Surfaces (32-bit RGBA and 8-bit palette).
+*/
+
 #ifndef _SDL2_rotozoom_h
 #define _SDL2_rotozoom_h
 
@@ -38,7 +43,7 @@ extern "C" {
 #endif
 
 #ifndef M_PI
-#define M_PI 3.1415926535897932384626433832795
+#define M_PI 3.1415926535897932384626433832795 /*!< Pi, if not defined by math.h. */
 #endif
 
 #include "SDL.h"

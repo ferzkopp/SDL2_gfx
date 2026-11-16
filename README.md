@@ -50,6 +50,20 @@ SDL_RenderPresent(renderer);
 
 Drawing functions return 0 on success and -1 on error.
 
+With pkg-config: `cc app.c $(pkg-config --cflags --libs sdl2 SDL2_gfx)`.
+
+## Usage notes
+
+- Colors of the `...Color` functions are `0xRRGGBBAA` (since 1.1.0; 1.0.4 used the bytes in memory order, see
+  [CHANGELOG.md](CHANGELOG.md) and the `SDL2GFX_LEGACY_COLOR_BYTE_ORDER` build option).
+- All drawing functions are thread-safe with respect to SDL2_gfx itself (no global buffers); the usual SDL rules
+  for using a renderer from one thread apply. The text functions cache one glyph texture per character for the
+  renderer last used: call `gfxPrimitivesSetFont(NULL, 0, 0)` before destroying that renderer.
+- Primitives batch their SDL draw calls (one call per primitive instead of one per pixel or span), which makes
+  them much faster with hardware renderers; see [docs/PERFORMANCE.md](docs/PERFORMANCE.md). The hint
+  `SDL2_GFX_AA_GEOMETRY` (`0`/`1`) controls how anti-aliased pixels are drawn.
+- Temporary memory is allocated with `SDL_malloc` and honors custom SDL memory functions.
+
 ## Demos and tests
 
 - `demo/` contains interactive programs (`testgfx`, `testrotozoom`, `testframerate`,
@@ -58,12 +72,23 @@ Drawing functions return 0 on success and -1 on error.
 
 ## Documentation
 
-API documentation is in the public headers and source files (Doxygen comments). Build instructions:
-[docs/BUILDING.md](docs/BUILDING.md). Release history: [CHANGELOG.md](CHANGELOG.md).
+API documentation is in the public headers and source files (Doxygen comments); generate the HTML reference with
+`cmake --build --preset win-release --target docs`. Build instructions: [docs/BUILDING.md](docs/BUILDING.md).
+Release history: [CHANGELOG.md](CHANGELOG.md). Code review findings and fixes: [docs/CODE_REVIEW.md](docs/CODE_REVIEW.md).
+Performance measurements: [docs/PERFORMANCE.md](docs/PERFORMANCE.md).
 
 ## Contributing
 
-Bug reports and pull requests are welcome on [GitHub](https://github.com/ferzkopp/SDL2_gfx/issues).
+Bug reports and pull requests are welcome on [GitHub](https://github.com/ferzkopp/SDL2_gfx/issues). Please run the
+tests (`ctest`) and the formatter (`scripts/format.ps1` or `scripts/format.sh`) before submitting; behavior changes
+need a test and, for drawing changes, regenerated golden images (see [docs/BUILDING.md](docs/BUILDING.md#tests)).
+
+## Credits
+
+SDL2_gfx is written and maintained by Andreas Schiffler. It is the SDL2 version of SDL_gfx; the contributors to
+SDL_gfx over the years are listed in the [SDL_gfx README](https://github.com/ferzkopp/SDL_gfx#contributors). The
+anti-aliased line code is based on the Wu algorithm as described by Michael Abrash. Fixes from the SDL3 port by
+Sulaiman Abdul-Khabir and contributors (sabdul-khabir/SDL3_gfx) were reviewed for this version.
 
 ## License
 

@@ -28,6 +28,11 @@ Andreas Schiffler -- aschiffler at ferzkopp dot net
 
 */
 
+/*!
+\file SDL2_imageFilter.c
+\brief Implementation of the image filters (portable C).
+*/
+
 /*
 
 Portable C implementation of all filters. The former inline MMX assembly (32-bit x86 only) was

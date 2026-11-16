@@ -27,6 +27,7 @@ option(SDL2GFX_WERROR  "Treat compiler warnings as errors" OFF)
 option(SDL2GFX_ANALYZE "Run the MSVC code analyzer (/analyze) on the library sources" OFF)
 option(SDL2GFX_FUZZ    "Build libFuzzer targets; instruments everything with AddressSanitizer" OFF)
 option(SDL2GFX_BENCH   "Build the benchmark program" ${PROJECT_IS_TOP_LEVEL})
+option(SDL2GFX_DOCS    "Add the 'docs' target (Doxygen HTML) if Doxygen is found" ${PROJECT_IS_TOP_LEVEL})
 option(SDL2GFX_LEGACY_COLOR_BYTE_ORDER
     "...Color functions decode the color in memory byte order (behavior up to 1.0.4) instead of 0xRRGGBBAA" OFF)
 
@@ -180,6 +181,29 @@ if(SDL2GFX_BENCH)
     add_subdirectory(bench)
 endif()
 
+# API documentation: cmake --build --preset <preset> --target docs -> <build>/docs/html (not installed).
+# Doxygen warnings (e.g. undocumented public symbols) fail the target.
+if(SDL2GFX_DOCS)
+    find_package(Doxygen OPTIONAL_COMPONENTS dot)
+    if(DOXYGEN_FOUND)
+        set(SDL2GFX_DOCS_OUTPUT "${PROJECT_BINARY_DIR}/docs")
+        if(TARGET Doxygen::dot)
+            set(SDL2GFX_DOCS_HAVE_DOT YES)
+            get_filename_component(SDL2GFX_DOCS_DOT_PATH "${DOXYGEN_DOT_EXECUTABLE}" DIRECTORY)
+        else()
+            set(SDL2GFX_DOCS_HAVE_DOT NO)
+            set(SDL2GFX_DOCS_DOT_PATH "")
+        endif()
+        configure_file(docs/Doxyfile.in "${PROJECT_BINARY_DIR}/Doxyfile" @ONLY)
+        add_custom_target(docs
+            COMMAND Doxygen::doxygen "${PROJECT_BINARY_DIR}/Doxyfile"
+            WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}"
+            COMMENT "Generating API documentation in ${SDL2GFX_DOCS_OUTPUT}/html"
+            VERBATIM)
+    else()
+        message(STATUS "Doxygen not found: no 'docs' target")
+    endif()
+endif()
 if(SDL2GFX_INSTALL)
     set(SDL2GFX_CMAKE_DIR "${CMAKE_INSTALL_LIBDIR}/cmake/SDL2_gfx")
 

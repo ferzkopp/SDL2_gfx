@@ -27,6 +27,11 @@ Andreas Schiffler -- aschiffler at ferzkopp dot net
 
 */
 
+/*!
+\file SDL2_imageFilter.h
+\brief Byte-wise image filters (arithmetic, logic, shifts, thresholds, normalization) on memory buffers.
+*/
+
 #ifndef _SDL2_imageFilter_h
 #define _SDL2_imageFilter_h
 

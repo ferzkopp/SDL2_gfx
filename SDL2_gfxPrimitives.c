@@ -27,6 +27,11 @@ Andreas Schiffler -- aschiffler at ferzkopp dot net
 
 */
 
+/*!
+\file SDL2_gfxPrimitives.c
+\brief Implementation of the graphics primitives.
+*/
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <math.h>
@@ -47,10 +52,10 @@ Andreas Schiffler -- aschiffler at ferzkopp dot net
 #define GFX_COLOR_B(color)       GFX_COLOR_BYTE(color, 2)
 #define GFX_COLOR_A(color)       GFX_COLOR_BYTE(color, 3)
 #else
-#define GFX_COLOR_R(color) ((Uint8)((color) >> 24))
-#define GFX_COLOR_G(color) ((Uint8)((color) >> 16))
-#define GFX_COLOR_B(color) ((Uint8)((color) >> 8))
-#define GFX_COLOR_A(color) ((Uint8)(color))
+#define GFX_COLOR_R(color) ((Uint8)((color) >> 24)) /*!< Red component of a 0xRRGGBBAA color. */
+#define GFX_COLOR_G(color) ((Uint8)((color) >> 16)) /*!< Green component of a 0xRRGGBBAA color. */
+#define GFX_COLOR_B(color) ((Uint8)((color) >> 8)) /*!< Blue component of a 0xRRGGBBAA color. */
+#define GFX_COLOR_A(color) ((Uint8)(color)) /*!< Alpha component of a 0xRRGGBBAA color. */
 #endif
 
 /* ---- Structures */
@@ -293,15 +298,15 @@ is slower and rounds differently). Mainly for testing.
 */
 #define SDL2_GFX_HINT_AA_GEOMETRY "SDL2_GFX_AA_GEOMETRY"
 
-#define GFX_BATCH_POINTS 256
-#define GFX_BATCH_RECTS  128
-#define GFX_BATCH_QUADS  64
+#define GFX_BATCH_POINTS 256 /*!< Capacity of a batch for points. */
+#define GFX_BATCH_RECTS  128 /*!< Capacity of a batch for spans (rectangles). */
+#define GFX_BATCH_QUADS  64 /*!< Capacity of a batch for anti-aliased pixel quads. */
 
-#define GFX_BATCH_NONE  0
-#define GFX_BATCH_POINT 1
-#define GFX_BATCH_RECT  2
-#define GFX_BATCH_QUAD  3
-#define GFX_BATCH_PIXEL 4 /* anti-aliased pixels drawn immediately (software renderer) */
+#define GFX_BATCH_NONE  0 /*!< Batch kind: empty. */
+#define GFX_BATCH_POINT 1 /*!< Batch kind: points. */
+#define GFX_BATCH_RECT  2 /*!< Batch kind: spans (rectangles). */
+#define GFX_BATCH_QUAD  3 /*!< Batch kind: anti-aliased pixel quads (geometry). */
+#define GFX_BATCH_PIXEL 4 /*!< Batch kind: anti-aliased pixels drawn immediately (software renderer). */
 
 /*!
 \brief Collects the points, spans and anti-aliased pixels of one primitive and draws them with few SDL calls.
@@ -1181,8 +1186,8 @@ int lineRGBA(SDL_Renderer *renderer, Sint16 x1, Sint16 y1, Sint16 x2, Sint16 y2,
 
 /* ---- AA Line */
 
-#define AAlevels 256
-#define AAbits   8
+#define AAlevels 256 /*!< Number of intensity levels of anti-aliased lines. */
+#define AAbits   8 /*!< Bits of the intensity of anti-aliased lines. */
 
 /*!
 \brief Internal function to draw anti-aliased line with alpha blending and endpoint control.

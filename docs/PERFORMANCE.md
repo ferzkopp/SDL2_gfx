@@ -2,7 +2,7 @@
 
 Measured with `bench/gfxbench` (see [BUILDING.md](BUILDING.md#benchmarks)): random shapes on a
 640x480 target, 0.3 s per item; rotozoom on a 256x256 32-bit surface; image filters on 1 MB buffers.
-Raw data: [benchmarks/](benchmarks/).
+Raw data: `docs/benchmarks/baseline-software.csv` and `docs/benchmarks/baseline-d3d11.csv`.
 
 ## Baseline (2026-11-15)
 
