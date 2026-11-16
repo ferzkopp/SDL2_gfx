@@ -816,6 +816,31 @@ static int api_degenerate_lines_blended(void *arg)
 	GfxTest_DestroyCanvas(&c);
 	return TEST_COMPLETED;
 }
+/* A zero-length thick line of width w is a w x w square centered on the point (PRIM-010). */
+static int api_thick_point(void *arg)
+{
+	GfxTestCanvas c;
+	int x, y, x1 = 64, y1 = 64, x2 = -1, y2 = -1;
+	(void)arg;
+	if (GfxTest_CreateCanvas(&c, 64, 64)) {
+		return TEST_ABORTED;
+	}
+	thickLineRGBA(c.renderer, 20, 20, 20, 20, 6, WHITE, 255);
+	for (y = 0; y < 64; y++) {
+		for (x = 0; x < 64; x++) {
+			if (GfxTest_GetPixel(&c, x, y) != 0xFF000000) {
+				x1 = SDL_min(x1, x);
+				y1 = SDL_min(y1, y);
+				x2 = SDL_max(x2, x);
+				y2 = SDL_max(y2, y);
+			}
+		}
+	}
+	SDLTest_AssertCheck(x2 - x1 + 1 == 6 && y2 - y1 + 1 == 6, "Thick point of width 6 is 6x6 (drawn: %dx%d at %d,%d)", x2 - x1 + 1, y2 - y1 + 1, x1, y1);
+	SDLTest_AssertCheck(x1 == 17 && y1 == 17, "Thick point is centered on (20,20) (top left %d,%d)", x1, y1);
+	GfxTest_DestroyCanvas(&c);
+	return TEST_COMPLETED;
+}
 /* Drawing with a NULL renderer must fail cleanly. */
 static int api_null_renderer(void *arg)
 {
@@ -880,6 +905,7 @@ static const SDLTest_TestCaseReference api_poly_large_ref = {api_polygon_large_c
 static const SDLTest_TestCaseReference api_poly_clip_ref = {api_polygon_viewport_clip, "api_polygon_viewport_clip", "Polygon fill row clipping (PERF-001)", TEST_ENABLED};
 static const SDLTest_TestCaseReference api_poly_threads_ref = {api_polygon_threads, "api_polygon_threads", "Polygon fill from several threads (PRIM-002)", TEST_ENABLED};
 static const SDLTest_TestCaseReference api_degenerate_ref = {api_degenerate_lines_blended, "api_degenerate_lines_blended", "Blended one-pixel lines (PRIM-015)", TEST_ENABLED};
+static const SDLTest_TestCaseReference api_thick_point_ref = {api_thick_point, "api_thick_point", "Zero-length thick line is a centered square (PRIM-010)", TEST_ENABLED};
 static const SDLTest_TestCaseReference api_null_ref = {api_null_renderer, "api_null_renderer", "NULL renderer returns -1", TEST_ENABLED};
 static const SDLTest_TestCaseReference api_text_ref = {api_text_after_renderer_change, "api_text_after_renderer_change", "Text with a new renderer", TEST_ENABLED};
 static const SDLTest_TestCaseReference api_text2_ref = {api_text_two_renderers, "api_text_two_renderers", "Text on two renderers (FONT-001)", TEST_ENABLED};
@@ -890,6 +916,6 @@ static const SDLTest_TestCaseReference *primitivesTests[] = {
 	&golden_aacircle_ref, &golden_filled_circle_ref, &golden_arc_ref, &golden_ellipse_ref, &golden_aaellipse_ref,
 	&golden_filled_ellipse_ref, &golden_pie_ref, &golden_filled_pie_ref, &golden_trigon_ref, &golden_polygon_ref,
 	&golden_aapolygon_ref, &golden_filled_polygon_ref, &golden_textured_polygon_ref, &golden_bezier_ref, &golden_text_ref,
-	&golden_blend_overlap_ref, &api_color_ref, &api_invalid_ref, &api_rbox_ref, &api_arc_ref, &api_poly_large_ref, &api_poly_clip_ref, &api_poly_threads_ref, &api_degenerate_ref, &api_null_ref, &api_text_ref, &api_text2_ref, NULL};
+	&golden_blend_overlap_ref, &api_color_ref, &api_invalid_ref, &api_rbox_ref, &api_arc_ref, &api_poly_large_ref, &api_poly_clip_ref, &api_poly_threads_ref, &api_degenerate_ref, &api_thick_point_ref, &api_null_ref, &api_text_ref, &api_text2_ref, NULL};
 
 SDLTest_TestSuiteReference primitivesTestSuite = {"Primitives", NULL, primitivesTests, NULL};

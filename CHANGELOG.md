@@ -18,6 +18,7 @@ All notable changes to SDL2_gfx. The `archive/1.0.4` branch and tag `v1.0.4` con
   completely (PRIM-012).
 - `arcRGBA`/`arcColor` with a span of 360 degrees (e.g. 0 to 360) draw a full circle instead of nothing (PRIM-005).
 - `texturedPolygon`/`texturedPolygonMT` no longer call `SDL_RenderPresent` (PRIM-001).
+- `thickLineRGBA`: a zero-length line of width w is a centered w x w square (was 1.5w and off-centre, PRIM-010).
 - `SDL_initFramerate`/`SDL_setFramerate` accept a NULL manager (no-op / -1) instead of crashing (FRM-001).
 - Filled and textured polygons (and everything built on them: pies, trigons, thick lines):
   - thread-safe: no global intersection buffer any more, which also leaked (PRIM-002, PRIM-006)
