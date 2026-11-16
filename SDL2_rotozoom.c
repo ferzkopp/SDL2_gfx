@@ -1007,7 +1007,7 @@ static void _rotozoomSurfaceSizeTrig(int width, int height, double angle, double
 
 	wh = MAX(ceil(MAX(MAX(MAX(fabs(cx + sy), fabs(cx - sy)), fabs(-cx + sy)), fabs(-cx - sy))), 1.0);
 	hh = MAX(ceil(MAX(MAX(MAX(fabs(sx + cy), fabs(sx - cy)), fabs(-sx + cy)), fabs(-sx - cy))), 1.0);
-	if ((wh > MAX_DST_SIZE / 2) || (hh > MAX_DST_SIZE / 2)) {
+	if ((wh > (double)(MAX_DST_SIZE / 2)) || (hh > (double)(MAX_DST_SIZE / 2))) { /* NOLINT(bugprone-integer-division) */
 		return;
 	}
 	*dstwidth = 2 * (int)wh;
@@ -1377,6 +1377,8 @@ The minimum size of the target surface is 1. The input factors can be positive o
 \param zoomy The vertical zoom factor.
 \param dstwidth Pointer to an integer to store the calculated width of the zoomed target surface.
 \param dstheight Pointer to an integer to store the calculated height of the zoomed target surface.
+
+NaN or infinite zoom factors and sizes above 0x0FFFFFFF give 0x0 (zoomSurface returns NULL).
 */
 void zoomSurfaceSize(int width, int height, double zoomx, double zoomy, int *dstwidth, int *dstheight)
 {
