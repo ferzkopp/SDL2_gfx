@@ -52,7 +52,7 @@ void RotatePicture(SDL_Surface *picture, int rotate, int flip, int smooth, int p
 {
 	SDL_Surface *rotozoom_picture;
 	SDL_Texture *rotozoom_texture;
-	SDL_Rect dest;
+	SDL_Rect dest = {0, 0, 0, 0};
 	int framecount, framemax, frameinc;
 	double angle = 0.0, zoomf = 1.0, zoomfx = 1.0, zoomfy = 1.0;
 	SDL_Renderer *renderer = state->renderers[0];
@@ -227,7 +227,7 @@ void ZoomPicture(SDL_Surface *picture, int smooth)
 {
 	SDL_Surface *rotozoom_picture;
 	SDL_Texture *rotozoom_texture;
-	SDL_Rect dest;
+	SDL_Rect dest = {0, 0, 0, 0};
 	int framecount, framemax, frameinc;
 	double zoomxf, zoomyf;
 	SDL_Renderer *renderer = state->renderers[0];
@@ -288,7 +288,7 @@ void RotatePicture90Degrees(SDL_Surface *picture)
 {
 	SDL_Surface *rotozoom_picture;
 	SDL_Texture *rotozoom_texture;
-	SDL_Rect dest;
+	SDL_Rect dest = {0, 0, 0, 0};
 	int framecount, framemax, frameinc;
 	int numClockwiseTurns;
 	SDL_Renderer *renderer = state->renderers[0];
@@ -355,7 +355,7 @@ void CustomTest(SDL_Surface *picture, double a, double x, double y, int smooth)
 {
 	SDL_Surface *rotozoom_picture;
 	SDL_Texture *rotozoom_texture;
-	SDL_Rect dest;
+	SDL_Rect dest = {0, 0, 0, 0};
 	SDL_Renderer *renderer = state->renderers[0];
 
 	SDL_Log("%s\n", messageText);
