@@ -87,7 +87,8 @@ Units: primitives and rotozoom in operations per second, image filters in MB/s.
 - With a GPU renderer, primitives that issue one SDL draw call per pixel or per span are 10-100x
   slower than with the software renderer: `aatrigon` 114 ops/s, `aapolygon` 155 ops/s,
   `filledPolygon` 864 ops/s, `aaline` 1.7k ops/s (PERF-002). Batching points/lines/rects per primitive
-  (`SDL_RenderDrawPoints`/`SDL_RenderFillRects`/`SDL_RenderGeometry`) is the main optimization target.
+  (`SDL_RenderDrawPoints`/`SDL_RenderFillRects`/`SDL_RenderGeometry`) is the main optimization target
+  (done, see below).
 - `box`/`roundedBox` on the software renderer are fill-rate bound (large random boxes).
 - Image filters: MSVC 19.51 vectorizes most loops; saturating add/multiply loops still run at
   0.7-0.9 GB/s versus 20-40 GB/s for compare/select loops (GCC/clang emit saturating SIMD
@@ -106,3 +107,39 @@ between sessions, so only compare numbers measured together.
 | | filledPie | 46,753 | 52,830 (+13%) |
 | | filledTrigon, texturedPolygon(8), thickLine(5) | | unchanged (±2%) |
 | | `filledPieRGBA` radius 25557 (fuzzer input, ASan build) | > 10 s | 0.08 s |
+### Draw call batching (PERF-002)
+
+Primitives collect their points, spans and anti-aliased pixels and draw them with
+`SDL_RenderDrawPoints`, `SDL_RenderFillRects` and (anti-aliased pixels on hardware renderers)
+`SDL_RenderGeometry` instead of one SDL call per pixel or span. A/B against the previous commit,
+`gfxbench --time 0.5`, mean of two rounds (ops/s):
+
+| Primitive | Direct3D 11 before | after | | Software before | after | |
+|---|---:|---:|---:|---:|---:|---:|
+| aapolygon(8) | 197 | 21,542 | 109x | 8,746² | 9,254² | 1.06x |
+| aatrigon | 117 | 11,883 | 102x | 5,640 | 6,015 | 1.07x |
+| filledPolygon(8) | 1,381 | 62,949 | 46x | 29,906 | 32,996 | 1.10x |
+| filledTrigon | 1,056 | 56,338 | 53x | 23,639 | 24,889 | 1.05x |
+| circle | 9,185 | 258,235 | 28x | 36,634 | 381,737 | 10.4x |
+| ellipse | 9,589 | 236,350 | 25x | 34,180 | 374,741 | 11.0x |
+| arc | 20,227 | 422,958 | 21x | 73,362 | 748,318 | 10.2x |
+| aaline | 4,130 | 36,965 | 8.9x | 20,389² | 22,116² | 1.08x |
+| aacircle | 4,577 | 35,577 | 7.8x | 18,231² | 19,509² | 1.07x |
+| filledCircle | 22,141 | 168,388 | 7.6x | 50,566 | 68,538 | 1.36x |
+| filledEllipse | 21,014 | 176,457 | 8.4x | 59,126 | 97,161 | 1.64x |
+| thickLine(5) | 13,215 | 84,689 | 6.4x | 36,918³ | 36,947³ | 1.00x |
+| roundedRectangle | 56,947 | 215,883 | 3.8x | 164,246 | 442,349 | 2.7x |
+| roundedBox | 131,720 | 398,794 | 3.0x | 29,065 | 28,511 | 1.0x |
+
+Software results of unchanged primitives (e.g. `polygon(8)`) varied by ±15% in the full runs, so the
+small software differences are within noise.
+² Separate interleaved runs with `--time 2`, three rounds each. ³ From an earlier full run of the same change.
+
+On the software renderer, horizontal spans are still drawn as lines (SDL2's software
+`SDL_RenderFillRect` costs about three times as much per call) and anti-aliased pixels as points
+(software `SDL_RenderGeometry` blits a temporary surface per triangle). Simple primitives (`pixel`,
+`hline`, `line`, `box`, ...) issue one SDL call either way and are unchanged.
+
+`string(19)` and `texturedPolygon(8)` are unchanged in isolation, but in a full benchmark run with the
+previous code they were 8-14x slower on Direct3D 11 after the per-pixel primitives had run: the old
+draw call pattern also slowed down later rendering.

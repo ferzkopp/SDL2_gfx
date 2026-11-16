@@ -104,13 +104,17 @@ Recommended extensions are listed in `.vscode/extensions.json` (CMake Tools, C/C
 | `Rotozoom` | golden, unit | Size calculations, exact zoom/flip/90° rotation/shrink mappings, 8/24/32-bit handling, golden image |
 | `ImageFilter` | unit | Every byte filter against its documented formula (lengths 0..67, unaligned buffers, canary bytes) |
 | `Framerate` | unit | Parameter validation and frame counting |
+| `PrimitivesGPU` | gpu | Every hardware render driver (hidden window, target texture): anti-aliased pixels as batched geometry are bit-identical to individual points, and all primitives match the software renderer within ±2 per channel. Skipped without a hardware renderer |
 | `FramerateTiming` | timing | Delay accuracy (machine dependent; run with `ctest --test-dir build/<preset> -L timing`) |
 | `package.find_package` | package | Installs into a scratch prefix and builds/runs a `find_package(SDL2_gfx)` consumer |
 
 The suites use SDL2's `SDL_test` harness in one executable, `gfxtests` (`gfxtests --help`). Rendering
 is headless: a software renderer draws into an `SDL_Surface` (64x64 canvas) that is compared with
 `test/golden/sdl2/*.bmp` without tolerance. On a mismatch the actual image is written to
-`build/<preset>/test/failed/`.
+`build/<preset>/test/failed/`. Only `PrimitivesGPU` uses the real video driver (`gfxtests --real-video`).
+
+The hint `SDL2_GFX_AA_GEOMETRY` (`1`/`0`) forces or disables drawing anti-aliased pixels as
+`SDL_RenderGeometry` quads; by default hardware renderers use quads and the software renderer points.
 
 Golden images capture the behavior of the code when they were generated. After an intentional change,
 regenerate them and review the image diff before committing (reference the finding in

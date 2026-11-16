@@ -1,4 +1,5 @@
-# Automated tests (CTest). Labels: unit, golden, timing (excluded by the presets), package
+# Automated tests (CTest). Labels: unit, golden, gpu (skips without a hardware renderer),
+# timing (excluded by the presets), package
 
 # --- SDL_test based suites -----------------------------------------------------------------------
 set(SDL2GFX_TEST_LIB SDL2_gfx::SDL2_gfx)
@@ -17,7 +18,8 @@ add_executable(gfxtests
     test_primitives.c
     test_rotozoom.c
     test_imagefilter.c
-    test_framerate.c)
+    test_framerate.c
+    test_gpu.c)
 target_link_libraries(gfxtests PRIVATE ${SDL2GFX_TEST_LIB} SDL2::SDL2test sdl2gfx_build_flags)
 if(TARGET SDL2::SDL2main)
     target_link_libraries(gfxtests PRIVATE SDL2::SDL2main)
@@ -41,6 +43,11 @@ endforeach()
 set_tests_properties(Primitives Rotozoom PROPERTIES LABELS "golden;unit")
 set_tests_properties(ImageFilter Framerate PROPERTIES LABELS unit)
 set_tests_properties(FramerateTiming PROPERTIES LABELS timing RUN_SERIAL TRUE)
+
+# Hardware renderer (real video driver, hidden window); the tests skip themselves without one.
+add_test(NAME PrimitivesGPU COMMAND gfxtests --filter PrimitivesGPU --real-video --output-dir "${SDL2GFX_FAILED_DIR}"
+    WORKING_DIRECTORY "${SDL2GFX_FAILED_DIR}")
+set_tests_properties(PrimitivesGPU PROPERTIES LABELS gpu RUN_SERIAL TRUE TIMEOUT 120)
 
 # Regenerate the golden images and checksums from the current code:
 #   cmake --build --preset win-debug --target gfxtests_generate_golden

@@ -26,6 +26,12 @@ All notable changes to SDL2_gfx. The `archive/1.0.4` branch and tag `v1.0.4` con
     `filledPieRGBA` with radius 25557 take milliseconds instead of > 10 s (PERF-001)
   - `texturedPolygon` returns 0 on success as documented (it returned 1, PRIM-013); the documentation of
     `texture_dx`/`texture_dy` describes the actual (asymmetric) mapping (PRIM-014)
+- Performance: primitives batch their draw calls (points, spans and anti-aliased pixels; PERF-002). With
+  hardware renderers anti-aliased polygons are about 100x, filled polygons about 50x, circles/ellipses/arcs
+  20-30x and anti-aliased lines/circles about 8x faster; with the software renderer outlines of circles,
+  ellipses and arcs are about 10x faster. See `docs/PERFORMANCE.md`.
+- Fixed invisible one-pixel blended spans on SDL2's software renderer (polygon tips, `hlineRGBA`/`vlineRGBA`/
+  `lineRGBA` with equal endpoints; PRIM-015).
 - Linux/macOS: the shared library exports only the functions declared in the headers (as the Windows DLL
   always did); internal helpers such as `pixel`, `hline` or `filledPolygonRGBAMT` are hidden. MinGW builds
   use `dllexport`/`dllimport` (BLD-001). The soname stays `libSDL2_gfx-1.0.so.0` (BLD-002).

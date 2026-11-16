@@ -79,6 +79,18 @@ typedef struct {
 /* ---- Pixel */
 
 /*!
+\brief Internal function to draw a line; a single point is drawn as a point.
+
+SDL2's software renderer draws nothing for a zero-length line when blending (PRIM-015).
+*/
+static int _gfxDrawLine(SDL_Renderer *renderer, Sint16 x1, Sint16 y1, Sint16 x2, Sint16 y2)
+{
+	if ((x1 == x2) && (y1 == y2)) {
+		return SDL_RenderDrawPoint(renderer, x1, y1);
+	}
+	return SDL_RenderDrawLine(renderer, x1, y1, x2, y2);
+}
+/*!
 \brief Draw pixel  in currently set color.
 
 \param renderer The renderer to draw on.
@@ -173,7 +185,7 @@ int pixelRGBAWeight(SDL_Renderer *renderer, Sint16 x, Sint16 y, Uint8 r, Uint8 g
 */
 int hline(SDL_Renderer *renderer, Sint16 x1, Sint16 x2, Sint16 y)
 {
-	return SDL_RenderDrawLine(renderer, x1, y, x2, y);
+	return _gfxDrawLine(renderer, x1, y, x2, y);
 }
 
 
@@ -212,7 +224,7 @@ int hlineRGBA(SDL_Renderer *renderer, Sint16 x1, Sint16 x2, Sint16 y, Uint8 r, U
 	int result = 0;
 	result |= SDL_SetRenderDrawBlendMode(renderer, (a == 255) ? SDL_BLENDMODE_NONE : SDL_BLENDMODE_BLEND);
 	result |= SDL_SetRenderDrawColor(renderer, r, g, b, a);
-	result |= SDL_RenderDrawLine(renderer, x1, y, x2, y);
+	result |= _gfxDrawLine(renderer, x1, y, x2, y);
 	return result;
 }
 
@@ -230,7 +242,7 @@ int hlineRGBA(SDL_Renderer *renderer, Sint16 x1, Sint16 x2, Sint16 y, Uint8 r, U
 */
 int vline(SDL_Renderer *renderer, Sint16 x, Sint16 y1, Sint16 y2)
 {
-	return SDL_RenderDrawLine(renderer, x, y1, x, y2);
+	return _gfxDrawLine(renderer, x, y1, x, y2);
 }
 
 /*!
@@ -268,10 +280,291 @@ int vlineRGBA(SDL_Renderer *renderer, Sint16 x, Sint16 y1, Sint16 y2, Uint8 r, U
 	int result = 0;
 	result |= SDL_SetRenderDrawBlendMode(renderer, (a == 255) ? SDL_BLENDMODE_NONE : SDL_BLENDMODE_BLEND);
 	result |= SDL_SetRenderDrawColor(renderer, r, g, b, a);
-	result |= SDL_RenderDrawLine(renderer, x, y1, x, y2);
+	result |= _gfxDrawLine(renderer, x, y1, x, y2);
 	return result;
 }
 
+/* ---- Draw call batching (PERF-002) */
+
+/*!
+\brief Hint to control how anti-aliased pixels are drawn: "1" as SDL_RenderGeometry quads (one draw call per batch),
+"0" as individual points. Default: quads for hardware renderers, points for the software renderer (where geometry
+is slower and rounds differently). Mainly for testing.
+*/
+#define SDL2_GFX_HINT_AA_GEOMETRY "SDL2_GFX_AA_GEOMETRY"
+
+#define GFX_BATCH_POINTS 256
+#define GFX_BATCH_RECTS  128
+#define GFX_BATCH_QUADS  64
+
+#define GFX_BATCH_NONE  0
+#define GFX_BATCH_POINT 1
+#define GFX_BATCH_RECT  2
+#define GFX_BATCH_QUAD  3
+#define GFX_BATCH_PIXEL 4 /* anti-aliased pixels drawn immediately (software renderer) */
+
+/*!
+\brief Collects the points, spans and anti-aliased pixels of one primitive and draws them with few SDL calls.
+
+Only one kind of item is pending at a time and the batch is flushed whenever the kind changes, so the
+drawing order (which matters for overlapping blended pixels) is the same as with individual calls.
+*/
+typedef struct {
+	SDL_Renderer *renderer;
+	int result;
+	Uint8 r, g, b, a;
+	int kind;
+	int count;
+	int software; /* software renderer; -1: not determined yet */
+	int geometry; /* AA pixels as quads; -1: not decided yet */
+	int colorSet; /* draw color and blend mode of the primitive are set on the renderer */
+	union {
+		SDL_Point points[GFX_BATCH_POINTS];
+		SDL_Rect rects[GFX_BATCH_RECTS];
+		struct {
+			float xy[GFX_BATCH_QUADS * 8];
+			SDL_Color colors[GFX_BATCH_QUADS * 4];
+		} quads;
+	} items;
+} GFX_Batch;
+
+/*!
+\brief Internal function to start a batch for a primitive drawn in the given color.
+
+Sets the draw color and blend mode like the unbatched primitives did.
+*/
+static void _gfxBatchBegin(GFX_Batch *batch, SDL_Renderer *renderer, Uint8 r, Uint8 g, Uint8 b, Uint8 a)
+{
+	batch->renderer = renderer;
+	batch->r = r;
+	batch->g = g;
+	batch->b = b;
+	batch->a = a;
+	batch->kind = GFX_BATCH_NONE;
+	batch->count = 0;
+	batch->software = -1;
+	batch->geometry = -1;
+	batch->result = 0;
+	batch->result |= SDL_SetRenderDrawBlendMode(renderer, (a == 255) ? SDL_BLENDMODE_NONE : SDL_BLENDMODE_BLEND);
+	batch->result |= SDL_SetRenderDrawColor(renderer, r, g, b, a);
+	batch->colorSet = 1;
+}
+
+/*!
+\brief Internal function to determine (once per batch) whether the renderer is SDL's software renderer.
+*/
+static int _gfxBatchIsSoftware(GFX_Batch *batch)
+{
+	SDL_RendererInfo info;
+
+	if (batch->software < 0) {
+		batch->software = (SDL_GetRendererInfo(batch->renderer, &info) == 0) && (info.flags & SDL_RENDERER_SOFTWARE);
+	}
+	return batch->software;
+}
+/*!
+\brief Internal function to draw the pending items of a batch.
+
+Spans are drawn as one SDL_RenderFillRects call, except for horizontal spans on the software renderer
+where drawing a line is much cheaper than SDL_RenderFillRect.
+*/
+static void _gfxBatchFlush(GFX_Batch *batch)
+{
+	int i, n;
+	Uint16 indices[GFX_BATCH_QUADS * 6];
+
+	if (batch->count == 0) {
+		return;
+	}
+	if ((batch->kind != GFX_BATCH_QUAD) && !batch->colorSet) {
+		batch->result |= SDL_SetRenderDrawBlendMode(batch->renderer, (batch->a == 255) ? SDL_BLENDMODE_NONE : SDL_BLENDMODE_BLEND);
+		batch->result |= SDL_SetRenderDrawColor(batch->renderer, batch->r, batch->g, batch->b, batch->a);
+		batch->colorSet = 1;
+	}
+	switch (batch->kind) {
+		case GFX_BATCH_POINT:
+			batch->result |= SDL_RenderDrawPoints(batch->renderer, batch->items.points, batch->count);
+			break;
+		case GFX_BATCH_RECT:
+			if (_gfxBatchIsSoftware(batch)) {
+				/* All items have the same color, so drawing them in another order gives the same result */
+				n = 0;
+				for (i = 0; i < batch->count; i++) {
+					const SDL_Rect *rect = &batch->items.rects[i];
+					if (rect->h == 1) {
+						batch->result |= _gfxDrawLine(batch->renderer, (Sint16)rect->x, (Sint16)rect->y, (Sint16)(rect->x + rect->w - 1), (Sint16)rect->y);
+					} else {
+						batch->items.rects[n++] = *rect;
+					}
+				}
+				if (n > 0) {
+					batch->result |= SDL_RenderFillRects(batch->renderer, batch->items.rects, n);
+				}
+			} else {
+				batch->result |= SDL_RenderFillRects(batch->renderer, batch->items.rects, batch->count);
+			}
+			break;
+		case GFX_BATCH_QUAD:
+			for (i = 0; i < batch->count; i++) {
+				indices[i * 6 + 0] = (Uint16)(i * 4 + 0);
+				indices[i * 6 + 1] = (Uint16)(i * 4 + 1);
+				indices[i * 6 + 2] = (Uint16)(i * 4 + 2);
+				indices[i * 6 + 3] = (Uint16)(i * 4 + 0);
+				indices[i * 6 + 4] = (Uint16)(i * 4 + 2);
+				indices[i * 6 + 5] = (Uint16)(i * 4 + 3);
+			}
+			batch->result |= SDL_SetRenderDrawBlendMode(batch->renderer, SDL_BLENDMODE_BLEND);
+			batch->colorSet = 0;
+			batch->result |= SDL_RenderGeometryRaw(batch->renderer, NULL, batch->items.quads.xy, 2 * sizeof(float), batch->items.quads.colors,
+				sizeof(SDL_Color), NULL, 0, batch->count * 4, indices, batch->count * 6, sizeof(Uint16));
+			break;
+		default:
+			break;
+	}
+	batch->count = 0;
+}
+
+/*!
+\brief Internal function to flush a batch if it holds items of another kind or is full.
+*/
+static void _gfxBatchPrepare(GFX_Batch *batch, int kind, int capacity)
+{
+	if ((batch->kind != kind) || (batch->count >= capacity)) {
+		_gfxBatchFlush(batch);
+		batch->kind = kind;
+	}
+}
+
+/*!
+\brief Internal function to finish a batch.
+
+\returns Returns 0 on success, -1 if any SDL call failed.
+*/
+static int _gfxBatchEnd(GFX_Batch *batch)
+{
+	_gfxBatchFlush(batch);
+	return (batch->result);
+}
+
+/*!
+\brief Internal function to add a point to a batch.
+*/
+static void _gfxBatchPoint(GFX_Batch *batch, Sint16 x, Sint16 y)
+{
+	_gfxBatchPrepare(batch, GFX_BATCH_POINT, GFX_BATCH_POINTS);
+	batch->items.points[batch->count].x = x;
+	batch->items.points[batch->count].y = y;
+	batch->count++;
+}
+
+/*!
+\brief Internal function to add a rectangle (left, top, width, height) to a batch.
+*/
+static void _gfxBatchRect(GFX_Batch *batch, int x, int y, int w, int h)
+{
+	_gfxBatchPrepare(batch, GFX_BATCH_RECT, GFX_BATCH_RECTS);
+	batch->items.rects[batch->count].x = x;
+	batch->items.rects[batch->count].y = y;
+	batch->items.rects[batch->count].w = w;
+	batch->items.rects[batch->count].h = h;
+	batch->count++;
+}
+
+/*!
+\brief Internal function to add a horizontal line (both endpoints included) to a batch.
+*/
+static void _gfxBatchHLine(GFX_Batch *batch, Sint16 x1, Sint16 x2, Sint16 y)
+{
+	if (x1 <= x2) {
+		_gfxBatchRect(batch, x1, y, x2 - x1 + 1, 1);
+	} else {
+		_gfxBatchRect(batch, x2, y, x1 - x2 + 1, 1);
+	}
+}
+
+/*!
+\brief Internal function to add a vertical line (both endpoints included) to a batch.
+*/
+static void _gfxBatchVLine(GFX_Batch *batch, Sint16 x, Sint16 y1, Sint16 y2)
+{
+	if (y1 <= y2) {
+		_gfxBatchRect(batch, x, y1, 1, y2 - y1 + 1);
+	} else {
+		_gfxBatchRect(batch, x, y2, 1, y1 - y2 + 1);
+	}
+}
+
+/*!
+\brief Internal function to decide whether anti-aliased pixels are drawn as geometry.
+*/
+static int _gfxBatchUseGeometry(GFX_Batch *batch)
+{
+	const char *hint = SDL_GetHint(SDL2_GFX_HINT_AA_GEOMETRY);
+
+	if ((hint != NULL) && (*hint != '\0')) {
+		return (SDL_atoi(hint) != 0);
+	}
+	return !_gfxBatchIsSoftware(batch);
+}
+/*!
+\brief Internal function to add an anti-aliased pixel with the given alpha to a batch.
+
+Hardware renderers get one colored quad per pixel; the software renderer draws the pixel right away
+like pixelRGBA. Fully transparent pixels do not change the target and are skipped.
+*/
+static void _gfxBatchPixelAlpha(GFX_Batch *batch, Sint16 x, Sint16 y, Uint8 alpha)
+{
+	int i;
+	float *xy;
+	SDL_Color *colors;
+
+	if (alpha == 0) {
+		return;
+	}
+	if (batch->geometry < 0) {
+		batch->geometry = _gfxBatchUseGeometry(batch);
+	}
+	if (!batch->geometry) {
+		/* Same result as pixelRGBA: blending with alpha 255 replaces the pixel like SDL_BLENDMODE_NONE */
+		if (batch->kind != GFX_BATCH_PIXEL) {
+			_gfxBatchFlush(batch);
+			batch->kind = GFX_BATCH_PIXEL;
+			batch->result |= SDL_SetRenderDrawBlendMode(batch->renderer, SDL_BLENDMODE_BLEND);
+			batch->colorSet = 0;
+		}
+		batch->result |= SDL_SetRenderDrawColor(batch->renderer, batch->r, batch->g, batch->b, alpha);
+		batch->result |= SDL_RenderDrawPoint(batch->renderer, x, y);
+		return;
+	}
+	_gfxBatchPrepare(batch, GFX_BATCH_QUAD, GFX_BATCH_QUADS);
+	xy = &batch->items.quads.xy[batch->count * 8];
+	xy[0] = (float)x;
+	xy[1] = (float)y;
+	xy[2] = (float)x + 1.0f;
+	xy[3] = (float)y;
+	xy[4] = (float)x + 1.0f;
+	xy[5] = (float)y + 1.0f;
+	xy[6] = (float)x;
+	xy[7] = (float)y + 1.0f;
+	colors = &batch->items.quads.colors[batch->count * 4];
+	for (i = 0; i < 4; i++) {
+		colors[i].r = batch->r;
+		colors[i].g = batch->g;
+		colors[i].b = batch->b;
+		colors[i].a = alpha;
+	}
+	batch->count++;
+}
+
+/*!
+\brief Internal function to add an anti-aliased pixel with the alpha of the primitive scaled by weight (0..255) to a batch.
+*/
+static void _gfxBatchPixelWeight(GFX_Batch *batch, Sint16 x, Sint16 y, Uint32 weight)
+{
+	Uint32 ax = ((Uint32)batch->a * weight) >> 8;
+
+	_gfxBatchPixelAlpha(batch, x, y, (ax > 255) ? 255 : (Uint8)ax);
+}
 /* ---- Rectangle */
 
 /*!
@@ -549,6 +842,7 @@ int roundedBoxRGBA(SDL_Renderer *renderer, Sint16 x1, Sint16 y1, Sint16 x2,
 	Sint16 xpcx, xmcx, xpcy, xmcy;
 	Sint16 ypcy, ymcy, ypcx, ymcx;
 	Sint16 x, y, dx, dy;
+	GFX_Batch batch;
 
 	/* 
 	* Check destination renderer 
@@ -638,9 +932,7 @@ int roundedBoxRGBA(SDL_Renderer *renderer, Sint16 x1, Sint16 y1, Sint16 x2,
 	/*
 	* Set color
 	*/
-	result = 0;
-	result |= SDL_SetRenderDrawBlendMode(renderer, (a == 255) ? SDL_BLENDMODE_NONE : SDL_BLENDMODE_BLEND);
-	result |= SDL_SetRenderDrawColor(renderer, r, g, b, a);
+	_gfxBatchBegin(&batch, renderer, r, g, b, a);
 
 	/*
 	* Draw corners
@@ -654,10 +946,10 @@ int roundedBoxRGBA(SDL_Renderer *renderer, Sint16 x1, Sint16 y1, Sint16 x2,
 			if (cy > 0) {
 				ypcy = y + cy;
 				ymcy = y - cy;
-				result |= hline(renderer, xmcx, xpcx + dx, ypcy + dy);
-				result |= hline(renderer, xmcx, xpcx + dx, ymcy);
+				_gfxBatchHLine(&batch, xmcx, xpcx + dx, ypcy + dy);
+				_gfxBatchHLine(&batch, xmcx, xpcx + dx, ymcy);
 			} else {
-				result |= hline(renderer, xmcx, xpcx + dx, y);
+				_gfxBatchHLine(&batch, xmcx, xpcx + dx, y);
 			}
 			ocy = cy;
 		}
@@ -666,10 +958,10 @@ int roundedBoxRGBA(SDL_Renderer *renderer, Sint16 x1, Sint16 y1, Sint16 x2,
 				if (cx > 0) {
 					ypcx = y + cx;
 					ymcx = y - cx;
-					result |= hline(renderer, xmcy, xpcy + dx, ymcx);
-					result |= hline(renderer, xmcy, xpcy + dx, ypcx + dy);
+					_gfxBatchHLine(&batch, xmcy, xpcy + dx, ymcx);
+					_gfxBatchHLine(&batch, xmcy, xpcy + dx, ypcx + dy);
 				} else {
-					result |= hline(renderer, xmcy, xpcy + dx, y);
+					_gfxBatchHLine(&batch, xmcy, xpcy + dx, y);
 				}
 			}
 			ocx = cx;
@@ -692,6 +984,7 @@ int roundedBoxRGBA(SDL_Renderer *renderer, Sint16 x1, Sint16 y1, Sint16 x2,
 	} while (cx <= cy);
 
 	/* Inside (full width; also when the corners touch horizontally, PRIM-012) */
+	result = _gfxBatchEnd(&batch);
 	if (dy > 0) {
 		result |= boxRGBA(renderer, x1, y1 + rad + 1, x2, y2 - rad, r, g, b, a);
 	}
@@ -808,7 +1101,7 @@ int line(SDL_Renderer *renderer, Sint16 x1, Sint16 y1, Sint16 x2, Sint16 y2)
 	/*
 	* Draw
 	*/
-	return SDL_RenderDrawLine(renderer, x1, y1, x2, y2);
+	return _gfxDrawLine(renderer, x1, y1, x2, y2);
 }
 
 /*!
@@ -851,7 +1144,7 @@ int lineRGBA(SDL_Renderer *renderer, Sint16 x1, Sint16 y1, Sint16 x2, Sint16 y2,
 	int result = 0;
 	result |= SDL_SetRenderDrawBlendMode(renderer, (a == 255) ? SDL_BLENDMODE_NONE : SDL_BLENDMODE_BLEND);
 	result |= SDL_SetRenderDrawColor(renderer, r, g, b, a);
-	result |= SDL_RenderDrawLine(renderer, x1, y1, x2, y2);
+	result |= _gfxDrawLine(renderer, x1, y1, x2, y2);
 	return result;
 }
 
@@ -883,10 +1176,10 @@ with alpha<255.
 
 \returns Returns 0 on success, -1 on failure.
 */
-int _aalineRGBA(SDL_Renderer *renderer, Sint16 x1, Sint16 y1, Sint16 x2, Sint16 y2, Uint8 r, Uint8 g, Uint8 b, Uint8 a, int draw_endpoint)
+static void _aalineBatch(GFX_Batch *batch, Sint16 x1, Sint16 y1, Sint16 x2, Sint16 y2, int draw_endpoint)
 {
 	Sint32 xx0, yy0, xx1, yy1;
-	int result;
+	int i;
 	Uint32 intshift, erracc, erradj;
 	Uint32 erracctmp, wgt;
 	int dx, dy, tmp, xdir, y0p1, x0pxdir;
@@ -935,40 +1228,43 @@ int _aalineRGBA(SDL_Renderer *renderer, Sint16 x1, Sint16 y1, Sint16 x2, Sint16 
 		* Vertical line 
 		*/
 		if (draw_endpoint) {
-			return (vlineRGBA(renderer, x1, y1, y2, r, g, b, a));
+			_gfxBatchVLine(batch, x1, y1, y2);
 		} else {
 			if (dy > 0) {
-				return (vlineRGBA(renderer, x1, yy0, yy0 + dy, r, g, b, a));
+				_gfxBatchVLine(batch, x1, (Sint16)yy0, (Sint16)(yy0 + dy));
 			} else {
-				return (pixelRGBA(renderer, x1, y1, r, g, b, a));
+				_gfxBatchPoint(batch, x1, y1);
 			}
 		}
+		return;
 	} else if (dy == 0) {
 		/*
 		* Horizontal line 
 		*/
 		if (draw_endpoint) {
-			return (hlineRGBA(renderer, x1, x2, y1, r, g, b, a));
+			_gfxBatchHLine(batch, x1, x2, y1);
 		} else {
 			if (dx > 0) {
-				return (hlineRGBA(renderer, xx0, xx0 + (xdir * dx), y1, r, g, b, a));
+				_gfxBatchHLine(batch, (Sint16)xx0, (Sint16)(xx0 + (xdir * dx)), y1);
 			} else {
-				return (pixelRGBA(renderer, x1, y1, r, g, b, a));
+				_gfxBatchPoint(batch, x1, y1);
 			}
 		}
+		return;
 	} else if ((dx == dy) && (draw_endpoint)) {
 		/*
 		* Diagonal line (with endpoint)
 		*/
-		return (lineRGBA(renderer, x1, y1, x2, y2, r, g, b, a));
+		for (i = 0; i <= dx; i++) {
+			_gfxBatchPoint(batch, (Sint16)(xx0 + xdir * i), (Sint16)(yy0 + i));
+		}
+		return;
 	}
 
 
 	/*
 	* Line is not horizontal, vertical or diagonal (with endpoint)
 	*/
-	result = 0;
-
 	/*
 	* Zero accumulator 
 	*/
@@ -982,7 +1278,7 @@ int _aalineRGBA(SDL_Renderer *renderer, Sint16 x1, Sint16 y1, Sint16 x2, Sint16 
 	/*
 	* Draw the initial pixel in the foreground color 
 	*/
-	result |= pixelRGBA(renderer, x1, y1, r, g, b, a);
+	_gfxBatchPixelAlpha(batch, x1, y1, batch->a);
 
 	/*
 	* x-major or y-major? 
@@ -1021,8 +1317,8 @@ int _aalineRGBA(SDL_Renderer *renderer, Sint16 x1, Sint16 y1, Sint16 x2, Sint16 
 			* the paired pixel. 
 			*/
 			wgt = (erracc >> intshift) & 255;
-			result |= pixelRGBAWeight(renderer, xx0, yy0, r, g, b, a, 255 - wgt);
-			result |= pixelRGBAWeight(renderer, x0pxdir, yy0, r, g, b, a, wgt);
+			_gfxBatchPixelWeight(batch, (Sint16)xx0, (Sint16)yy0, 255 - wgt);
+			_gfxBatchPixelWeight(batch, (Sint16)x0pxdir, (Sint16)yy0, wgt);
 		}
 
 	} else {
@@ -1059,8 +1355,8 @@ int _aalineRGBA(SDL_Renderer *renderer, Sint16 x1, Sint16 y1, Sint16 x2, Sint16 
 			* the paired pixel. 
 			*/
 			wgt = (erracc >> intshift) & 255;
-			result |= pixelRGBAWeight(renderer, xx0, yy0, r, g, b, a, 255 - wgt);
-			result |= pixelRGBAWeight(renderer, xx0, y0p1, r, g, b, a, wgt);
+			_gfxBatchPixelWeight(batch, (Sint16)xx0, (Sint16)yy0, 255 - wgt);
+			_gfxBatchPixelWeight(batch, (Sint16)xx0, (Sint16)y0p1, wgt);
 		}
 	}
 
@@ -1072,10 +1368,33 @@ int _aalineRGBA(SDL_Renderer *renderer, Sint16 x1, Sint16 y1, Sint16 x2, Sint16 
 		* Draw final pixel, always exactly intersected by the line and doesn't
 		* need to be weighted. 
 		*/
-		result |= pixelRGBA(renderer, x2, y2, r, g, b, a);
+		_gfxBatchPixelAlpha(batch, x2, y2, batch->a);
 	}
+}
 
-	return (result);
+/*!
+\brief Internal function to draw anti-aliased line with alpha blending and endpoint control.
+
+\param renderer The renderer to draw on.
+\param x1 X coordinate of the first point of the aa-line.
+\param y1 Y coordinate of the first point of the aa-line.
+\param x2 X coordinate of the second point of the aa-line.
+\param y2 Y coordinate of the second point of the aa-line.
+\param r The red value of the aa-line to draw. 
+\param g The green value of the aa-line to draw. 
+\param b The blue value of the aa-line to draw. 
+\param a The alpha value of the aa-line to draw.
+\param draw_endpoint Flag indicating if the endpoint should be drawn; draw if non-zero.
+
+\returns Returns 0 on success, -1 on failure.
+*/
+int _aalineRGBA(SDL_Renderer *renderer, Sint16 x1, Sint16 y1, Sint16 x2, Sint16 y2, Uint8 r, Uint8 g, Uint8 b, Uint8 a, int draw_endpoint)
+{
+	GFX_Batch batch;
+
+	_gfxBatchBegin(&batch, renderer, r, g, b, a);
+	_aalineBatch(&batch, x1, y1, x2, y2, draw_endpoint);
+	return (_gfxBatchEnd(&batch));
 }
 
 /*!
@@ -1191,7 +1510,7 @@ int arcColor(SDL_Renderer *renderer, Sint16 x, Sint16 y, Sint16 rad, Sint16 star
 /* TODO: rewrite algorithm; arc endpoints are not always drawn */
 int arcRGBA(SDL_Renderer *renderer, Sint16 x, Sint16 y, Sint16 rad, Sint16 start, Sint16 end, Uint8 r, Uint8 g, Uint8 b, Uint8 a)
 {
-	int result;
+	GFX_Batch batch;
 	Sint16 cx = 0;
 	Sint16 cy = rad;
 	Sint16 df = 1 - rad;
@@ -1346,9 +1665,7 @@ int arcRGBA(SDL_Renderer *renderer, Sint16 x, Sint16 y, Sint16 rad, Sint16 start
 	/*
 	* Set color 
 	*/
-	result = 0;
-	result |= SDL_SetRenderDrawBlendMode(renderer, (a == 255) ? SDL_BLENDMODE_NONE : SDL_BLENDMODE_BLEND);
-	result |= SDL_SetRenderDrawColor(renderer, r, g, b, a);
+	_gfxBatchBegin(&batch, renderer, r, g, b, a);
 
 	/*
 	* Draw arc 
@@ -1361,13 +1678,13 @@ int arcRGBA(SDL_Renderer *renderer, Sint16 x, Sint16 y, Sint16 rad, Sint16 start
 			xmcx = x - cx;
 
 			/* always check if we're drawing a certain octant before adding a pixel to that octant. */
-			if (drawoct & 4) result |= pixel(renderer, xmcx, ypcy);
-			if (drawoct & 2) result |= pixel(renderer, xpcx, ypcy);
-			if (drawoct & 32) result |= pixel(renderer, xmcx, ymcy);
-			if (drawoct & 64) result |= pixel(renderer, xpcx, ymcy);
+			if (drawoct & 4) _gfxBatchPoint(&batch, xmcx, ypcy);
+			if (drawoct & 2) _gfxBatchPoint(&batch, xpcx, ypcy);
+			if (drawoct & 32) _gfxBatchPoint(&batch, xmcx, ymcy);
+			if (drawoct & 64) _gfxBatchPoint(&batch, xpcx, ymcy);
 		} else {
-			if (drawoct & 96) result |= pixel(renderer, x, ymcy);
-			if (drawoct & 6) result |= pixel(renderer, x, ypcy);
+			if (drawoct & 96) _gfxBatchPoint(&batch, x, ymcy);
+			if (drawoct & 6) _gfxBatchPoint(&batch, x, ypcy);
 		}
 
 		xpcy = x + cy;
@@ -1375,13 +1692,13 @@ int arcRGBA(SDL_Renderer *renderer, Sint16 x, Sint16 y, Sint16 rad, Sint16 start
 		if (cx > 0 && cx != cy) {
 			ypcx = y + cx;
 			ymcx = y - cx;
-			if (drawoct & 8) result |= pixel(renderer, xmcy, ypcx);
-			if (drawoct & 1) result |= pixel(renderer, xpcy, ypcx);
-			if (drawoct & 16) result |= pixel(renderer, xmcy, ymcx);
-			if (drawoct & 128) result |= pixel(renderer, xpcy, ymcx);
+			if (drawoct & 8) _gfxBatchPoint(&batch, xmcy, ypcx);
+			if (drawoct & 1) _gfxBatchPoint(&batch, xpcy, ypcx);
+			if (drawoct & 16) _gfxBatchPoint(&batch, xmcy, ymcx);
+			if (drawoct & 128) _gfxBatchPoint(&batch, xpcy, ymcx);
 		} else if (cx == 0) {
-			if (drawoct & 24) result |= pixel(renderer, xmcy, y);
-			if (drawoct & 129) result |= pixel(renderer, xpcy, y);
+			if (drawoct & 24) _gfxBatchPoint(&batch, xmcy, y);
+			if (drawoct & 129) _gfxBatchPoint(&batch, xpcy, y);
 		}
 
 		/*
@@ -1418,7 +1735,7 @@ int arcRGBA(SDL_Renderer *renderer, Sint16 x, Sint16 y, Sint16 rad, Sint16 start
 		cx++;
 	} while (cx <= cy);
 
-	return (result);
+	return (_gfxBatchEnd(&batch));
 }
 
 /* ----- AA Circle */
@@ -1466,32 +1783,29 @@ int aacircleRGBA(SDL_Renderer *renderer, Sint16 x, Sint16 y, Sint16 rad, Uint8 r
 /*!
 \brief Internal function to draw pixels or lines in 4 quadrants.
 
-\param renderer The renderer to draw on.
+\param batch The batch to draw with.
 \param x X coordinate of the center of the quadrant.
 \param y Y coordinate of the center of the quadrant.
 \param dx X offset in pixels of the corners of the quadrant.
 \param dy Y offset in pixels of the corners of the quadrant.
 \param f Flag indicating if the quadrant should be filled (1) or not (0).
-
-\returns Returns 0 on success, -1 on failure.
 */
-int _drawQuadrants(SDL_Renderer *renderer, Sint16 x, Sint16 y, Sint16 dx, Sint16 dy, Sint32 f)
+static void _drawQuadrants(GFX_Batch *batch, Sint16 x, Sint16 y, Sint16 dx, Sint16 dy, Sint32 f)
 {
-	int result = 0;
 	Sint16 xpdx, xmdx;
 	Sint16 ypdy, ymdy;
 
 	if (dx == 0) {
 		if (dy == 0) {
-			result |= pixel(renderer, x, y);
+			_gfxBatchPoint(batch, x, y);
 		} else {
 			ypdy = y + dy;
 			ymdy = y - dy;
 			if (f) {
-				result |= vline(renderer, x, ymdy, ypdy);
+				_gfxBatchVLine(batch, x, ymdy, ypdy);
 			} else {
-				result |= pixel(renderer, x, ypdy);
-				result |= pixel(renderer, x, ymdy);
+				_gfxBatchPoint(batch, x, ypdy);
+				_gfxBatchPoint(batch, x, ymdy);
 			}
 		}
 	} else {
@@ -1500,19 +1814,16 @@ int _drawQuadrants(SDL_Renderer *renderer, Sint16 x, Sint16 y, Sint16 dx, Sint16
 		ypdy = y + dy;
 		ymdy = y - dy;
 		if (f) {
-			result |= vline(renderer, xpdx, ymdy, ypdy);
-			result |= vline(renderer, xmdx, ymdy, ypdy);
+			_gfxBatchVLine(batch, xpdx, ymdy, ypdy);
+			_gfxBatchVLine(batch, xmdx, ymdy, ypdy);
 		} else {
-			result |= pixel(renderer, xpdx, ypdy);
-			result |= pixel(renderer, xmdx, ypdy);
-			result |= pixel(renderer, xpdx, ymdy);
-			result |= pixel(renderer, xmdx, ymdy);
+			_gfxBatchPoint(batch, xpdx, ypdy);
+			_gfxBatchPoint(batch, xmdx, ypdy);
+			_gfxBatchPoint(batch, xpdx, ymdy);
+			_gfxBatchPoint(batch, xmdx, ymdy);
 		}
 	}
-
-	return result;
 }
-
 /*!
 \brief Internal function to draw ellipse or filled ellipse with blending.
 
@@ -1532,7 +1843,6 @@ int _drawQuadrants(SDL_Renderer *renderer, Sint16 x, Sint16 y, Sint16 dx, Sint16
 #define DEFAULT_ELLIPSE_OVERSCAN 4
 int _ellipseRGBA(SDL_Renderer *renderer, Sint16 x, Sint16 y, Sint16 rx, Sint16 ry, Uint8 r, Uint8 g, Uint8 b, Uint8 a, Sint32 f)
 {
-	int result;
 	Sint32 rxi, ryi;
 	Sint32 rx2, ry2, rx22, ry22;
 	Sint32 error;
@@ -1540,6 +1850,7 @@ int _ellipseRGBA(SDL_Renderer *renderer, Sint16 x, Sint16 y, Sint16 rx, Sint16 r
 	Sint32 scrX, scrY, oldX, oldY;
 	Sint32 deltaX, deltaY;
 	Sint32 ellipseOverscan;
+	GFX_Batch batch;
 
 	/*
 	* Sanity check radii 
@@ -1551,22 +1862,22 @@ int _ellipseRGBA(SDL_Renderer *renderer, Sint16 x, Sint16 y, Sint16 rx, Sint16 r
 	/*
 	* Set color
 	*/
-	result = 0;
-	result |= SDL_SetRenderDrawBlendMode(renderer, (a == 255) ? SDL_BLENDMODE_NONE : SDL_BLENDMODE_BLEND);
-	result |= SDL_SetRenderDrawColor(renderer, r, g, b, a);
+	_gfxBatchBegin(&batch, renderer, r, g, b, a);
 
 	/*
 	* Special cases for rx=0 and/or ry=0: draw a hline/vline/pixel 
 	*/
 	if (rx == 0) {
 		if (ry == 0) {
-			return (pixel(renderer, x, y));
+			_gfxBatchPoint(&batch, x, y);
 		} else {
-			return (vline(renderer, x, y - ry, y + ry));
+			_gfxBatchVLine(&batch, x, y - ry, y + ry);
 		}
+		return (_gfxBatchEnd(&batch));
 	} else {
 		if (ry == 0) {
-			return (hline(renderer, x - rx, x + rx, y));
+			_gfxBatchHLine(&batch, x - rx, x + rx, y);
+			return (_gfxBatchEnd(&batch));
 		}
 	}
 
@@ -1586,9 +1897,9 @@ int _ellipseRGBA(SDL_Renderer *renderer, Sint16 x, Sint16 y, Sint16 rx, Sint16 r
 	/*
 	 * Top/bottom center points.
 	 */
-	oldX = 0;
+	oldX = scrX = 0;
 	oldY = ryi;
-	result |= _drawQuadrants(renderer, x, y, 0, ry, f);
+	_drawQuadrants(&batch, x, y, 0, ry, f);
 
 	/* Midpoint ellipse algorithm with overdraw */
 	rxi *= ellipseOverscan;
@@ -1618,7 +1929,7 @@ int _ellipseRGBA(SDL_Renderer *renderer, Sint16 x, Sint16 y, Sint16 rx, Sint16 r
 		scrX = curX / ellipseOverscan;
 		scrY = curY / ellipseOverscan;
 		if ((scrX != oldX && scrY == oldY) || (scrX != oldX && scrY != oldY)) {
-			result |= _drawQuadrants(renderer, x, y, scrX, scrY, f);
+			_drawQuadrants(&batch, x, y, scrX, scrY, f);
 			oldX = scrX;
 			oldY = scrY;
 		}
@@ -1647,7 +1958,7 @@ int _ellipseRGBA(SDL_Renderer *renderer, Sint16 x, Sint16 y, Sint16 rx, Sint16 r
 			if ((scrX != oldX && scrY == oldY) || (scrX != oldX && scrY != oldY)) {
 				oldY--;
 				for (; oldY >= scrY; oldY--) {
-					result |= _drawQuadrants(renderer, x, y, scrX, oldY, f);
+					_drawQuadrants(&batch, x, y, scrX, oldY, f);
 					/* prevent overdraw */
 					if (f) {
 						oldY = scrY - 1;
@@ -1662,12 +1973,12 @@ int _ellipseRGBA(SDL_Renderer *renderer, Sint16 x, Sint16 y, Sint16 rx, Sint16 r
 		if (!f) {
 			oldY--;
 			for (; oldY >= 0; oldY--) {
-				result |= _drawQuadrants(renderer, x, y, scrX, oldY, f);
+				_drawQuadrants(&batch, x, y, scrX, oldY, f);
 			}
 		}
 	}
 
-	return (result);
+	return (_gfxBatchEnd(&batch));
 }
 
 /*!
@@ -1781,8 +2092,8 @@ int aaellipseColor(SDL_Renderer *renderer, Sint16 x, Sint16 y, Sint16 rx, Sint16
 */
 int aaellipseRGBA(SDL_Renderer *renderer, Sint16 x, Sint16 y, Sint16 rx, Sint16 ry, Uint8 r, Uint8 g, Uint8 b, Uint8 a)
 {
-	int result;
 	int i;
+	GFX_Batch batch;
 	int a2, b2, ds, dt, dxt, t, s, d;
 	Sint16 xp, yp, xs, ys, dyt, od, xx, yy, xc2, yc2;
 	float cp;
@@ -1833,14 +2144,13 @@ int aaellipseRGBA(SDL_Renderer *renderer, Sint16 x, Sint16 y, Sint16 rx, Sint16 
 	yp = y - ry;
 
 	/* Draw */
-	result = 0;
-	result |= SDL_SetRenderDrawBlendMode(renderer, (a == 255) ? SDL_BLENDMODE_NONE : SDL_BLENDMODE_BLEND);
+	_gfxBatchBegin(&batch, renderer, r, g, b, a);
 
 	/* "End points" */
-	result |= pixelRGBA(renderer, xp, yp, r, g, b, a);
-	result |= pixelRGBA(renderer, xc2 - xp, yp, r, g, b, a);
-	result |= pixelRGBA(renderer, xp, yc2 - yp, r, g, b, a);
-	result |= pixelRGBA(renderer, xc2 - xp, yc2 - yp, r, g, b, a);
+	_gfxBatchPixelAlpha(&batch, xp, yp, a);
+	_gfxBatchPixelAlpha(&batch, xc2 - xp, yp, a);
+	_gfxBatchPixelAlpha(&batch, xp, yc2 - yp, a);
+	_gfxBatchPixelAlpha(&batch, xc2 - xp, yc2 - yp, a);
 
 	for (i = 1; i <= dxt; i++) {
 		xp--;
@@ -1882,20 +2192,20 @@ int aaellipseRGBA(SDL_Renderer *renderer, Sint16 x, Sint16 y, Sint16 rx, Sint16 
 
 		/* Upper half */
 		xx = xc2 - xp;
-		result |= pixelRGBAWeight(renderer, xp, yp, r, g, b, a, iweight);
-		result |= pixelRGBAWeight(renderer, xx, yp, r, g, b, a, iweight);
+		_gfxBatchPixelWeight(&batch, xp, yp, iweight);
+		_gfxBatchPixelWeight(&batch, xx, yp, iweight);
 
-		result |= pixelRGBAWeight(renderer, xp, ys, r, g, b, a, weight);
-		result |= pixelRGBAWeight(renderer, xx, ys, r, g, b, a, weight);
+		_gfxBatchPixelWeight(&batch, xp, ys, weight);
+		_gfxBatchPixelWeight(&batch, xx, ys, weight);
 
 		/* Lower half */
 		yy = yc2 - yp;
-		result |= pixelRGBAWeight(renderer, xp, yy, r, g, b, a, iweight);
-		result |= pixelRGBAWeight(renderer, xx, yy, r, g, b, a, iweight);
+		_gfxBatchPixelWeight(&batch, xp, yy, iweight);
+		_gfxBatchPixelWeight(&batch, xx, yy, iweight);
 
 		yy = yc2 - ys;
-		result |= pixelRGBAWeight(renderer, xp, yy, r, g, b, a, weight);
-		result |= pixelRGBAWeight(renderer, xx, yy, r, g, b, a, weight);
+		_gfxBatchPixelWeight(&batch, xp, yy, weight);
+		_gfxBatchPixelWeight(&batch, xx, yy, weight);
 	}
 
 	/* Replaces original approximation code dyt = abs(yp - yc); */
@@ -1942,22 +2252,22 @@ int aaellipseRGBA(SDL_Renderer *renderer, Sint16 x, Sint16 y, Sint16 rx, Sint16 
 		/* Left half */
 		xx = xc2 - xp;
 		yy = yc2 - yp;
-		result |= pixelRGBAWeight(renderer, xp, yp, r, g, b, a, iweight);
-		result |= pixelRGBAWeight(renderer, xx, yp, r, g, b, a, iweight);
+		_gfxBatchPixelWeight(&batch, xp, yp, iweight);
+		_gfxBatchPixelWeight(&batch, xx, yp, iweight);
 
-		result |= pixelRGBAWeight(renderer, xp, yy, r, g, b, a, iweight);
-		result |= pixelRGBAWeight(renderer, xx, yy, r, g, b, a, iweight);
+		_gfxBatchPixelWeight(&batch, xp, yy, iweight);
+		_gfxBatchPixelWeight(&batch, xx, yy, iweight);
 
 		/* Right half */
 		xx = xc2 - xs;
-		result |= pixelRGBAWeight(renderer, xs, yp, r, g, b, a, weight);
-		result |= pixelRGBAWeight(renderer, xx, yp, r, g, b, a, weight);
+		_gfxBatchPixelWeight(&batch, xs, yp, weight);
+		_gfxBatchPixelWeight(&batch, xx, yp, weight);
 
-		result |= pixelRGBAWeight(renderer, xs, yy, r, g, b, a, weight);
-		result |= pixelRGBAWeight(renderer, xx, yy, r, g, b, a, weight);
+		_gfxBatchPixelWeight(&batch, xs, yy, weight);
+		_gfxBatchPixelWeight(&batch, xx, yy, weight);
 	}
 
-	return (result);
+	return (_gfxBatchEnd(&batch));
 }
 
 /* ---- Filled Ellipse */
@@ -2566,9 +2876,9 @@ int aapolygonColor(SDL_Renderer *renderer, const Sint16 *vx, const Sint16 *vy, i
 */
 int aapolygonRGBA(SDL_Renderer *renderer, const Sint16 *vx, const Sint16 *vy, int n, Uint8 r, Uint8 g, Uint8 b, Uint8 a)
 {
-	int result;
 	int i;
 	const Sint16 *x1, *y1, *x2, *y2;
+	GFX_Batch batch;
 
 	/*
 	* Vertex array NULL check 
@@ -2596,20 +2906,20 @@ int aapolygonRGBA(SDL_Renderer *renderer, const Sint16 *vx, const Sint16 *vy, in
 	y2++;
 
 	/*
-	* Draw 
+	* Draw (all edges in one batch)
 	*/
-	result = 0;
+	_gfxBatchBegin(&batch, renderer, r, g, b, a);
 	for (i = 1; i < n; i++) {
-		result |= _aalineRGBA(renderer, *x1, *y1, *x2, *y2, r, g, b, a, 0);
+		_aalineBatch(&batch, *x1, *y1, *x2, *y2, 0);
 		x1 = x2;
 		y1 = y2;
 		x2++;
 		y2++;
 	}
 
-	result |= _aalineRGBA(renderer, *x1, *y1, *vx, *vy, r, g, b, a, 0);
+	_aalineBatch(&batch, *x1, *y1, *vx, *vy, 0);
 
-	return (result);
+	return (_gfxBatchEnd(&batch));
 }
 
 /* ---- Filled Polygon */
@@ -2803,12 +3113,12 @@ Note: The last two parameters are optional. Without them a temporary buffer is u
 */
 int filledPolygonRGBAMT(SDL_Renderer *renderer, const Sint16 *vx, const Sint16 *vy, int n, Uint8 r, Uint8 g, Uint8 b, Uint8 a, int **polyInts, int *polyAllocated)
 {
-	int result;
 	int i, y, ints;
 	int miny, maxy, ystart, yend;
 	int xa, xb, visxmin, visxmax;
 	int stackInts[GFX_POLY_STACK_INTS];
 	int *buffer;
+	GFX_Batch batch;
 
 	/*
 	* Parameter checks
@@ -2836,9 +3146,7 @@ int filledPolygonRGBAMT(SDL_Renderer *renderer, const Sint16 *vx, const Sint16 *
 	/*
 	* Set color 
 	*/
-	result = 0;
-	result |= SDL_SetRenderDrawBlendMode(renderer, (a == 255) ? SDL_BLENDMODE_NONE : SDL_BLENDMODE_BLEND);
-	result |= SDL_SetRenderDrawColor(renderer, r, g, b, a);
+	_gfxBatchBegin(&batch, renderer, r, g, b, a);
 
 	/*
 	* Only scan visible rows
@@ -2847,7 +3155,7 @@ int filledPolygonRGBAMT(SDL_Renderer *renderer, const Sint16 *vx, const Sint16 *
 	ystart = SDL_max(ystart, miny);
 	yend = SDL_min(yend, maxy);
 	if (ystart > yend) {
-		return (result);
+		return (_gfxBatchEnd(&batch));
 	}
 
 	buffer = _gfxPrimitivesPolyBuffer(n, stackInts, polyInts, polyAllocated);
@@ -2870,13 +3178,13 @@ int filledPolygonRGBAMT(SDL_Renderer *renderer, const Sint16 *vx, const Sint16 *
 					continue;
 				}
 			}
-			result |= hline(renderer, (Sint16)xa, (Sint16)xb, (Sint16)y);
+			_gfxBatchHLine(&batch, (Sint16)xa, (Sint16)xb, (Sint16)y);
 		}
 	}
 
 	_gfxPrimitivesPolyBufferFree(buffer, stackInts, polyInts, polyAllocated);
 
-	return (result);
+	return (_gfxBatchEnd(&batch));
 }
 /*!
 \brief Draw filled polygon with alpha blending.

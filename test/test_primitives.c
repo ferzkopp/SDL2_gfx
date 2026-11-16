@@ -797,6 +797,25 @@ static int api_polygon_threads(void *arg)
 	}
 	return TEST_COMPLETED;
 }
+/* Blended one-pixel lines must be drawn; SDL2's software renderer drops zero-length blended lines (PRIM-015). */
+static int api_degenerate_lines_blended(void *arg)
+{
+	GfxTestCanvas c;
+	(void)arg;
+	if (GfxTest_CreateCanvas(&c, 16, 16)) {
+		return TEST_ABORTED;
+	}
+	hlineRGBA(c.renderer, 2, 2, 2, 255, 255, 255, 128);
+	vlineRGBA(c.renderer, 5, 5, 5, 255, 255, 255, 128);
+	lineRGBA(c.renderer, 8, 8, 8, 8, 255, 255, 255, 128);
+	hlineRGBA(c.renderer, 10, 12, 10, 255, 255, 255, 128);
+	SDLTest_AssertCheck(GfxTest_GetPixel(&c, 2, 2) != 0xFF000000, "hlineRGBA(x1 == x2) blended draws a pixel");
+	SDLTest_AssertCheck(GfxTest_GetPixel(&c, 5, 5) != 0xFF000000, "vlineRGBA(y1 == y2) blended draws a pixel");
+	SDLTest_AssertCheck(GfxTest_GetPixel(&c, 8, 8) != 0xFF000000, "lineRGBA(single point) blended draws a pixel");
+	SDLTest_AssertCheck(GfxTest_CountPixelsNot(&c, 0xFF000000) == 6, "exactly 6 pixels drawn (%d)", GfxTest_CountPixelsNot(&c, 0xFF000000));
+	GfxTest_DestroyCanvas(&c);
+	return TEST_COMPLETED;
+}
 /* Drawing with a NULL renderer must fail cleanly. */
 static int api_null_renderer(void *arg)
 {
@@ -860,6 +879,7 @@ static const SDLTest_TestCaseReference api_arc_ref = {api_arc_full_circle, "api_
 static const SDLTest_TestCaseReference api_poly_large_ref = {api_polygon_large_coords, "api_polygon_large_coords", "Polygon fill with large coordinates (PRIM-007, PRIM-013)", TEST_ENABLED};
 static const SDLTest_TestCaseReference api_poly_clip_ref = {api_polygon_viewport_clip, "api_polygon_viewport_clip", "Polygon fill row clipping (PERF-001)", TEST_ENABLED};
 static const SDLTest_TestCaseReference api_poly_threads_ref = {api_polygon_threads, "api_polygon_threads", "Polygon fill from several threads (PRIM-002)", TEST_ENABLED};
+static const SDLTest_TestCaseReference api_degenerate_ref = {api_degenerate_lines_blended, "api_degenerate_lines_blended", "Blended one-pixel lines (PRIM-015)", TEST_ENABLED};
 static const SDLTest_TestCaseReference api_null_ref = {api_null_renderer, "api_null_renderer", "NULL renderer returns -1", TEST_ENABLED};
 static const SDLTest_TestCaseReference api_text_ref = {api_text_after_renderer_change, "api_text_after_renderer_change", "Text with a new renderer", TEST_ENABLED};
 static const SDLTest_TestCaseReference api_text2_ref = {api_text_two_renderers, "api_text_two_renderers", "Text on two renderers (FONT-001)", TEST_ENABLED};
@@ -870,6 +890,6 @@ static const SDLTest_TestCaseReference *primitivesTests[] = {
 	&golden_aacircle_ref, &golden_filled_circle_ref, &golden_arc_ref, &golden_ellipse_ref, &golden_aaellipse_ref,
 	&golden_filled_ellipse_ref, &golden_pie_ref, &golden_filled_pie_ref, &golden_trigon_ref, &golden_polygon_ref,
 	&golden_aapolygon_ref, &golden_filled_polygon_ref, &golden_textured_polygon_ref, &golden_bezier_ref, &golden_text_ref,
-	&golden_blend_overlap_ref, &api_color_ref, &api_invalid_ref, &api_rbox_ref, &api_arc_ref, &api_poly_large_ref, &api_poly_clip_ref, &api_poly_threads_ref, &api_null_ref, &api_text_ref, &api_text2_ref, NULL};
+	&golden_blend_overlap_ref, &api_color_ref, &api_invalid_ref, &api_rbox_ref, &api_arc_ref, &api_poly_large_ref, &api_poly_clip_ref, &api_poly_threads_ref, &api_degenerate_ref, &api_null_ref, &api_text_ref, &api_text2_ref, NULL};
 
 SDLTest_TestSuiteReference primitivesTestSuite = {"Primitives", NULL, primitivesTests, NULL};
