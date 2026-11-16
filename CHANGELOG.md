@@ -13,6 +13,8 @@ All notable changes to SDL2_gfx. The `archive/1.0.4` branch and tag `v1.0.4` con
 - Fixed `rotozoomSurfaceXY`/`rotozoomSurfaceSizeXY` with different horizontal and vertical zoom factors
   (ROTO-001, GitHub SDL_gfx#2).
 - Fixed a crash when zooming 8-bit surfaces with negative (mirroring) factors on 64-bit platforms (ROTO-002).
+- Rotozoom functions return NULL (size functions 0x0) for NaN or infinite angles/zoom factors and destinations larger
+  than 0x0FFFFFFF pixels instead of converting them to garbage sizes (ROTO-004).
 - `shrinkSurface` returns NULL for factors < 1 instead of dividing by zero (ROTO-003).
 - `roundedBoxRGBA` clamps large radii instead of flooding the target (PRIM-004) and fills narrow boxes
   completely (PRIM-012).
