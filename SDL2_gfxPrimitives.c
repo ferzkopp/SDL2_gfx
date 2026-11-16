@@ -99,7 +99,7 @@ static int _gfxDrawLine(SDL_Renderer *renderer, Sint16 x1, Sint16 y1, Sint16 x2,
 
 \returns Returns 0 on success, -1 on failure.
 */
-int pixel(SDL_Renderer *renderer, Sint16 x, Sint16 y)
+static int pixel(SDL_Renderer *renderer, Sint16 x, Sint16 y)
 {
 	return SDL_RenderDrawPoint(renderer, x, y);
 }
@@ -155,7 +155,7 @@ int pixelRGBA(SDL_Renderer *renderer, Sint16 x, Sint16 y, Uint8 r, Uint8 g, Uint
 
 \returns Returns 0 on success, -1 on failure.
 */
-int pixelRGBAWeight(SDL_Renderer *renderer, Sint16 x, Sint16 y, Uint8 r, Uint8 g, Uint8 b, Uint8 a, Uint32 weight)
+static int pixelRGBAWeight(SDL_Renderer *renderer, Sint16 x, Sint16 y, Uint8 r, Uint8 g, Uint8 b, Uint8 a, Uint32 weight)
 {
 	/*
 	* Modify Alpha by weight 
@@ -183,7 +183,7 @@ int pixelRGBAWeight(SDL_Renderer *renderer, Sint16 x, Sint16 y, Uint8 r, Uint8 g
 
 \returns Returns 0 on success, -1 on failure.
 */
-int hline(SDL_Renderer *renderer, Sint16 x1, Sint16 x2, Sint16 y)
+static int hline(SDL_Renderer *renderer, Sint16 x1, Sint16 x2, Sint16 y)
 {
 	return _gfxDrawLine(renderer, x1, y, x2, y);
 }
@@ -240,7 +240,7 @@ int hlineRGBA(SDL_Renderer *renderer, Sint16 x1, Sint16 x2, Sint16 y, Uint8 r, U
 
 \returns Returns 0 on success, -1 on failure.
 */
-int vline(SDL_Renderer *renderer, Sint16 x, Sint16 y1, Sint16 y2)
+static int vline(SDL_Renderer *renderer, Sint16 x, Sint16 y1, Sint16 y2)
 {
 	return _gfxDrawLine(renderer, x, y1, x, y2);
 }
@@ -1127,7 +1127,7 @@ int boxRGBA(SDL_Renderer *renderer, Sint16 x1, Sint16 y1, Sint16 x2, Sint16 y2, 
 
 \returns Returns 0 on success, -1 on failure.
 */
-int line(SDL_Renderer *renderer, Sint16 x1, Sint16 y1, Sint16 x2, Sint16 y2)
+static int line(SDL_Renderer *renderer, Sint16 x1, Sint16 y1, Sint16 x2, Sint16 y2)
 {
 	/*
 	* Draw
@@ -1419,7 +1419,7 @@ static void _aalineBatch(GFX_Batch *batch, Sint16 x1, Sint16 y1, Sint16 x2, Sint
 
 \returns Returns 0 on success, -1 on failure.
 */
-int _aalineRGBA(SDL_Renderer *renderer, Sint16 x1, Sint16 y1, Sint16 x2, Sint16 y2, Uint8 r, Uint8 g, Uint8 b, Uint8 a, int draw_endpoint)
+static int _aalineRGBA(SDL_Renderer *renderer, Sint16 x1, Sint16 y1, Sint16 x2, Sint16 y2, Uint8 r, Uint8 g, Uint8 b, Uint8 a, int draw_endpoint)
 {
 	GFX_Batch batch;
 
@@ -1874,7 +1874,7 @@ static void _drawQuadrants(GFX_Batch *batch, Sint16 x, Sint16 y, Sint16 dx, Sint
 \returns Returns 0 on success, -1 on failure.
 */
 #define DEFAULT_ELLIPSE_OVERSCAN 4
-int _ellipseRGBA(SDL_Renderer *renderer, Sint16 x, Sint16 y, Sint16 rx, Sint16 ry, Uint8 r, Uint8 g, Uint8 b, Uint8 a, Sint32 f)
+static int _ellipseRGBA(SDL_Renderer *renderer, Sint16 x, Sint16 y, Sint16 rx, Sint16 ry, Uint8 r, Uint8 g, Uint8 b, Uint8 a, Sint32 f)
 {
 	Sint32 rxi, ryi;
 	Sint32 rx2, ry2, rx22, ry22;
@@ -2364,7 +2364,7 @@ Note: Determines vertex array and uses polygon or filledPolygon drawing routines
 \returns Returns 0 on success, -1 on failure.
 */
 /* TODO: rewrite algorithm; pie is not always accurate */
-int _pieRGBA(SDL_Renderer *renderer, Sint16 x, Sint16 y, Sint16 rad, Sint16 start, Sint16 end, Uint8 r, Uint8 g, Uint8 b, Uint8 a, Uint8 filled)
+static int _pieRGBA(SDL_Renderer *renderer, Sint16 x, Sint16 y, Sint16 rad, Sint16 start, Sint16 end, Uint8 r, Uint8 g, Uint8 b, Uint8 a, Uint8 filled)
 {
 	int result;
 	double angle, start_angle, end_angle;
@@ -2772,7 +2772,7 @@ int polygonColor(SDL_Renderer *renderer, const Sint16 *vx, const Sint16 *vy, int
 
 \returns Returns 0 on success, -1 on failure.
 */
-int polygon(SDL_Renderer *renderer, const Sint16 *vx, const Sint16 *vy, int n)
+static int polygon(SDL_Renderer *renderer, const Sint16 *vx, const Sint16 *vy, int n)
 {
 	/*
 	* Draw 
@@ -2965,7 +2965,7 @@ int aapolygonRGBA(SDL_Renderer *renderer, const Sint16 *vx, const Sint16 *vy, in
 
 \returns Returns 0 if a==b, a negative number if a<b or a positive number if a>b.
 */
-int _gfxPrimitivesCompareInt(const void *a, const void *b)
+static int _gfxPrimitivesCompareInt(const void *a, const void *b)
 {
 	const int ia = *(const int *)a;
 	const int ib = *(const int *)b;
@@ -3144,7 +3144,7 @@ Note: The last two parameters are optional. Without them a temporary buffer is u
 
 \returns Returns 0 on success, -1 on failure.
 */
-int filledPolygonRGBAMT(SDL_Renderer *renderer, const Sint16 *vx, const Sint16 *vy, int n, Uint8 r, Uint8 g, Uint8 b, Uint8 a, int **polyInts, int *polyAllocated)
+static int filledPolygonRGBAMT(SDL_Renderer *renderer, const Sint16 *vx, const Sint16 *vy, int n, Uint8 r, Uint8 g, Uint8 b, Uint8 a, int **polyInts, int *polyAllocated)
 {
 	int i, y, ints;
 	int miny, maxy, ystart, yend;
@@ -3279,7 +3279,7 @@ int filledPolygonRGBA(SDL_Renderer *renderer, const Sint16 *vx, const Sint16 *vy
 
 \returns Returns 0 on success, -1 on failure.
 */
-int _HLineTextured(SDL_Renderer *renderer, Sint16 x1, Sint16 x2, Sint16 y, SDL_Texture *texture, int texture_w, int texture_h, int texture_dx, int texture_dy)
+static int _HLineTextured(SDL_Renderer *renderer, Sint16 x1, Sint16 x2, Sint16 y, SDL_Texture *texture, int texture_w, int texture_h, int texture_dx, int texture_dy)
 {
 	int w;
 	Sint16 xtmp;
@@ -3379,7 +3379,7 @@ by (mx, my), add mx to texture_dx and subtract my from texture_dy.
 
 \returns Returns 0 on success, -1 on failure.
 */
-int texturedPolygonMT(SDL_Renderer *renderer, const Sint16 *vx, const Sint16 *vy, int n,
+static int texturedPolygonMT(SDL_Renderer *renderer, const Sint16 *vx, const Sint16 *vy, int n,
 	SDL_Surface *texture, int texture_dx, int texture_dy, int **polyInts, int *polyAllocated)
 {
 	int result;
@@ -3870,7 +3870,7 @@ int stringRGBA(SDL_Renderer *renderer, Sint16 x, Sint16 y, const char *s, Uint8 
 
 \returns Interpolated value at position t, value[0] when t<0, value[n-1] when t>n.
 */
-double _evaluateBezier(double *data, int ndata, double t)
+static double _evaluateBezier(double *data, int ndata, double t)
 {
 	double mu, result;
 	int n, k, kn, nn, nkn;
