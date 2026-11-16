@@ -1,0 +1,7 @@
+# LeakSanitizer suppressions for the linux-fuzz preset (LSAN_OPTIONS=suppressions=...).
+# Allocations kept until process exit by SDL2 and system libraries, not by SDL2_gfx:
+# the D-Bus connection and its caches, and EGL/GL driver state (also from drivers that are
+# unloaded before exit, so their frames are not symbolized).
+leak:SDL_DBus_Init
+leak:libdbus-1.so
+leak:SDL_EGL_
