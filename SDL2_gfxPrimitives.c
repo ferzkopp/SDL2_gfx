@@ -2415,7 +2415,7 @@ int _pieRGBA(SDL_Renderer *renderer, Sint16 x, Sint16 y, Sint16 rad, Sint16 star
 	}
 
 	/* Allocate combined vertex array */
-	vx = (Sint16 *)malloc(2 * sizeof(Sint16) * (size_t)numpoints);
+	vx = (Sint16 *)SDL_malloc(2 * sizeof(Sint16) * (size_t)numpoints);
 	if (vx == NULL) {
 		return (-1);
 	}
@@ -2458,7 +2458,7 @@ int _pieRGBA(SDL_Renderer *renderer, Sint16 x, Sint16 y, Sint16 rad, Sint16 star
 	}
 
 	/* Free combined vertex array */
-	free(vx);
+	SDL_free(vx);
 
 	return (result);
 }
@@ -2802,7 +2802,7 @@ int polygon(SDL_Renderer *renderer, const Sint16 *vx, const Sint16 *vy, int n)
 	* Create array of points
 	*/
 	nn = n + 1;
-	points = (SDL_Point *)malloc(sizeof(SDL_Point) * nn);
+	points = (SDL_Point *)SDL_malloc(sizeof(SDL_Point) * nn);
 	if (points == NULL) {
 		return -1;
 	}
@@ -2817,7 +2817,7 @@ int polygon(SDL_Renderer *renderer, const Sint16 *vx, const Sint16 *vy, int n)
 	* Draw 
 	*/
 	result |= SDL_RenderDrawLines(renderer, points, nn);
-	free(points);
+	SDL_free(points);
 
 	return (result);
 }
@@ -3004,12 +3004,12 @@ static int *_gfxPrimitivesPolyBuffer(int n, int *stackInts, int **polyInts, int 
 		if (n <= GFX_POLY_STACK_INTS) {
 			return stackInts;
 		}
-		return (int *)malloc(sizeof(int) * (size_t)n);
+		return (int *)SDL_malloc(sizeof(int) * (size_t)n);
 	}
 	if ((*polyAllocated >= n) && (*polyInts != NULL)) {
 		return *polyInts;
 	}
-	buffer = (int *)realloc((*polyAllocated > 0) ? *polyInts : NULL, sizeof(int) * (size_t)n);
+	buffer = (int *)SDL_realloc((*polyAllocated > 0) ? *polyInts : NULL, sizeof(int) * (size_t)n);
 	if (buffer == NULL) {
 		/* The caller's cache is unchanged and remains valid (PRIM-006) */
 		return NULL;
@@ -3025,7 +3025,7 @@ static int *_gfxPrimitivesPolyBuffer(int n, int *stackInts, int **polyInts, int 
 static void _gfxPrimitivesPolyBufferFree(int *buffer, const int *stackInts, int **polyInts, int *polyAllocated)
 {
 	if (((polyInts == NULL) || (polyAllocated == NULL)) && (buffer != stackInts)) {
-		free(buffer);
+		SDL_free(buffer);
 	}
 }
 
@@ -3139,7 +3139,7 @@ Note: The last two parameters are optional. Without them a temporary buffer is u
 \param g The green value of the filled polygon to draw. 
 \param b The blue value of the filled polygon to draw. 
 \param a The alpha value of the filled polygon to draw.
-\param polyInts Optional cache for the intersection buffer (initialize to NULL; release with free()), or NULL.
+\param polyInts Optional cache for the intersection buffer (initialize to NULL; release with SDL_free()), or NULL.
 \param polyAllocated Optional size of the cache (initialize to 0), or NULL.
 
 \returns Returns 0 on success, -1 on failure.
@@ -3374,7 +3374,7 @@ int _HLineTextured(SDL_Renderer *renderer, Sint16 x1, Sint16 x2, Sint16 y, SDL_T
 \param texture_dy Vertical texture offset: the pixel at y uses texture row (y + texture_dy) modulo the texture height.
 Note the different signs, kept for compatibility (PRIM-014). To move the texture together with a polygon moved
 by (mx, my), add mx to texture_dx and subtract my from texture_dy.
-\param polyInts Optional cache for the intersection buffer (initialize to NULL; release with free()), or NULL.
+\param polyInts Optional cache for the intersection buffer (initialize to NULL; release with SDL_free()), or NULL.
 \param polyAllocated Optional size of the cache (initialize to 0), or NULL.
 
 \returns Returns 0 on success, -1 on failure.
@@ -3974,16 +3974,16 @@ int bezierRGBA(SDL_Renderer *renderer, const Sint16 *vx, const Sint16 *vy, int n
 	stepsize = (double)1.0 / (double)s;
 
 	/* Transfer vertices into float arrays */
-	if ((x = (double *)malloc(sizeof(double) * (n + 1))) == NULL) {
+	if ((x = (double *)SDL_malloc(sizeof(double) * (n + 1))) == NULL) {
 		return (-1);
 	}
-	if ((y = (double *)malloc(sizeof(double) * (n + 1))) == NULL) {
-		free(x);
+	if ((y = (double *)SDL_malloc(sizeof(double) * (n + 1))) == NULL) {
+		SDL_free(x);
 		return (-1);
 	}
-	if ((points = (SDL_Point *)malloc(sizeof(SDL_Point) * ((size_t)n * (size_t)s + 2))) == NULL) {
-		free(x);
-		free(y);
+	if ((points = (SDL_Point *)SDL_malloc(sizeof(SDL_Point) * ((size_t)n * (size_t)s + 2))) == NULL) {
+		SDL_free(x);
+		SDL_free(y);
 		return (-1);
 	}
 	for (i = 0; i < n; i++) {
@@ -4025,9 +4025,9 @@ int bezierRGBA(SDL_Renderer *renderer, const Sint16 *vx, const Sint16 *vy, int n
 	}
 
 	/* Clean up temporary array */
-	free(points);
-	free(x);
-	free(y);
+	SDL_free(points);
+	SDL_free(x);
+	SDL_free(y);
 
 	return (result);
 }

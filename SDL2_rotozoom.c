@@ -298,11 +298,11 @@ int _zoomSurfaceRGBA(SDL_Surface *src, SDL_Surface *dst, int flipx, int flipy, i
 	/*
 	* Allocate memory for row/column increments 
 	*/
-	if ((sax = (int *)malloc((dst->w + 1) * sizeof(int))) == NULL) {
+	if ((sax = (int *)SDL_malloc((dst->w + 1) * sizeof(int))) == NULL) {
 		return (-1);
 	}
-	if ((say = (int *)malloc((dst->h + 1) * sizeof(int))) == NULL) {
-		free(sax);
+	if ((say = (int *)SDL_malloc((dst->h + 1) * sizeof(int))) == NULL) {
+		SDL_free(sax);
 		return (-1);
 	}
 
@@ -500,8 +500,8 @@ int _zoomSurfaceRGBA(SDL_Surface *src, SDL_Surface *dst, int flipx, int flipy, i
 	/*
 	* Remove temp arrays 
 	*/
-	free(sax);
-	free(say);
+	SDL_free(sax);
+	SDL_free(say);
 
 	return (0);
 }
@@ -532,11 +532,11 @@ int _zoomSurfaceY(SDL_Surface *src, SDL_Surface *dst, int flipx, int flipy)
 	/*
 	* Allocate memory for row increments 
 	*/
-	if ((sax = (int *)malloc((dst->w + 1) * sizeof(int))) == NULL) {
+	if ((sax = (int *)SDL_malloc((dst->w + 1) * sizeof(int))) == NULL) {
 		return (-1);
 	}
-	if ((say = (int *)malloc((dst->h + 1) * sizeof(int))) == NULL) {
-		free(sax);
+	if ((say = (int *)SDL_malloc((dst->h + 1) * sizeof(int))) == NULL) {
+		SDL_free(sax);
 		return (-1);
 	}
 
@@ -615,8 +615,8 @@ int _zoomSurfaceY(SDL_Surface *src, SDL_Surface *dst, int flipx, int flipy)
 	/*
 	* Remove temp arrays 
 	*/
-	free(sax);
-	free(say);
+	SDL_free(sax);
+	SDL_free(say);
 
 	return (0);
 }
