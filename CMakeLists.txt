@@ -97,12 +97,14 @@ set(SDL2GFX_SOURCES
 # Warning and hardening flags shared by the library, tests and demos.
 add_library(sdl2gfx_build_flags INTERFACE)
 if(MSVC)
-    target_compile_options(sdl2gfx_build_flags INTERFACE /W4 /guard:cf $<$<BOOL:${SDL2GFX_WERROR}>:/WX>)
+    target_compile_options(sdl2gfx_build_flags INTERFACE /W4 /sdl /guard:cf $<$<BOOL:${SDL2GFX_WERROR}>:/WX>)
     target_link_options(sdl2gfx_build_flags INTERFACE /guard:cf)
     target_compile_definitions(sdl2gfx_build_flags INTERFACE _CRT_SECURE_NO_WARNINGS)
 else()
     target_compile_options(sdl2gfx_build_flags INTERFACE
         -Wall -Wextra -Wshadow -Wpointer-arith -Wstrict-prototypes
+        -fstack-protector-strong
+        $<$<NOT:$<CONFIG:Debug>>:-U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=2>
         $<$<BOOL:${SDL2GFX_WERROR}>:-Werror>)
 endif()
 
