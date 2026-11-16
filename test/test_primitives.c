@@ -841,6 +841,108 @@ static int api_thick_point(void *arg)
 	GfxTest_DestroyCanvas(&c);
 	return TEST_COMPLETED;
 }
+/* Every pixel of a semi-transparent primitive is blended exactly once (no darker seams, corners or joins). */
+static int api_blend_once(void *arg)
+{
+	GfxTestCanvas c, ref;
+	Uint32 expected;
+	int i, x, y, drawn, wrong;
+	static const Sint16 px[] = {5, 58, 50, 30, 8};
+	static const Sint16 py[] = {4, 10, 60, 30, 50};
+	static const char *names[] = {"pixel", "hline", "vline", "rectangle", "roundedRectangle", "box", "roundedBox", "line", "circle", "arc",
+		"ellipse", "filledCircle", "filledEllipse", "pie", "filledPie", "trigon", "filledTrigon", "polygon", "filledPolygon", "bezier",
+		"thickLine"};
+	(void)arg;
+	if (GfxTest_CreateCanvas(&c, 64, 64) || GfxTest_CreateCanvas(&ref, 1, 1)) {
+		return TEST_ABORTED;
+	}
+	pixelRGBA(ref.renderer, 0, 0, 255, 255, 255, 128);
+	expected = GfxTest_GetPixel(&ref, 0, 0);
+	for (i = 0; i < (int)SDL_arraysize(names); i++) {
+		GfxTest_ClearCanvas(&c, 0, 0, 0);
+		switch (i) {
+			case 0:
+				pixelRGBA(c.renderer, 5, 5, WHITE, 128);
+				break;
+			case 1:
+				hlineRGBA(c.renderer, 5, 50, 10, WHITE, 128);
+				break;
+			case 2:
+				vlineRGBA(c.renderer, 10, 5, 50, WHITE, 128);
+				break;
+			case 3:
+				rectangleRGBA(c.renderer, 5, 5, 50, 40, WHITE, 128);
+				break;
+			case 4:
+				roundedRectangleRGBA(c.renderer, 5, 5, 50, 40, 8, WHITE, 128);
+				break;
+			case 5:
+				boxRGBA(c.renderer, 5, 5, 50, 40, WHITE, 128);
+				break;
+			case 6:
+				roundedBoxRGBA(c.renderer, 5, 5, 50, 40, 8, WHITE, 128);
+				break;
+			case 7:
+				lineRGBA(c.renderer, 3, 7, 60, 50, WHITE, 128);
+				break;
+			case 8:
+				circleRGBA(c.renderer, 32, 32, 20, WHITE, 128);
+				break;
+			case 9:
+				arcRGBA(c.renderer, 32, 32, 20, 10, 300, WHITE, 128);
+				break;
+			case 10:
+				ellipseRGBA(c.renderer, 32, 32, 28, 12, WHITE, 128);
+				break;
+			case 11:
+				filledCircleRGBA(c.renderer, 32, 32, 20, WHITE, 128);
+				break;
+			case 12:
+				filledEllipseRGBA(c.renderer, 32, 32, 28, 12, WHITE, 128);
+				break;
+			case 13:
+				pieRGBA(c.renderer, 32, 32, 20, 30, 250, WHITE, 128);
+				break;
+			case 14:
+				filledPieRGBA(c.renderer, 32, 32, 20, 30, 250, WHITE, 128);
+				break;
+			case 15:
+				trigonRGBA(c.renderer, 5, 5, 60, 20, 20, 60, WHITE, 128);
+				break;
+			case 16:
+				filledTrigonRGBA(c.renderer, 5, 5, 60, 20, 20, 60, WHITE, 128);
+				break;
+			case 17:
+				polygonRGBA(c.renderer, px, py, 5, WHITE, 128);
+				break;
+			case 18:
+				filledPolygonRGBA(c.renderer, px, py, 5, WHITE, 128);
+				break;
+			case 19:
+				bezierRGBA(c.renderer, px, py, 5, 20, WHITE, 128);
+				break;
+			default:
+				thickLineRGBA(c.renderer, 5, 10, 58, 50, 5, WHITE, 128);
+				break;
+		}
+		drawn = wrong = 0;
+		for (y = 0; y < 64; y++) {
+			for (x = 0; x < 64; x++) {
+				const Uint32 p = GfxTest_GetPixel(&c, x, y);
+				if (p != 0xFF000000) {
+					drawn++;
+					if (p != expected && wrong++ < 4) {
+						SDLTest_Log("%s: pixel (%d,%d) is 0x%08x", names[i], x, y, (unsigned int)p);
+					}
+				}
+			}
+		}
+		SDLTest_AssertCheck(drawn > 0 && wrong == 0, "%s: every pixel blended once (%d of %d pixels differ)", names[i], wrong, drawn);
+	}
+	GfxTest_DestroyCanvas(&c);
+	GfxTest_DestroyCanvas(&ref);
+	return TEST_COMPLETED;
+}
 /* Drawing with a NULL renderer must fail cleanly. */
 static int api_null_renderer(void *arg)
 {
@@ -906,6 +1008,7 @@ static const SDLTest_TestCaseReference api_poly_clip_ref = {api_polygon_viewport
 static const SDLTest_TestCaseReference api_poly_threads_ref = {api_polygon_threads, "api_polygon_threads", "Polygon fill from several threads (PRIM-002)", TEST_ENABLED};
 static const SDLTest_TestCaseReference api_degenerate_ref = {api_degenerate_lines_blended, "api_degenerate_lines_blended", "Blended one-pixel lines (PRIM-015)", TEST_ENABLED};
 static const SDLTest_TestCaseReference api_thick_point_ref = {api_thick_point, "api_thick_point", "Zero-length thick line is a centered square (PRIM-010)", TEST_ENABLED};
+static const SDLTest_TestCaseReference api_blend_once_ref = {api_blend_once, "api_blend_once", "Semi-transparent primitives blend each pixel once", TEST_ENABLED};
 static const SDLTest_TestCaseReference api_null_ref = {api_null_renderer, "api_null_renderer", "NULL renderer returns -1", TEST_ENABLED};
 static const SDLTest_TestCaseReference api_text_ref = {api_text_after_renderer_change, "api_text_after_renderer_change", "Text with a new renderer", TEST_ENABLED};
 static const SDLTest_TestCaseReference api_text2_ref = {api_text_two_renderers, "api_text_two_renderers", "Text on two renderers (FONT-001)", TEST_ENABLED};
@@ -916,6 +1019,6 @@ static const SDLTest_TestCaseReference *primitivesTests[] = {
 	&golden_aacircle_ref, &golden_filled_circle_ref, &golden_arc_ref, &golden_ellipse_ref, &golden_aaellipse_ref,
 	&golden_filled_ellipse_ref, &golden_pie_ref, &golden_filled_pie_ref, &golden_trigon_ref, &golden_polygon_ref,
 	&golden_aapolygon_ref, &golden_filled_polygon_ref, &golden_textured_polygon_ref, &golden_bezier_ref, &golden_text_ref,
-	&golden_blend_overlap_ref, &api_color_ref, &api_invalid_ref, &api_rbox_ref, &api_arc_ref, &api_poly_large_ref, &api_poly_clip_ref, &api_poly_threads_ref, &api_degenerate_ref, &api_thick_point_ref, &api_null_ref, &api_text_ref, &api_text2_ref, NULL};
+	&golden_blend_overlap_ref, &api_color_ref, &api_invalid_ref, &api_rbox_ref, &api_arc_ref, &api_poly_large_ref, &api_poly_clip_ref, &api_poly_threads_ref, &api_degenerate_ref, &api_thick_point_ref, &api_blend_once_ref, &api_null_ref, &api_text_ref, &api_text2_ref, NULL};
 
 SDLTest_TestSuiteReference primitivesTestSuite = {"Primitives", NULL, primitivesTests, NULL};

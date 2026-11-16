@@ -33,6 +33,8 @@ All notable changes to SDL2_gfx. The `archive/1.0.4` branch and tag `v1.0.4` con
   hardware renderers anti-aliased polygons are about 100x, filled polygons about 50x, circles/ellipses/arcs
   20-30x and anti-aliased lines/circles about 8x faster; with the software renderer outlines of circles,
   ellipses and arcs are about 10x faster. See `docs/PERFORMANCE.md`.
+- Semi-transparent circles, ellipses, rounded rectangles, filled polygons and bezier curves blend every pixel once
+  (some pixels, most of a bezier curve, were blended twice and appeared darker, PRIM-016).
 - Fixed invisible one-pixel blended spans on SDL2's software renderer (polygon tips, `hlineRGBA`/`vlineRGBA`/
   `lineRGBA` with equal endpoints; PRIM-015).
 - Linux/macOS: the shared library exports only the functions declared in the headers (as the Windows DLL

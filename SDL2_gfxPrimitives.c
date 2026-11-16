@@ -677,6 +677,16 @@ int roundedRectangleColor(SDL_Renderer *renderer, Sint16 x1, Sint16 y1, Sint16 x
 }
 
 /*!
+\brief Internal function to plot the point (dx, dy), dx and dy > 0, in the four corners of a rounded rectangle.
+*/
+static void _roundedCorners(GFX_Batch *batch, Sint16 xx1, Sint16 yy1, Sint16 xx2, Sint16 yy2, Sint16 dx, Sint16 dy)
+{
+	_gfxBatchPoint(batch, (Sint16)(xx1 - dx), (Sint16)(yy1 - dy));
+	_gfxBatchPoint(batch, (Sint16)(xx2 + dx), (Sint16)(yy1 - dy));
+	_gfxBatchPoint(batch, (Sint16)(xx1 - dx), (Sint16)(yy2 + dy));
+	_gfxBatchPoint(batch, (Sint16)(xx2 + dx), (Sint16)(yy2 + dy));
+}
+/*!
 \brief Draw rounded-corner rectangle with blending.
 
 \param renderer The renderer to draw on.
@@ -699,6 +709,8 @@ int roundedRectangleRGBA(SDL_Renderer *renderer, Sint16 x1, Sint16 y1, Sint16 x2
 	Sint16 w, h;
 	Sint16 xx1, xx2;
 	Sint16 yy1, yy2;
+	Sint16 cx, cy, df, d_e, d_se;
+	GFX_Batch batch;
 
 	/*
 	* Check renderer
@@ -771,30 +783,49 @@ int roundedRectangleRGBA(SDL_Renderer *renderer, Sint16 x1, Sint16 y1, Sint16 x2
 	}
 
 	/*
-	* Draw corners
+	* Draw corners: quarter circles (midpoint algorithm) around the corner centers. Every pixel is
+	* drawn once; the points on the axes belong to the straight edges (PRIM-016).
 	*/
 	xx1 = x1 + rad;
 	xx2 = x2 - rad;
 	yy1 = y1 + rad;
 	yy2 = y2 - rad;
-	result |= arcRGBA(renderer, xx1, yy1, rad, 180, 270, r, g, b, a);
-	result |= arcRGBA(renderer, xx2, yy1, rad, 270, 360, r, g, b, a);
-	result |= arcRGBA(renderer, xx1, yy2, rad, 90, 180, r, g, b, a);
-	result |= arcRGBA(renderer, xx2, yy2, rad, 0, 90, r, g, b, a);
+	_gfxBatchBegin(&batch, renderer, r, g, b, a);
+	result |= batch.result;
+	cx = 0;
+	cy = rad;
+	df = 1 - rad;
+	d_e = 3;
+	d_se = -2 * rad + 5;
+	do {
+		if (cx > 0) {
+			_roundedCorners(&batch, xx1, yy1, xx2, yy2, cx, cy);
+			if (cx != cy) {
+				_roundedCorners(&batch, xx1, yy1, xx2, yy2, cy, cx);
+			}
+		}
+		if (df < 0) {
+			df += d_e;
+			d_e += 2;
+			d_se += 2;
+		} else {
+			df += d_se;
+			d_e += 2;
+			d_se += 4;
+			cy--;
+		}
+		cx++;
+	} while (cx <= cy);
 
 	/*
 	* Draw lines
 	*/
-	if (xx1 <= xx2) {
-		result |= hlineRGBA(renderer, xx1, xx2, y1, r, g, b, a);
-		result |= hlineRGBA(renderer, xx1, xx2, y2, r, g, b, a);
-	}
-	if (yy1 <= yy2) {
-		result |= vlineRGBA(renderer, x1, yy1, yy2, r, g, b, a);
-		result |= vlineRGBA(renderer, x2, yy1, yy2, r, g, b, a);
-	}
+	_gfxBatchHLine(&batch, xx1, xx2, y1);
+	_gfxBatchHLine(&batch, xx1, xx2, y2);
+	_gfxBatchVLine(&batch, x1, yy1, yy2);
+	_gfxBatchVLine(&batch, x2, yy1, yy2);
 
-	return result;
+	return (result | _gfxBatchEnd(&batch));
 }
 
 /* ---- Rounded Box */
@@ -1819,8 +1850,10 @@ static void _drawQuadrants(GFX_Batch *batch, Sint16 x, Sint16 y, Sint16 dx, Sint
 		} else {
 			_gfxBatchPoint(batch, xpdx, ypdy);
 			_gfxBatchPoint(batch, xmdx, ypdy);
-			_gfxBatchPoint(batch, xpdx, ymdy);
-			_gfxBatchPoint(batch, xmdx, ymdy);
+			if (dy != 0) { /* the points on the horizontal axis only once (PRIM-016) */
+				_gfxBatchPoint(batch, xpdx, ymdy);
+				_gfxBatchPoint(batch, xmdx, ymdy);
+			}
 		}
 	}
 }
@@ -3115,7 +3148,7 @@ int filledPolygonRGBAMT(SDL_Renderer *renderer, const Sint16 *vx, const Sint16 *
 {
 	int i, y, ints;
 	int miny, maxy, ystart, yend;
-	int xa, xb, visxmin, visxmax;
+	int xa, xb, tmp, prevx, visxmin, visxmax;
 	int stackInts[GFX_POLY_STACK_INTS];
 	int *buffer;
 	GFX_Batch batch;
@@ -3168,15 +3201,23 @@ int filledPolygonRGBAMT(SDL_Renderer *renderer, const Sint16 *vx, const Sint16 *
 	*/
 	for (y = ystart; (y <= yend); y++) {
 		ints = _gfxPrimitivesPolyIntersections(vx, vy, n, y, maxy, buffer);
+		prevx = -0x7FFFFFFF;
 		for (i = 0; (i + 1 < ints); i += 2) {
 			xa = _gfxPrimitivesPolyRound(buffer[i], 1);
 			xb = _gfxPrimitivesPolyRound(buffer[i + 1], -1);
-			if (xa <= xb) {
-				xa = SDL_max(xa, visxmin);
-				xb = SDL_min(xb, visxmax);
-				if (xa > xb) {
-					continue;
-				}
+			if (xa > xb) {
+				tmp = xa;
+				xa = xb;
+				xb = tmp;
+			}
+			/* Spans meeting at a vertex share a pixel: draw it once (PRIM-016) */
+			xa = SDL_max(xa, prevx + 1);
+			prevx = SDL_max(prevx, xb);
+			/* Skip invisible parts; the texture offset is derived from the start column */
+			xa = SDL_max(xa, visxmin);
+			xb = SDL_min(xb, visxmax);
+			if (xa > xb) {
+				continue;
 			}
 			_gfxBatchHLine(&batch, (Sint16)xa, (Sint16)xb, (Sint16)y);
 		}
@@ -3344,7 +3385,7 @@ int texturedPolygonMT(SDL_Renderer *renderer, const Sint16 *vx, const Sint16 *vy
 	int result;
 	int i, y, ints;
 	int miny, maxy, ystart, yend;
-	int xa, xb, visxmin, visxmax;
+	int xa, xb, tmp, prevx, visxmin, visxmax;
 	int stackInts[GFX_POLY_STACK_INTS];
 	int *buffer;
 	SDL_Texture *textureAsTexture = NULL;
@@ -3401,16 +3442,23 @@ int texturedPolygonMT(SDL_Renderer *renderer, const Sint16 *vx, const Sint16 *vy
 	result = 0;
 	for (y = ystart; (y <= yend); y++) {
 		ints = _gfxPrimitivesPolyIntersections(vx, vy, n, y, maxy, buffer);
+		prevx = -0x7FFFFFFF;
 		for (i = 0; (i + 1 < ints); i += 2) {
 			xa = _gfxPrimitivesPolyRound(buffer[i], 1);
 			xb = _gfxPrimitivesPolyRound(buffer[i + 1], -1);
-			if (xa <= xb) {
-				/* Skip invisible parts; the texture offset is derived from the start column */
-				xa = SDL_max(xa, visxmin);
-				xb = SDL_min(xb, visxmax);
-				if (xa > xb) {
-					continue;
-				}
+			if (xa > xb) {
+				tmp = xa;
+				xa = xb;
+				xb = tmp;
+			}
+			/* Spans meeting at a vertex share a pixel: draw it once (PRIM-016) */
+			xa = SDL_max(xa, prevx + 1);
+			prevx = SDL_max(prevx, xb);
+			/* Skip invisible parts; the texture offset is derived from the start column */
+			xa = SDL_max(xa, visxmin);
+			xb = SDL_min(xb, visxmax);
+			if (xa > xb) {
+				continue;
 			}
 			result |= _HLineTextured(renderer, (Sint16)xa, (Sint16)xb, (Sint16)y, textureAsTexture, texture->w, texture->h, texture_dx, texture_dy);
 		}
@@ -3900,7 +3948,9 @@ int bezierRGBA(SDL_Renderer *renderer, const Sint16 *vx, const Sint16 *vy, int n
 	int result;
 	int i;
 	double *x, *y, t, stepsize;
-	Sint16 x1, y1, x2, y2;
+	Sint16 x2, y2;
+	SDL_Point *points;
+	int npoints;
 
 	/*
 	* Sanity check 
@@ -3925,6 +3975,11 @@ int bezierRGBA(SDL_Renderer *renderer, const Sint16 *vx, const Sint16 *vy, int n
 		free(x);
 		return (-1);
 	}
+	if ((points = (SDL_Point *)malloc(sizeof(SDL_Point) * ((size_t)n * (size_t)s + 2))) == NULL) {
+		free(x);
+		free(y);
+		return (-1);
+	}
 	for (i = 0; i < n; i++) {
 		x[i] = (double)vx[i];
 		y[i] = (double)vy[i];
@@ -3942,19 +3997,29 @@ int bezierRGBA(SDL_Renderer *renderer, const Sint16 *vx, const Sint16 *vy, int n
 	/*
 	* Draw 
 	*/
+	/* One polyline: consecutive segments share their end points, which must be drawn once (PRIM-016) */
 	t = 0.0;
-	x1 = (Sint16)lrint(_evaluateBezier(x, n + 1, t));
-	y1 = (Sint16)lrint(_evaluateBezier(y, n + 1, t));
+	points[0].x = (Sint16)lrint(_evaluateBezier(x, n + 1, t));
+	points[0].y = (Sint16)lrint(_evaluateBezier(y, n + 1, t));
+	npoints = 1;
 	for (i = 0; i <= (n * s); i++) {
 		t += stepsize;
 		x2 = (Sint16)_evaluateBezier(x, n, t);
 		y2 = (Sint16)_evaluateBezier(y, n, t);
-		result |= line(renderer, x1, y1, x2, y2);
-		x1 = x2;
-		y1 = y2;
+		if ((x2 != points[npoints - 1].x) || (y2 != points[npoints - 1].y)) {
+			points[npoints].x = x2;
+			points[npoints].y = y2;
+			npoints++;
+		}
+	}
+	if (npoints == 1) {
+		result |= SDL_RenderDrawPoint(renderer, points[0].x, points[0].y);
+	} else {
+		result |= SDL_RenderDrawLines(renderer, points, npoints);
 	}
 
 	/* Clean up temporary array */
+	free(points);
 	free(x);
 	free(y);
 
