@@ -151,10 +151,10 @@ int _shrinkSurfaceRGBA(SDL_Surface *src, SDL_Surface *dst, int factorx, int fact
 			sp = (tColorRGBA *)((Uint8 *)oosp + 4 * factorx);
 
 			/* Store result in destination */
-			dp->r = ra / n_average;
-			dp->g = ga / n_average;
-			dp->b = ba / n_average;
-			dp->a = aa / n_average;
+			dp->r = (Uint8)(ra / n_average);
+			dp->g = (Uint8)(ga / n_average);
+			dp->b = (Uint8)(ba / n_average);
+			dp->a = (Uint8)(aa / n_average);
 
 			/*
 			* Advance destination pointer 
@@ -237,7 +237,7 @@ int _shrinkSurfaceY(SDL_Surface *src, SDL_Surface *dst, int factorx, int factory
 			sp = (Uint8 *)((Uint8 *)oosp + factorx);
 
 			/* Store result in destination */
-			*dp = a / n_average;
+			*dp = (Uint8)(a / n_average);
 
 			/*
 			* Advance destination pointer 
@@ -393,16 +393,16 @@ int _zoomSurfaceRGBA(SDL_Surface *src, SDL_Surface *dst, int flipx, int flipy, i
 				*/
 				t1 = ((((c01->r - c00->r) * ex) >> 16) + c00->r) & 0xff;
 				t2 = ((((c11->r - c10->r) * ex) >> 16) + c10->r) & 0xff;
-				dp->r = (((t2 - t1) * ey) >> 16) + t1;
+				dp->r = (Uint8)((((t2 - t1) * ey) >> 16) + t1);
 				t1 = ((((c01->g - c00->g) * ex) >> 16) + c00->g) & 0xff;
 				t2 = ((((c11->g - c10->g) * ex) >> 16) + c10->g) & 0xff;
-				dp->g = (((t2 - t1) * ey) >> 16) + t1;
+				dp->g = (Uint8)((((t2 - t1) * ey) >> 16) + t1);
 				t1 = ((((c01->b - c00->b) * ex) >> 16) + c00->b) & 0xff;
 				t2 = ((((c11->b - c10->b) * ex) >> 16) + c10->b) & 0xff;
-				dp->b = (((t2 - t1) * ey) >> 16) + t1;
+				dp->b = (Uint8)((((t2 - t1) * ey) >> 16) + t1);
 				t1 = ((((c01->a - c00->a) * ex) >> 16) + c00->a) & 0xff;
 				t2 = ((((c11->a - c10->a) * ex) >> 16) + c10->a) & 0xff;
-				dp->a = (((t2 - t1) * ey) >> 16) + t1;
+				dp->a = (Uint8)((((t2 - t1) * ey) >> 16) + t1);
 				/*
 				* Advance source pointer x
 				*/
@@ -695,16 +695,16 @@ void _transformSurfaceRGBA(SDL_Surface *src, SDL_Surface *dst, int cx, int cy, i
 					ey = (sdy & 0xffff);
 					t1 = ((((c01.r - c00.r) * ex) >> 16) + c00.r) & 0xff;
 					t2 = ((((c11.r - c10.r) * ex) >> 16) + c10.r) & 0xff;
-					pc->r = (((t2 - t1) * ey) >> 16) + t1;
+					pc->r = (Uint8)((((t2 - t1) * ey) >> 16) + t1);
 					t1 = ((((c01.g - c00.g) * ex) >> 16) + c00.g) & 0xff;
 					t2 = ((((c11.g - c10.g) * ex) >> 16) + c10.g) & 0xff;
-					pc->g = (((t2 - t1) * ey) >> 16) + t1;
+					pc->g = (Uint8)((((t2 - t1) * ey) >> 16) + t1);
 					t1 = ((((c01.b - c00.b) * ex) >> 16) + c00.b) & 0xff;
 					t2 = ((((c11.b - c10.b) * ex) >> 16) + c10.b) & 0xff;
-					pc->b = (((t2 - t1) * ey) >> 16) + t1;
+					pc->b = (Uint8)((((t2 - t1) * ey) >> 16) + t1);
 					t1 = ((((c01.a - c00.a) * ex) >> 16) + c00.a) & 0xff;
 					t2 = ((((c11.a - c10.a) * ex) >> 16) + c10.a) & 0xff;
-					pc->a = (((t2 - t1) * ey) >> 16) + t1;
+					pc->a = (Uint8)((((t2 - t1) * ey) >> 16) + t1);
 				}
 				sdx += ixcos;
 				sdy += iysin;

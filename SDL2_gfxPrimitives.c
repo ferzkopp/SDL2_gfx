@@ -1929,7 +1929,7 @@ int _ellipseRGBA(SDL_Renderer *renderer, Sint16 x, Sint16 y, Sint16 rx, Sint16 r
 		scrX = curX / ellipseOverscan;
 		scrY = curY / ellipseOverscan;
 		if ((scrX != oldX && scrY == oldY) || (scrX != oldX && scrY != oldY)) {
-			_drawQuadrants(&batch, x, y, scrX, scrY, f);
+			_drawQuadrants(&batch, x, y, (Sint16)scrX, (Sint16)scrY, f);
 			oldX = scrX;
 			oldY = scrY;
 		}
@@ -1958,7 +1958,7 @@ int _ellipseRGBA(SDL_Renderer *renderer, Sint16 x, Sint16 y, Sint16 rx, Sint16 r
 			if ((scrX != oldX && scrY == oldY) || (scrX != oldX && scrY != oldY)) {
 				oldY--;
 				for (; oldY >= scrY; oldY--) {
-					_drawQuadrants(&batch, x, y, scrX, oldY, f);
+					_drawQuadrants(&batch, x, y, (Sint16)scrX, (Sint16)oldY, f);
 					/* prevent overdraw */
 					if (f) {
 						oldY = scrY - 1;
@@ -1973,7 +1973,7 @@ int _ellipseRGBA(SDL_Renderer *renderer, Sint16 x, Sint16 y, Sint16 rx, Sint16 r
 		if (!f) {
 			oldY--;
 			for (; oldY >= 0; oldY--) {
-				_drawQuadrants(&batch, x, y, scrX, oldY, f);
+				_drawQuadrants(&batch, x, y, (Sint16)scrX, (Sint16)oldY, f);
 			}
 		}
 	}
@@ -2396,8 +2396,8 @@ int _pieRGBA(SDL_Renderer *renderer, Sint16 x, Sint16 y, Sint16 rad, Sint16 star
 
 	/* First vertex */
 	angle = start_angle;
-	vx[1] = x + (int)(dr * cos(angle));
-	vy[1] = y + (int)(dr * sin(angle));
+	vx[1] = (Sint16)(x + (int)(dr * cos(angle)));
+	vy[1] = (Sint16)(y + (int)(dr * sin(angle)));
 
 	if (numpoints < 3) {
 		result = lineRGBA(renderer, vx[0], vy[0], vx[1], vy[1], r, g, b, a);
@@ -2411,8 +2411,8 @@ int _pieRGBA(SDL_Renderer *renderer, Sint16 x, Sint16 y, Sint16 rad, Sint16 star
 			if (angle > end_angle) {
 				angle = end_angle;
 			}
-			vx[i] = x + (int)(dr * cos(angle));
-			vy[i] = y + (int)(dr * sin(angle));
+			vx[i] = (Sint16)(x + (int)(dr * cos(angle)));
+			vy[i] = (Sint16)(y + (int)(dr * sin(angle)));
 			i++;
 		}
 
@@ -3785,16 +3785,16 @@ int stringRGBA(SDL_Renderer *renderer, Sint16 x, Sint16 y, const char *s, Uint8 
 		result |= characterRGBA(renderer, curx, cury, *curchar, r, g, b, a);
 		switch (charRotation) {
 			case 0:
-				curx += charWidthLocal;
+				curx = (Sint16)(curx + (int)charWidthLocal);
 				break;
 			case 2:
-				curx -= charWidthLocal;
+				curx = (Sint16)(curx - (int)charWidthLocal);
 				break;
 			case 1:
-				cury += charHeightLocal;
+				cury = (Sint16)(cury + (int)charHeightLocal);
 				break;
 			case 3:
-				cury -= charHeightLocal;
+				cury = (Sint16)(cury - (int)charHeightLocal);
 				break;
 			default:
 				break;
@@ -4014,7 +4014,7 @@ int thickLineRGBA(SDL_Renderer *renderer, Sint16 x1, Sint16 y1, Sint16 x2, Sint1
 	/* Special case: thick "point" */
 	if ((x1 == x2) && (y1 == y2)) {
 		wh = width / 2;
-		return boxRGBA(renderer, x1 - wh, y1 - wh, x2 + width, y2 + width, r, g, b, a);
+		return boxRGBA(renderer, (Sint16)(x1 - wh), (Sint16)(y1 - wh), (Sint16)(x2 + width), (Sint16)(y2 + width), r, g, b, a);
 	}
 
 	/* Special case: width == 1 */

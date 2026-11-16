@@ -16,7 +16,7 @@ name the open finding they document).
 
 | Tool / technique | Baseline (unchanged code) |
 |---|---|
-| MSVC 19.51 `/W4` | 214 warnings (C4100 unused parameters, C4244 conversions, C4701 possibly uninitialized, C4456 shadowing) |
+| MSVC 19.51 `/W4` | 214 warnings (C4100 unused parameters, C4244 conversions, C4701 possibly uninitialized, C4456 shadowing); now 0 in the library, tests, benchmark and fuzzers |
 | MSVC `/analyze` (`scripts/analyze.ps1`) | 0 C6xxx defects (now: 0) |
 | clang-tidy 23 (`.clang-tidy`) | 23 (+287 `bugprone-signed-bitwise`, disabled as noise; now: 0) |
 | cppcheck 2.22 | 6 (now: 0) |
