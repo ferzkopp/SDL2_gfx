@@ -16,6 +16,7 @@ All notable changes to SDL2_gfx. The `archive/1.0.4` branch and tag `v1.0.4` con
 - Rotozoom functions return NULL (size functions 0x0) for NaN or infinite angles/zoom factors and destinations larger
   than 0x0FFFFFFF pixels instead of converting them to garbage sizes (ROTO-004).
 - `shrinkSurface` returns NULL for factors < 1 instead of dividing by zero (ROTO-003).
+- `rotateSurface90Degrees` keeps the palette of 8-bit surfaces (ROTO-005).
 - `roundedBoxRGBA` clamps large radii instead of flooding the target (PRIM-004) and fills narrow boxes
   completely (PRIM-012).
 - `arcRGBA`/`arcColor` with a span of 360 degrees (e.g. 0 to 360) draw a full circle instead of nothing (PRIM-005).

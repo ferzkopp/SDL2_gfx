@@ -20,7 +20,7 @@ name the open finding they document).
 | MSVC `/analyze` (`scripts/analyze.ps1`) | 0 C6xxx defects (now: 0) |
 | clang-tidy 23 (`.clang-tidy`) | 23 (+287 `bugprone-signed-bitwise`, disabled as noise; now: 0) |
 | cppcheck 2.22 | 6 (now: 0) |
-| Golden-image and unit tests (`test/`) | API-001, FONT-001, FRM-001, IMGF-002, PRIM-002, PRIM-004, PRIM-005, PRIM-012, PRIM-013, PRIM-015, ROTO-001, TOOL-001 |
+| Golden-image and unit tests (`test/`) | API-001, FONT-001, FRM-001, IMGF-002, PRIM-002, PRIM-004, PRIM-005, PRIM-012, PRIM-013, PRIM-015, ROTO-001, ROTO-005, TOOL-001 |
 | Hardware renderer tests (`PrimitivesGPU`), A/B benchmarks | PERF-002 |
 | libFuzzer + ASan (`fuzz/`), 5 min per target | ROTO-002 (crash), PERF-001 (timeouts); image filters and fonts clean |
 | libFuzzer + ASan after the fixes, 30 min per target | clean: primitives 3.0M, rotozoom 23M, imagefilter 51M, font 8M executions; no crashes, timeouts or OOMs |
@@ -68,6 +68,7 @@ wrong output), **medium**, **low**. Status: open / fixed (commit) / wontfix (rea
 | PRIM-010 | low | primitives | A zero-length thick line of width w draws a box from `x - w/2` to `x + w` ((1.5w)² and off-centre; found in SDL_gfx, same code here). | fixed ("Center the thick point of thickLineRGBA") |
 | PRIM-016 | low | primitives | Semi-transparent primitives blended some pixels twice: the horizontal end points of circles/ellipses, the corner/edge joints of rounded rectangles, pixels where polygon spans meet at a vertex, and the joints of bezier segments (most bezier pixels). | fixed ("Blend every pixel of a primitive once") — test `api_blend_once` covers 21 primitives |
 | FONT-002 | low | primitives/text | `gfxPrimitivesSetFont` accepted any glyph size; `ci * charSize` overflows 32 bits for glyphs above 16 MB (pointer wraps around). | fixed ("Reject oversized custom fonts") — sizes above 4096 select the built-in font |
+| ROTO-005 | low | rotozoom | `rotateSurface90Degrees` gave 8-bit results the default (white) palette instead of the palette of the source. Found while porting to SDL3. | fixed ("Keep the palette in rotateSurface90Degrees") |
 | PRIM-005 | low | primitives | `arcRGBA(…, 0, 360)` draws nothing (angles reduced modulo 360 → empty range). | fixed ("Fix roundedBox, arc 0..360, texturedPolygon present and NULL FPS manager") |
 | SA-004 | low | craft | Dead stores, `switch` without `default`. | fixed ("Resolve static analysis findings") |
 

@@ -878,6 +878,12 @@ SDL_Surface *rotateSurface90Degrees(SDL_Surface *src, int numClockwiseTurns)
 		return NULL;
 	}
 
+	/* Indexed surfaces: same palette as the source (ROTO-005) */
+	if (src->format->palette && dst->format->palette) {
+		SDL_SetPaletteColors(dst->format->palette, src->format->palette->colors, 0, src->format->palette->ncolors);
+		dst->format->palette->ncolors = src->format->palette->ncolors;
+	}
+
 	if (SDL_MUSTLOCK(src)) {
 		SDL_LockSurface(src);
 	}
