@@ -888,7 +888,7 @@ int _aalineRGBA(SDL_Renderer *renderer, Sint16 x1, Sint16 y1, Sint16 x2, Sint16 
 	Sint32 xx0, yy0, xx1, yy1;
 	int result;
 	Uint32 intshift, erracc, erradj;
-	Uint32 erracctmp, wgt, wgtcompmask;
+	Uint32 erracctmp, wgt;
 	int dx, dy, tmp, xdir, y0p1, x0pxdir;
 
 	/*
@@ -978,11 +978,6 @@ int _aalineRGBA(SDL_Renderer *renderer, Sint16 x1, Sint16 y1, Sint16 x2, Sint16 
 	* # of bits by which to shift erracc to get intensity level 
 	*/
 	intshift = 32 - AAbits;
-
-	/*
-	* Mask used to flip all bits in an intensity weighting 
-	*/
-	wgtcompmask = AAlevels - 1;
 
 	/*
 	* Draw the initial pixel in the foreground color 
@@ -1252,13 +1247,9 @@ int arcRGBA(SDL_Renderer *renderer, Sint16 x, Sint16 y, Sint16 rad, Sint16 start
 	/*
 	* Fixup angles
 	*/
-	start %= 360;
-	end %= 360;
 	/* 0 <= start & end < 360; note that sometimes start > end - if so, arc goes back through 0. */
-	while (start < 0) start += 360;
-	while (end < 0) end += 360;
-	start %= 360;
-	end %= 360;
+	start = (Sint16)(((start % 360) + 360) % 360);
+	end = (Sint16)(((end % 360) + 360) % 360);
 
 	/* now, we find which octants we're drawing in. */
 	startoct = start / 45;
@@ -1267,7 +1258,7 @@ int arcRGBA(SDL_Renderer *renderer, Sint16 x, Sint16 y, Sint16 rad, Sint16 start
 
 	/* stopval_start, stopval_end; what values of cx to stop at. */
 	do {
-		oct = (oct + 1) % 8;
+		oct = (oct + 1) & 7; /* 0..7 (start/end are normalized to 0..359) */
 
 		if (oct == startoct) {
 			/* need to compute stopval_start for this octant.  Look at picture above if this is unclear */
@@ -1287,6 +1278,7 @@ int arcRGBA(SDL_Renderer *renderer, Sint16 x, Sint16 y, Sint16 rad, Sint16 start
 					break;
 				case 4:
 				case 7:
+				default:
 					temp = -sin(dstart * M_PI / 180.);
 					break;
 			}
@@ -1322,6 +1314,7 @@ int arcRGBA(SDL_Renderer *renderer, Sint16 x, Sint16 y, Sint16 rad, Sint16 start
 					break;
 				case 4:
 				case 7:
+				default:
 					temp = -sin(dend * M_PI / 180);
 					break;
 			}
@@ -1593,8 +1586,8 @@ int _ellipseRGBA(SDL_Renderer *renderer, Sint16 x, Sint16 y, Sint16 rx, Sint16 r
 	/*
 	 * Top/bottom center points.
 	 */
-	oldX = scrX = 0;
-	oldY = scrY = ryi;
+	oldX = 0;
+	oldY = ryi;
 	result |= _drawQuadrants(renderer, x, y, 0, ry, f);
 
 	/* Midpoint ellipse algorithm with overdraw */
@@ -2079,13 +2072,13 @@ int _pieRGBA(SDL_Renderer *renderer, Sint16 x, Sint16 y, Sint16 rad, Sint16 star
 	}
 
 	/* Allocate combined vertex array */
-	vx = vy = (Sint16 *)malloc(2 * sizeof(Uint16) * numpoints);
+	vx = (Sint16 *)malloc(2 * sizeof(Sint16) * (size_t)numpoints);
 	if (vx == NULL) {
 		return (-1);
 	}
 
-	/* Update point to start of vy */
-	vy += numpoints;
+	/* Second half holds the y coordinates */
+	vy = vx + numpoints;
 
 	/* Center */
 	vx[0] = x;
@@ -2102,7 +2095,8 @@ int _pieRGBA(SDL_Renderer *renderer, Sint16 x, Sint16 y, Sint16 rad, Sint16 star
 		/* Calculate other vertices */
 		i = 2;
 		angle = start_angle;
-		while (angle < end_angle) {
+		/* Same steps as the counting loop above; i < numpoints is implied (SA-001) */
+		while ((angle < end_angle) && (i < numpoints)) {
 			angle += deltaAngle;
 			if (angle > end_angle) {
 				angle = end_angle;
@@ -2505,7 +2499,6 @@ int polygonRGBA(SDL_Renderer *renderer, const Sint16 *vx, const Sint16 *vy, int 
 	* Draw 
 	*/
 	int result;
-	const Sint16 *x1, *y1, *x2, *y2;
 
 	/*
 	* Vertex array NULL check 
@@ -2523,14 +2516,6 @@ int polygonRGBA(SDL_Renderer *renderer, const Sint16 *vx, const Sint16 *vy, int 
 	if (n < 3) {
 		return (-1);
 	}
-
-	/*
-	* Pointer setup 
-	*/
-	x1 = x2 = vx;
-	y1 = y2 = vy;
-	x2++;
-	y2++;
 
 	/*
 	* Set color 
@@ -3502,6 +3487,8 @@ int stringRGBA(SDL_Renderer *renderer, Sint16 x, Sint16 y, const char *s, Uint8 
 				break;
 			case 3:
 				cury -= charHeightLocal;
+				break;
+			default:
 				break;
 		}
 		curchar++;

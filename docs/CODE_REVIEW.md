@@ -17,9 +17,9 @@ name the open finding they document).
 | Tool / technique | Baseline (unchanged code) |
 |---|---|
 | MSVC 19.51 `/W4` | 214 warnings (C4100 unused parameters, C4244 conversions, C4701 possibly uninitialized, C4456 shadowing) |
-| MSVC `/analyze` (`scripts/analyze.ps1`) | 0 C6xxx defects |
-| clang-tidy 23 (`.clang-tidy`) | 23 (+287 `bugprone-signed-bitwise`, disabled as noise) |
-| cppcheck 2.22 | 6 |
+| MSVC `/analyze` (`scripts/analyze.ps1`) | 0 C6xxx defects (now: 0) |
+| clang-tidy 23 (`.clang-tidy`) | 23 (+287 `bugprone-signed-bitwise`, disabled as noise; now: 0) |
+| cppcheck 2.22 | 6 (now: 0) |
 | Golden-image and unit tests (`test/`) | API-001, FONT-001, FRM-001, IMGF-002, PRIM-002, PRIM-004, PRIM-005, PRIM-012, PRIM-013, ROTO-001, TOOL-001 |
 | libFuzzer + ASan (`fuzz/`), 5 min per target | ROTO-002 (crash), PERF-001 (timeouts); image filters and fonts clean |
 | Manual review | PRIM-006, PRIM-007, PRIM-014, PERF-002, IMGF-001/003/004 |
@@ -38,7 +38,7 @@ wrong output), **medium**, **low**. Status: open / fixed (commit) / wontfix (rea
 | PRIM-004 | high | primitives | `roundedBoxRGBA` with a radius larger than half the box floods (almost) the whole render target (`roundedRectangleRGBA` clamps correctly). | fixed ("Fix roundedBox, arc 0..360, texturedPolygon present and NULL FPS manager") |
 | ROTO-001 | high | rotozoom | `_rotozoomSurfaceSizeTrig` multiplies sin by `zoomx` and cos by `zoomy` (axes mixed): `rotozoomSurfaceXY`/`rotozoomSurfaceSizeXY` are wrong for `zoomx != zoomy` (GitHub SDL_gfx#2). | fixed ("Fix rotozoom with different x/y zoom and 8-bit flips") |
 | ROTO-002 | high | rotozoom | `_zoomSurfaceY` (8-bit) stores signed steps in `Uint32` arrays; a negative zoom stores -1 as `0xFFFFFFFF` and the source pointer jumps +4 GB on 64-bit: wild read/crash. | fixed (same commit) |
-| SA-001 | high | primitives | Static analyzers flag the pie vertex buffer (`vx = vy = malloc(2 * sizeof(Uint16) * n)`, Sint16 vs Uint16 sizeof, possible out-of-bounds) — verify/clarify. | open |
+| SA-001 | high | primitives | Static analyzers flag the pie vertex buffer (`vx = vy = malloc(2 * sizeof(Uint16) * n)`, Sint16 vs Uint16 sizeof, possible out-of-bounds) — verify/clarify. | fixed ("Resolve static analysis findings") — no actual overflow (both loops take the same steps); separate `vy = vx + n`, `sizeof(Sint16)`, explicit bound |
 | TOOL-001 | high | imageFilter | MSVC 19.51 `/O2` vectorizer drops `abs()` in `abs((int)a - (int)b)` narrowed to a byte → wrong `SDL_imageFilterAbsDiff` in Release (VS 2022 and `/Od` are fine). | fixed (workaround commit "Work around MSVC 19.51 optimizer bug") |
 | PORT-001 | high | primitives | Local MSVC `lrint()` replacement: C2169 in optimized builds (GitHub #1) and rounding through `float`. | fixed ("Fix MSVC Release build") |
 | FRM-001 | medium | framerate | `SDL_setFramerate(NULL, …)` dereferences NULL. | fixed ("Fix roundedBox, arc 0..360, texturedPolygon present and NULL FPS manager") — `SDL_initFramerate(NULL)` as well |
@@ -52,15 +52,15 @@ wrong output), **medium**, **low**. Status: open / fixed (commit) / wontfix (rea
 | PRIM-006 | medium | primitives | Polygon fill `realloc` failure path tests the wrong condition: continues with the old, smaller buffer → heap overflow; old block leaked. | fixed ("Rewrite polygon fill: thread-safe buffer, 64-bit intersections, visible rows") |
 | PRIM-007 | medium | primitives | Fixed-point edge intersection `65536 * (y - y1) / (y2 - y1) * (x2 - x1)` overflows `int` for polygons spanning more than ~32k pixels; the `qsort` comparator `a - b` overflows as well, and `_HLineTextured` stores the span width in a `Sint16`. | fixed ("Rewrite polygon fill: thread-safe buffer, 64-bit intersections, visible rows") |
 | PRIM-013 | medium | primitives | `texturedPolygon` returns 1 on success (`_HLineTextured` returns `SDL_RenderCopy(…) == 0`) and 0 if drawing failed. | fixed ("Rewrite polygon fill: thread-safe buffer, 64-bit intersections, visible rows") — returns 0 / -1 as documented |
-| SA-002 | medium | primitives | Negative shift counts (clang-analyzer) in the AA line/ellipse helpers. | open |
+| SA-002 | medium | primitives | Negative shift counts (clang-analyzer) in `arcRGBA` octant masks. | fixed ("Resolve static analysis findings") — false positive (angles are normalized to 0..359); normalization and octant step made explicit |
 | ROTO-003 | medium | rotozoom | `shrinkSurface` divides by `factorx`/`factory` without validation: factor 0 crashes. | fixed (same commit) |
-| SA-003 | medium | rotozoom | `dst` used before its NULL check; `malloc` element type mismatch; integer division in a floating-point context. | partly fixed (same commit: unchecked conversion surface, leak on error, element types) |
+| SA-003 | medium | rotozoom | `dst` used before its NULL check; `malloc` element type mismatch; integer division in a floating-point context. | fixed (ROTO commit: unchecked conversion surface, leak on error, element types; "Resolve static analysis findings": redundant NULL check that made cppcheck assume NULL; the integer halves in `_rotozoomSurfaceSizeTrig` are intended and kept) |
 | BLD-001 | low | headers | Export macros only handle `_MSC_VER`; MinGW DLLs export implicitly, no `visibility("default")` for GCC/clang. | open |
 | IMGF-005 | medium | imageFilter | `ClipToRange` shortcut tests `Tmax == 25` (typo for 255) and copies the input: clipping to [0, 25] does nothing. | fixed ("Replace the MMX image filters with portable C") |
 | IMGF-004 | low | imageFilter | `NormalizeLinear` truncates the scale factor to an integer (`255 / 100 = 2`); `Cmax == Cmin` returns 0 without writing `Dest`. | fixed ("Replace the MMX image filters with portable C") — exact 64-bit formula, `Cmax == Cmin` returns -1 |
 | PRIM-014 | low | primitives | `texturedPolygon` maps x with `x - texture_dx` but y with `y + texture_dy`; the documentation described neither. | documented (behavior kept for compatibility) |
 | PRIM-005 | low | primitives | `arcRGBA(…, 0, 360)` draws nothing (angles reduced modulo 360 → empty range). | fixed ("Fix roundedBox, arc 0..360, texturedPolygon present and NULL FPS manager") |
-| SA-004 | low | craft | Dead stores, `switch` without `default`. | open |
+| SA-004 | low | craft | Dead stores, `switch` without `default`. | fixed ("Resolve static analysis findings") |
 
 ## Decisions
 

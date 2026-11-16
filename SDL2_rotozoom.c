@@ -529,7 +529,7 @@ int _zoomSurfaceY(SDL_Surface *src, SDL_Surface *dst, int flipx, int flipy)
 	/*
 	* Pointer setup 
 	*/
-	sp = csp = (Uint8 *)src->pixels;
+	csp = (Uint8 *)src->pixels;
 	dp = (Uint8 *)dst->pixels;
 	dgap = dst->pitch - dst->w;
 
@@ -930,6 +930,8 @@ SDL_Surface *rotateSurface90Degrees(SDL_Surface *src, int numClockwiseTurns)
 				}
 			}
 		} break;
+		default: /* not reached: normalizedClockwiseTurns is 0..3 */
+			break;
 	}
 	/* end switch */
 
@@ -972,8 +974,9 @@ static void _rotozoomSurfaceSizeTrig(int width, int height, double angle, double
 	radangle = angle * (M_PI / 180.0);
 	*sangle = sin(radangle);
 	*cangle = cos(radangle);
-	x = (double)(width / 2);
-	y = (double)(height / 2);
+	/* Integer halves (truncated for odd sizes) are part of the established result sizes */
+	x = (double)(width / 2); /* NOLINT(bugprone-integer-division) */
+	y = (double)(height / 2); /* NOLINT(bugprone-integer-division) */
 	/* Corner offsets of the zoomed box: horizontal terms use zoomx, vertical terms zoomy (ROTO-001) */
 	cx = (*cangle * zoomx) * x;
 	sx = (*sangle * zoomx) * x;
@@ -1627,7 +1630,7 @@ SDL_Surface *shrinkSurface(SDL_Surface *src, int factorx, int factory)
 		* Call the 32bit transformation routine to do the shrinking (using alpha) 
 		*/
 		result = _shrinkSurfaceRGBA(rz_src, rz_dst, factorx, factory);
-		if ((result != 0) || (rz_dst == NULL)) {
+		if (result != 0) {
 			haveError = 1;
 			goto exitShrinkSurface;
 		}
