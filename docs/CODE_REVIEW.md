@@ -23,6 +23,7 @@ name the open finding they document).
 | Golden-image and unit tests (`test/`) | API-001, FONT-001, FRM-001, IMGF-002, PRIM-002, PRIM-004, PRIM-005, PRIM-012, PRIM-013, PRIM-015, ROTO-001, TOOL-001 |
 | Hardware renderer tests (`PrimitivesGPU`), A/B benchmarks | PERF-002 |
 | libFuzzer + ASan (`fuzz/`), 5 min per target | ROTO-002 (crash), PERF-001 (timeouts); image filters and fonts clean |
+| libFuzzer + ASan after the fixes, 30 min per target | clean: primitives 3.0M, rotozoom 23M, imagefilter 51M, font 8M executions; no crashes, timeouts or OOMs |
 | Manual review | PRIM-006, PRIM-007, PRIM-014, PERF-002, IMGF-001/003/004 |
 
 ## Findings
