@@ -3569,6 +3569,11 @@ static Uint32 charRotation = 0;
 static Uint32 charSize = 8;
 
 /*!
+\brief Largest glyph width or height accepted by gfxPrimitivesSetFont.
+*/
+#define GFX_FONT_MAX_SIZE 4096
+
+/*!
 \brief Sets or resets the current global font data.
 
 The font data array is organized in follows: 
@@ -3579,15 +3584,16 @@ The font data array is organized in follows:
 
 \param fontdata Pointer to array of font data. Set to NULL, to reset global font to the default 8x8 font.
 The data is used directly (not copied) and must stay valid while the font is set.
-\param cw Width of a character in pixels. Ignored if fontdata==NULL.
-\param ch Height of a character in pixels. Ignored if fontdata==NULL.
+\param cw Width of a character in pixels (1 to 4096). Ignored if fontdata==NULL.
+\param ch Height of a character in pixels (1 to 4096). Ignored if fontdata==NULL. Invalid sizes select the built-in 8x8 font.
 
 Glyphs are cached as textures of the renderer that draws text. Calling this function releases the
 cache: call gfxPrimitivesSetFont(NULL, 0, 0) before destroying a renderer that was used to draw text.
 */
 void gfxPrimitivesSetFont(const void *fontdata, Uint32 cw, Uint32 ch)
 {
-	if ((fontdata) && (cw) && (ch)) {
+	/* Glyphs larger than GFX_FONT_MAX_SIZE are rejected like a NULL font (size math stays in range) */
+	if ((fontdata) && (cw) && (ch) && (cw <= GFX_FONT_MAX_SIZE) && (ch <= GFX_FONT_MAX_SIZE)) {
 		currentFontdata = (unsigned char *)fontdata;
 		charWidth = cw;
 		charHeight = ch;
@@ -3711,7 +3717,7 @@ int characterRGBA(SDL_Renderer *renderer, Sint16 x, Sint16 y, char c, Uint8 r, U
 			return (-1);
 		}
 
-		charpos = currentFontdata + ci * charSize;
+		charpos = currentFontdata + (size_t)ci * charSize;
 		linepos = (Uint8 *)character->pixels;
 		pitch = character->pitch;
 

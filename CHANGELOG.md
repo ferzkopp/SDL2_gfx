@@ -42,6 +42,7 @@ All notable changes to SDL2_gfx. The `archive/1.0.4` branch and tag `v1.0.4` con
 - Linux/macOS: the shared library exports only the functions declared in the headers (as the Windows DLL
   always did); internal helpers such as `pixel`, `hline` or `filledPolygonRGBAMT` are hidden. MinGW builds
   use `dllexport`/`dllimport` (BLD-001). The soname stays `libSDL2_gfx-1.0.so.0` (BLD-002).
+- `gfxPrimitivesSetFont` rejects glyphs larger than 4096 pixels (uses the built-in font, FONT-002).
 - GitHub is now the primary development repository.
 - Build: replaced the Visual Studio solution/projects with CMake (presets for Windows/MSVC and Linux),
   exported CMake package (`find_package(SDL2_gfx)`, targets `SDL2_gfx::SDL2_gfx` /

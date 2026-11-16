@@ -943,6 +943,27 @@ static int api_blend_once(void *arg)
 	GfxTest_DestroyCanvas(&ref);
 	return TEST_COMPLETED;
 }
+/* Oversized custom fonts are rejected like a NULL font (size math stays in range). */
+static int api_font_too_large(void *arg)
+{
+	static unsigned char dummy[16];
+	GfxTestCanvas a, b;
+	(void)arg;
+	if (GfxTest_CreateCanvas(&a, 16, 16) || GfxTest_CreateCanvas(&b, 16, 16)) {
+		return TEST_ABORTED;
+	}
+	gfxPrimitivesSetFont(dummy, 8, 0x01000000);
+	characterRGBA(a.renderer, 4, 4, 'A', WHITE, 255);
+	gfxPrimitivesSetFont(NULL, 0, 0);
+	characterRGBA(b.renderer, 4, 4, 'A', WHITE, 255);
+	SDL_RenderFlush(a.renderer);
+	SDL_RenderFlush(b.renderer);
+	SDLTest_AssertCheck(SDLTest_CompareSurfaces(a.surface, b.surface, 0) == 0, "8 x 16M font falls back to the built-in font");
+	gfxPrimitivesSetFont(NULL, 0, 0);
+	GfxTest_DestroyCanvas(&a);
+	GfxTest_DestroyCanvas(&b);
+	return TEST_COMPLETED;
+}
 /* Drawing with a NULL renderer must fail cleanly. */
 static int api_null_renderer(void *arg)
 {
@@ -1009,6 +1030,7 @@ static const SDLTest_TestCaseReference api_poly_threads_ref = {api_polygon_threa
 static const SDLTest_TestCaseReference api_degenerate_ref = {api_degenerate_lines_blended, "api_degenerate_lines_blended", "Blended one-pixel lines (PRIM-015)", TEST_ENABLED};
 static const SDLTest_TestCaseReference api_thick_point_ref = {api_thick_point, "api_thick_point", "Zero-length thick line is a centered square (PRIM-010)", TEST_ENABLED};
 static const SDLTest_TestCaseReference api_blend_once_ref = {api_blend_once, "api_blend_once", "Semi-transparent primitives blend each pixel once", TEST_ENABLED};
+static const SDLTest_TestCaseReference api_font_large_ref = {api_font_too_large, "api_font_too_large", "Oversized custom font", TEST_ENABLED};
 static const SDLTest_TestCaseReference api_null_ref = {api_null_renderer, "api_null_renderer", "NULL renderer returns -1", TEST_ENABLED};
 static const SDLTest_TestCaseReference api_text_ref = {api_text_after_renderer_change, "api_text_after_renderer_change", "Text with a new renderer", TEST_ENABLED};
 static const SDLTest_TestCaseReference api_text2_ref = {api_text_two_renderers, "api_text_two_renderers", "Text on two renderers (FONT-001)", TEST_ENABLED};
@@ -1019,6 +1041,6 @@ static const SDLTest_TestCaseReference *primitivesTests[] = {
 	&golden_aacircle_ref, &golden_filled_circle_ref, &golden_arc_ref, &golden_ellipse_ref, &golden_aaellipse_ref,
 	&golden_filled_ellipse_ref, &golden_pie_ref, &golden_filled_pie_ref, &golden_trigon_ref, &golden_polygon_ref,
 	&golden_aapolygon_ref, &golden_filled_polygon_ref, &golden_textured_polygon_ref, &golden_bezier_ref, &golden_text_ref,
-	&golden_blend_overlap_ref, &api_color_ref, &api_invalid_ref, &api_rbox_ref, &api_arc_ref, &api_poly_large_ref, &api_poly_clip_ref, &api_poly_threads_ref, &api_degenerate_ref, &api_thick_point_ref, &api_blend_once_ref, &api_null_ref, &api_text_ref, &api_text2_ref, NULL};
+	&golden_blend_overlap_ref, &api_color_ref, &api_invalid_ref, &api_rbox_ref, &api_arc_ref, &api_poly_large_ref, &api_poly_clip_ref, &api_poly_threads_ref, &api_degenerate_ref, &api_thick_point_ref, &api_blend_once_ref, &api_font_large_ref, &api_null_ref, &api_text_ref, &api_text2_ref, NULL};
 
 SDLTest_TestSuiteReference primitivesTestSuite = {"Primitives", NULL, primitivesTests, NULL};
