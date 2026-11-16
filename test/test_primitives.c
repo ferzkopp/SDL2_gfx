@@ -646,6 +646,157 @@ static int api_arc_full_circle(void *arg)
 	GfxTest_DestroyCanvas(&b);
 	return TEST_COMPLETED;
 }
+static SDL_Surface *create_solid_texture(void)
+{
+	SDL_Surface *s = SDL_CreateRGBSurfaceWithFormat(0, 8, 8, 32, SDL_PIXELFORMAT_ARGB8888);
+	if (s != NULL) {
+		SDL_FillRect(s, NULL, 0xFFFFFFFF);
+	}
+	return s;
+}
+
+/* Polygons spanning most of the Sint16 range must not overflow the edge intersection math (PRIM-007). */
+static int api_polygon_large_coords(void *arg)
+{
+	GfxTestCanvas c;
+	SDL_Surface *texture;
+	static const Sint16 vx[] = {-32768, 32767, 0};
+	static const Sint16 vy[] = {-32768, -32768, 32767};
+	(void)arg;
+	texture = create_solid_texture();
+	if (texture == NULL || GfxTest_CreateCanvas(&c, 64, 64)) {
+		SDL_FreeSurface(texture);
+		return TEST_ABORTED;
+	}
+	SDLTest_AssertCheck(filledPolygonRGBA(c.renderer, vx, vy, 3, WHITE, 255) == 0, "filledPolygonRGBA returns 0");
+	SDLTest_AssertCheck(GfxTest_CountPixelsNot(&c, 0xFF000000) == 64 * 64, "filled polygon covers the canvas (%d pixels)",
+		GfxTest_CountPixelsNot(&c, 0xFF000000));
+	GfxTest_ClearCanvas(&c, 0, 0, 0);
+	SDLTest_AssertCheck(texturedPolygon(c.renderer, vx, vy, 3, texture, 0, 0) == 0, "texturedPolygon returns 0 (PRIM-013)");
+	SDLTest_AssertCheck(GfxTest_CountPixelsNot(&c, 0xFF000000) == 64 * 64, "textured polygon covers the canvas (%d pixels)",
+		GfxTest_CountPixelsNot(&c, 0xFF000000));
+	GfxTest_DestroyCanvas(&c);
+	SDL_FreeSurface(texture);
+	return TEST_COMPLETED;
+}
+
+static void make_star(Sint16 *vx, Sint16 *vy, int n, int cx, int cy, int r1, int r2)
+{
+	int i;
+	for (i = 0; i < n; i++) {
+		const double a = 2.0 * M_PI * i / n;
+		const int r = (i & 1) ? r2 : r1;
+		vx[i] = (Sint16)(cx + (int)SDL_floor(r * SDL_cos(a) + 0.5));
+		vy[i] = (Sint16)(cy + (int)SDL_floor(r * SDL_sin(a) + 0.5));
+	}
+}
+
+/* Polygon fills restricted to rows inside the viewport/clip rect must not change the output (PERF-001). */
+static int api_polygon_viewport_clip(void *arg)
+{
+	GfxTestCanvas a, b;
+	SDL_Surface *texture;
+	Sint16 vx[24], vy[24], tx[24], ty[24];
+	SDL_Rect viewport = {10, 20, 40, 30}, clip = {10, 20, 40, 30}, inner = {5, 3, 20, 12};
+	int i, pass;
+	(void)arg;
+	texture = create_solid_texture();
+	if (texture == NULL || GfxTest_CreateCanvas(&a, 64, 64) || GfxTest_CreateCanvas(&b, 64, 64)) {
+		SDL_FreeSurface(texture);
+		return TEST_ABORTED;
+	}
+	make_star(vx, vy, 24, 18, 12, 40, 15);
+	for (i = 0; i < 24; i++) {
+		tx[i] = vx[i] + 10;
+		ty[i] = vy[i] + 20;
+	}
+	for (pass = 0; pass < 2; pass++) {
+		/* a: viewport (plus a clip rect relative to it); b: translated with an equivalent clip rect */
+		GfxTest_ClearCanvas(&a, 0, 0, 0);
+		GfxTest_ClearCanvas(&b, 0, 0, 0);
+		SDL_RenderSetViewport(a.renderer, &viewport);
+		SDL_RenderSetClipRect(a.renderer, pass ? &inner : NULL);
+		if (pass) {
+			SDL_Rect translated = {inner.x + 10, inner.y + 20, inner.w, inner.h};
+			SDL_RenderSetClipRect(b.renderer, &translated);
+		} else {
+			SDL_RenderSetClipRect(b.renderer, &clip);
+		}
+		filledPolygonRGBA(a.renderer, vx, vy, 24, 255, 0, 0, 255);
+		filledPolygonRGBA(b.renderer, tx, ty, 24, 255, 0, 0, 255);
+		texturedPolygon(a.renderer, vx, vy, 5, texture, 0, 0);
+		texturedPolygon(b.renderer, tx, ty, 5, texture, 10, -20);
+		SDL_RenderFlush(a.renderer);
+		SDL_RenderFlush(b.renderer);
+		SDLTest_AssertCheck(GfxTest_CountPixelsNot(&a, 0xFF000000) > 0, "pass %d: polygon visible", pass);
+		SDLTest_AssertCheck(SDLTest_CompareSurfaces(a.surface, b.surface, 0) == 0, "pass %d: viewport drawing equals translated drawing", pass);
+		SDL_RenderSetViewport(a.renderer, NULL);
+		SDL_RenderSetClipRect(a.renderer, NULL);
+		SDL_RenderSetClipRect(b.renderer, NULL);
+	}
+
+	/* With a render scale the visible rows are in logical coordinates. */
+	vx[0] = 0, vy[0] = 0, vx[1] = 127, vy[1] = 0, vx[2] = 127, vy[2] = 127, vx[3] = 0, vy[3] = 127;
+	GfxTest_ClearCanvas(&a, 0, 0, 0);
+	SDL_RenderSetScale(a.renderer, 0.5f, 0.5f);
+	filledPolygonRGBA(a.renderer, vx, vy, 4, WHITE, 255);
+	SDL_RenderSetScale(a.renderer, 1.0f, 1.0f);
+	SDLTest_AssertCheck(GfxTest_GetPixel(&a, 32, 62) != 0xFF000000, "scale 0.5: bottom rows are filled");
+
+	GfxTest_DestroyCanvas(&a);
+	GfxTest_DestroyCanvas(&b);
+	SDL_FreeSurface(texture);
+	return TEST_COMPLETED;
+}
+
+#define POLY_THREADS    4
+#define POLY_ITERATIONS 300
+
+static Uint32 polygon_workload(void)
+{
+	GfxTestCanvas c;
+	Sint16 vx[200], vy[200];
+	Uint32 sum = 0;
+	int i, n;
+	if (GfxTest_CreateCanvas(&c, 64, 64)) {
+		return 0;
+	}
+	for (i = 0; i < POLY_ITERATIONS; i++) {
+		n = 4 + (i * 37) % 196;
+		make_star(vx, vy, n, 32, 32, 30, 10 + i % 15);
+		GfxTest_ClearCanvas(&c, 0, 0, 0);
+		filledPolygonRGBA(c.renderer, vx, vy, n, WHITE, 255);
+		sum = sum * 31u + (Uint32)GfxTest_CountPixelsNot(&c, 0xFF000000);
+	}
+	GfxTest_DestroyCanvas(&c);
+	return sum;
+}
+
+static int SDLCALL polygon_thread(void *data)
+{
+	*(Uint32 *)data = polygon_workload();
+	return 0;
+}
+
+/* filledPolygon without MT buffers must be thread-safe (PRIM-002). */
+static int api_polygon_threads(void *arg)
+{
+	SDL_Thread *threads[POLY_THREADS];
+	Uint32 sums[POLY_THREADS];
+	Uint32 expected;
+	int i;
+	(void)arg;
+	expected = polygon_workload();
+	for (i = 0; i < POLY_THREADS; i++) {
+		sums[i] = 0;
+		threads[i] = SDL_CreateThread(polygon_thread, "poly", &sums[i]);
+	}
+	for (i = 0; i < POLY_THREADS; i++) {
+		SDL_WaitThread(threads[i], NULL);
+		SDLTest_AssertCheck(sums[i] == expected, "thread %d result %08x equals single-threaded %08x", i, sums[i], expected);
+	}
+	return TEST_COMPLETED;
+}
 /* Drawing with a NULL renderer must fail cleanly. */
 static int api_null_renderer(void *arg)
 {
@@ -706,6 +857,9 @@ static const SDLTest_TestCaseReference api_color_ref = {api_color_equals_rgba, "
 static const SDLTest_TestCaseReference api_invalid_ref = {api_invalid_parameters, "api_invalid_parameters", "Invalid parameters return -1", TEST_ENABLED};
 static const SDLTest_TestCaseReference api_rbox_ref = {api_rounded_box_fill, "api_rounded_box_fill", "Rounded box bounds and fill (PRIM-004)", TEST_ENABLED};
 static const SDLTest_TestCaseReference api_arc_ref = {api_arc_full_circle, "api_arc_full_circle", "arc 0..360 (PRIM-005)", TEST_ENABLED};
+static const SDLTest_TestCaseReference api_poly_large_ref = {api_polygon_large_coords, "api_polygon_large_coords", "Polygon fill with large coordinates (PRIM-007, PRIM-013)", TEST_ENABLED};
+static const SDLTest_TestCaseReference api_poly_clip_ref = {api_polygon_viewport_clip, "api_polygon_viewport_clip", "Polygon fill row clipping (PERF-001)", TEST_ENABLED};
+static const SDLTest_TestCaseReference api_poly_threads_ref = {api_polygon_threads, "api_polygon_threads", "Polygon fill from several threads (PRIM-002)", TEST_ENABLED};
 static const SDLTest_TestCaseReference api_null_ref = {api_null_renderer, "api_null_renderer", "NULL renderer returns -1", TEST_ENABLED};
 static const SDLTest_TestCaseReference api_text_ref = {api_text_after_renderer_change, "api_text_after_renderer_change", "Text with a new renderer", TEST_ENABLED};
 static const SDLTest_TestCaseReference api_text2_ref = {api_text_two_renderers, "api_text_two_renderers", "Text on two renderers (FONT-001)", TEST_ENABLED};
@@ -716,6 +870,6 @@ static const SDLTest_TestCaseReference *primitivesTests[] = {
 	&golden_aacircle_ref, &golden_filled_circle_ref, &golden_arc_ref, &golden_ellipse_ref, &golden_aaellipse_ref,
 	&golden_filled_ellipse_ref, &golden_pie_ref, &golden_filled_pie_ref, &golden_trigon_ref, &golden_polygon_ref,
 	&golden_aapolygon_ref, &golden_filled_polygon_ref, &golden_textured_polygon_ref, &golden_bezier_ref, &golden_text_ref,
-	&golden_blend_overlap_ref, &api_color_ref, &api_invalid_ref, &api_rbox_ref, &api_arc_ref, &api_null_ref, &api_text_ref, &api_text2_ref, NULL};
+	&golden_blend_overlap_ref, &api_color_ref, &api_invalid_ref, &api_rbox_ref, &api_arc_ref, &api_poly_large_ref, &api_poly_clip_ref, &api_poly_threads_ref, &api_null_ref, &api_text_ref, &api_text2_ref, NULL};
 
 SDLTest_TestSuiteReference primitivesTestSuite = {"Primitives", NULL, primitivesTests, NULL};

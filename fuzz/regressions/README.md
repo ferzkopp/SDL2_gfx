@@ -5,4 +5,6 @@ finding is fixed, move the input into `fuzz/corpus/<target>/` so it is replayed 
 
 | File | Finding | Notes |
 |---|---|---|
-| `primitives-timeout-b993262a...` | PERF-001 | `filledPieRGBA` with radius 25557 runs > 10 s |
+
+Fixed and moved to the corpus: `rotozoom/regression-roto002` (ROTO-002), `primitives/regression-perf001`
+(PERF-001, `filledPieRGBA` with radius 25557 took > 10 s, now 0.08 s).

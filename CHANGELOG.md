@@ -19,6 +19,13 @@ All notable changes to SDL2_gfx. The `archive/1.0.4` branch and tag `v1.0.4` con
 - `arcRGBA`/`arcColor` with a span of 360 degrees (e.g. 0 to 360) draw a full circle instead of nothing (PRIM-005).
 - `texturedPolygon`/`texturedPolygonMT` no longer call `SDL_RenderPresent` (PRIM-001).
 - `SDL_initFramerate`/`SDL_setFramerate` accept a NULL manager (no-op / -1) instead of crashing (FRM-001).
+- Filled and textured polygons (and everything built on them: pies, trigons, thick lines):
+  - thread-safe: no global intersection buffer any more, which also leaked (PRIM-002, PRIM-006)
+  - correct for coordinates spanning more than 32767 pixels (PRIM-007)
+  - only rows/columns inside the viewport and clip rectangle are processed: huge shapes such as
+    `filledPieRGBA` with radius 25557 take milliseconds instead of > 10 s (PERF-001)
+  - `texturedPolygon` returns 0 on success as documented (it returned 1, PRIM-013); the documentation of
+    `texture_dx`/`texture_dy` describes the actual (asymmetric) mapping (PRIM-014)
 - GitHub is now the primary development repository.
 - Build: replaced the Visual Studio solution/projects with CMake (presets for Windows/MSVC and Linux),
   exported CMake package (`find_package(SDL2_gfx)`, targets `SDL2_gfx::SDL2_gfx` /

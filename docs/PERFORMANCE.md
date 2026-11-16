@@ -92,3 +92,17 @@ Units: primitives and rotozoom in operations per second, image filters in MB/s.
 - Image filters: MSVC 19.51 vectorizes most loops; saturating add/multiply loops still run at
   0.7-0.9 GB/s versus 20-40 GB/s for compare/select loops (GCC/clang emit saturating SIMD
   instructions for these patterns).
+
+## Changes
+
+Comparisons are A/B runs of the previous and the new commit on the same machine, back to back
+(`gfxbench --renderer software --time 2`, mean of two rounds); absolute values vary by 30-50%
+between sessions, so only compare numbers measured together.
+
+| Change | Primitive | Before | After |
+|---|---|---|---|
+| Polygon fill rewrite (PRIM-002/007, PERF-001) | filledPolygon(8) | 33,586 | 37,652 (+12%) |
+| | filledPolygon(8) (blend) | 20,213 | 23,763 (+18%) |
+| | filledPie | 46,753 | 52,830 (+13%) |
+| | filledTrigon, texturedPolygon(8), thickLine(5) | | unchanged (±2%) |
+| | `filledPieRGBA` radius 25557 (fuzzer input, ASan build) | > 10 s | 0.08 s |

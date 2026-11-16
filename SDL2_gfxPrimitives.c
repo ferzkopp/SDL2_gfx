@@ -2632,34 +2632,176 @@ int aapolygonRGBA(SDL_Renderer *renderer, const Sint16 *vx, const Sint16 *vy, in
 /*!
 \brief Internal helper qsort callback functions used in filled polygon drawing.
 
-\param a The surface to draw on.
-\param b Vertex array containing X coordinates of the points of the polygon.
+\param a Pointer to the first intersection.
+\param b Pointer to the second intersection.
 
 \returns Returns 0 if a==b, a negative number if a<b or a positive number if a>b.
 */
 int _gfxPrimitivesCompareInt(const void *a, const void *b)
 {
-	return (*(const int *)a) - (*(const int *)b);
+	const int ia = *(const int *)a;
+	const int ib = *(const int *)b;
+
+	/* No subtraction: the difference of two 16.16 intersections can overflow (PRIM-007) */
+	return (ia > ib) - (ia < ib);
 }
 
 /*!
-\brief Global vertex array to use if optional parameters are not given in filledPolygonMT calls.
-
-Note: Used for non-multithreaded (default) operation of filledPolygonMT.
+\brief Number of edge intersections that fit into the stack buffer of the polygon fill functions.
 */
-static int *gfxPrimitivesPolyIntsGlobal = NULL;
+#define GFX_POLY_STACK_INTS 64
 
 /*!
-\brief Flag indicating if global vertex array was already allocated.
+\brief Internal helper to get a buffer for the edge intersections of a polygon with n vertices.
 
-Note: Used for non-multithreaded (default) operation of filledPolygonMT.
+Without a caller-provided cache (polyInts or polyAllocated NULL) the stack buffer is used for small
+polygons and a temporary buffer is allocated for larger ones (no global state, PRIM-002). A
+caller-provided cache is grown with realloc as needed and remains owned by the caller.
+
+\param n Number of vertices of the polygon.
+\param stackInts Stack buffer with GFX_POLY_STACK_INTS entries.
+\param polyInts Optional caller-provided cache.
+\param polyAllocated Optional size of the caller-provided cache.
+
+\returns The buffer or NULL if out of memory.
 */
-static int gfxPrimitivesPolyAllocatedGlobal = 0;
+static int *_gfxPrimitivesPolyBuffer(int n, int *stackInts, int **polyInts, int *polyAllocated)
+{
+	int *buffer;
+
+	if (n > (int)(SDL_MAX_SINT32 / sizeof(int))) {
+		return NULL;
+	}
+	if ((polyInts == NULL) || (polyAllocated == NULL)) {
+		if (n <= GFX_POLY_STACK_INTS) {
+			return stackInts;
+		}
+		return (int *)malloc(sizeof(int) * (size_t)n);
+	}
+	if ((*polyAllocated >= n) && (*polyInts != NULL)) {
+		return *polyInts;
+	}
+	buffer = (int *)realloc((*polyAllocated > 0) ? *polyInts : NULL, sizeof(int) * (size_t)n);
+	if (buffer == NULL) {
+		/* The caller's cache is unchanged and remains valid (PRIM-006) */
+		return NULL;
+	}
+	*polyInts = buffer;
+	*polyAllocated = n;
+	return buffer;
+}
+
+/*!
+\brief Internal helper to release a buffer returned by _gfxPrimitivesPolyBuffer.
+*/
+static void _gfxPrimitivesPolyBufferFree(int *buffer, const int *stackInts, int **polyInts, int *polyAllocated)
+{
+	if (((polyInts == NULL) || (polyAllocated == NULL)) && (buffer != stackInts)) {
+		free(buffer);
+	}
+}
+
+/*!
+\brief Internal helper to get the range of rows and columns visible in the viewport and clip rectangle.
+
+Drawing coordinates are relative to the viewport and in logical (unscaled) units, like the rectangles
+returned by SDL_RenderGetViewport and SDL_RenderGetClipRect. One extra row/column on each side covers
+rounding with fractional scale factors; SDL clips anything drawn outside anyway (PERF-001).
+
+\param renderer The renderer to draw on.
+\param xmin Pointer to the first visible column.
+\param ymin Pointer to the first visible row.
+\param xmax Pointer to the last visible column.
+\param ymax Pointer to the last visible row.
+*/
+static void _gfxPrimitivesVisibleArea(SDL_Renderer *renderer, int *xmin, int *ymin, int *xmax, int *ymax)
+{
+	SDL_Rect viewport, clip;
+
+	*xmin = *ymin = -32768;
+	*xmax = *ymax = 32767;
+	SDL_RenderGetViewport(renderer, &viewport);
+	if ((viewport.w > 0) && (viewport.h > 0)) {
+		*xmin = -1;
+		*ymin = -1;
+		*xmax = viewport.w;
+		*ymax = viewport.h;
+	}
+	SDL_RenderGetClipRect(renderer, &clip);
+	if ((clip.w > 0) && (clip.h > 0)) {
+		*xmin = SDL_max(*xmin, clip.x - 1);
+		*ymin = SDL_max(*ymin, clip.y - 1);
+		*xmax = SDL_min(*xmax, clip.x + clip.w);
+		*ymax = SDL_min(*ymax, clip.y + clip.h);
+	}
+}
+/*!
+\brief Internal helper to compute the sorted intersections of the polygon edges with row y.
+
+The intersections are 16.16 fixed point x coordinates. The intermediate products use 64-bit math
+since they overflow int for polygons spanning more than 32767 pixels (PRIM-007); the results are
+between the edge endpoints and fit into an int.
+
+\param vx Vertex array containing X coordinates of the points of the polygon.
+\param vy Vertex array containing Y coordinates of the points of the polygon.
+\param n Number of points in the vertex array.
+\param y The row.
+\param maxy The largest Y coordinate of the polygon.
+\param ints Buffer for at least n intersections.
+
+\returns The number of intersections.
+*/
+static int _gfxPrimitivesPolyIntersections(const Sint16 *vx, const Sint16 *vy, int n, int y, int maxy, int *ints)
+{
+	int i, ind1, ind2;
+	int x1, y1, x2, y2;
+	int count = 0;
+
+	for (i = 0; i < n; i++) {
+		if (!i) {
+			ind1 = n - 1;
+			ind2 = 0;
+		} else {
+			ind1 = i - 1;
+			ind2 = i;
+		}
+		y1 = vy[ind1];
+		y2 = vy[ind2];
+		if (y1 < y2) {
+			x1 = vx[ind1];
+			x2 = vx[ind2];
+		} else if (y1 > y2) {
+			y2 = vy[ind1];
+			y1 = vy[ind2];
+			x2 = vx[ind1];
+			x1 = vx[ind2];
+		} else {
+			continue;
+		}
+		if (((y >= y1) && (y < y2)) || ((y == maxy) && (y > y1) && (y <= y2))) {
+			ints[count++] = (int)((((Sint64)65536 * (y - y1)) / (y2 - y1)) * (x2 - x1) + (Sint64)65536 * x1);
+		}
+	}
+
+	qsort(ints, count, sizeof(int), _gfxPrimitivesCompareInt);
+
+	return count;
+}
+
+/*!
+\brief Internal helper to round a 16.16 intersection (moved inwards by offset) to a pixel coordinate.
+*/
+static Sint16 _gfxPrimitivesPolyRound(int v, int offset)
+{
+	const Sint64 w = (Sint64)v + offset;
+
+	return (Sint16)((w >> 16) + ((w & 32768) >> 15));
+}
 
 /*!
 \brief Draw filled polygon with alpha blending (multi-threaded capable).
 
-Note: The last two parameters are optional; but are required for multithreaded operation.  
+Note: The last two parameters are optional. Without them a temporary buffer is used, which is thread-safe as well.
 
 \param renderer The renderer to draw on.
 \param vx Vertex array containing X coordinates of the points of the filled polygon.
@@ -2669,100 +2811,28 @@ Note: The last two parameters are optional; but are required for multithreaded o
 \param g The green value of the filled polygon to draw. 
 \param b The blue value of the filled polygon to draw. 
 \param a The alpha value of the filled polygon to draw.
-\param polyInts Preallocated, temporary vertex array used for sorting vertices. Required for multithreaded operation; set to NULL otherwise.
-\param polyAllocated Flag indicating if temporary vertex array was allocated. Required for multithreaded operation; set to NULL otherwise.
+\param polyInts Optional cache for the intersection buffer (initialize to NULL; release with free()), or NULL.
+\param polyAllocated Optional size of the cache (initialize to 0), or NULL.
 
 \returns Returns 0 on success, -1 on failure.
 */
 int filledPolygonRGBAMT(SDL_Renderer *renderer, const Sint16 *vx, const Sint16 *vy, int n, Uint8 r, Uint8 g, Uint8 b, Uint8 a, int **polyInts, int *polyAllocated)
 {
 	int result;
-	int i;
-	int y, xa, xb;
-	int miny, maxy;
-	int x1, y1;
-	int x2, y2;
-	int ind1, ind2;
-	int ints;
-	int *gfxPrimitivesPolyInts = NULL;
-	int *gfxPrimitivesPolyIntsNew = NULL;
-	int gfxPrimitivesPolyAllocated = 0;
+	int i, y, ints;
+	int miny, maxy, ystart, yend;
+	int xa, xb, visxmin, visxmax;
+	int stackInts[GFX_POLY_STACK_INTS];
+	int *buffer;
 
 	/*
-	* Vertex array NULL check 
+	* Parameter checks
 	*/
-	if (vx == NULL) {
+	if ((renderer == NULL) || (vx == NULL) || (vy == NULL)) {
 		return (-1);
 	}
-	if (vy == NULL) {
-		return (-1);
-	}
-
-	/*
-	* Sanity check number of edges
-	*/
 	if (n < 3) {
 		return -1;
-	}
-
-	/*
-	* Map polygon cache  
-	*/
-	if ((polyInts == NULL) || (polyAllocated == NULL)) {
-		/* Use global cache */
-		gfxPrimitivesPolyInts = gfxPrimitivesPolyIntsGlobal;
-		gfxPrimitivesPolyAllocated = gfxPrimitivesPolyAllocatedGlobal;
-	} else {
-		/* Use local cache */
-		gfxPrimitivesPolyInts = *polyInts;
-		gfxPrimitivesPolyAllocated = *polyAllocated;
-	}
-
-	/*
-	* Allocate temp array, only grow array 
-	*/
-	if (!gfxPrimitivesPolyAllocated) {
-		gfxPrimitivesPolyInts = (int *)malloc(sizeof(int) * n);
-		gfxPrimitivesPolyAllocated = n;
-	} else {
-		if (gfxPrimitivesPolyAllocated < n) {
-			gfxPrimitivesPolyIntsNew = (int *)realloc(gfxPrimitivesPolyInts, sizeof(int) * n);
-			if (!gfxPrimitivesPolyIntsNew) {
-				if (!gfxPrimitivesPolyInts) {
-					free(gfxPrimitivesPolyInts);
-					gfxPrimitivesPolyInts = NULL;
-				}
-				gfxPrimitivesPolyAllocated = 0;
-			} else {
-				gfxPrimitivesPolyInts = gfxPrimitivesPolyIntsNew;
-				gfxPrimitivesPolyAllocated = n;
-			}
-		}
-	}
-
-	/*
-	* Check temp array
-	*/
-	if (gfxPrimitivesPolyInts == NULL) {
-		gfxPrimitivesPolyAllocated = 0;
-	}
-
-	/*
-	* Update cache variables
-	*/
-	if ((polyInts == NULL) || (polyAllocated == NULL)) {
-		gfxPrimitivesPolyIntsGlobal = gfxPrimitivesPolyInts;
-		gfxPrimitivesPolyAllocatedGlobal = gfxPrimitivesPolyAllocated;
-	} else {
-		*polyInts = gfxPrimitivesPolyInts;
-		*polyAllocated = gfxPrimitivesPolyAllocated;
-	}
-
-	/*
-	* Check temp array again
-	*/
-	if (gfxPrimitivesPolyInts == NULL) {
-		return (-1);
 	}
 
 	/*
@@ -2779,58 +2849,50 @@ int filledPolygonRGBAMT(SDL_Renderer *renderer, const Sint16 *vx, const Sint16 *
 	}
 
 	/*
-	* Draw, scanning y 
+	* Set color 
 	*/
 	result = 0;
-	for (y = miny; (y <= maxy); y++) {
-		ints = 0;
-		for (i = 0; (i < n); i++) {
-			if (!i) {
-				ind1 = n - 1;
-				ind2 = 0;
-			} else {
-				ind1 = i - 1;
-				ind2 = i;
-			}
-			y1 = vy[ind1];
-			y2 = vy[ind2];
-			if (y1 < y2) {
-				x1 = vx[ind1];
-				x2 = vx[ind2];
-			} else if (y1 > y2) {
-				y2 = vy[ind1];
-				y1 = vy[ind2];
-				x2 = vx[ind1];
-				x1 = vx[ind2];
-			} else {
-				continue;
-			}
-			if (((y >= y1) && (y < y2)) || ((y == maxy) && (y > y1) && (y <= y2))) {
-				gfxPrimitivesPolyInts[ints++] = ((65536 * (y - y1)) / (y2 - y1)) * (x2 - x1) + (65536 * x1);
-			}
-		}
+	result |= SDL_SetRenderDrawBlendMode(renderer, (a == 255) ? SDL_BLENDMODE_NONE : SDL_BLENDMODE_BLEND);
+	result |= SDL_SetRenderDrawColor(renderer, r, g, b, a);
 
-		qsort(gfxPrimitivesPolyInts, ints, sizeof(int), _gfxPrimitivesCompareInt);
+	/*
+	* Only scan visible rows
+	*/
+	_gfxPrimitivesVisibleArea(renderer, &visxmin, &ystart, &visxmax, &yend);
+	ystart = SDL_max(ystart, miny);
+	yend = SDL_min(yend, maxy);
+	if (ystart > yend) {
+		return (result);
+	}
 
-		/*
-		* Set color 
-		*/
-		result = 0;
-		result |= SDL_SetRenderDrawBlendMode(renderer, (a == 255) ? SDL_BLENDMODE_NONE : SDL_BLENDMODE_BLEND);
-		result |= SDL_SetRenderDrawColor(renderer, r, g, b, a);
+	buffer = _gfxPrimitivesPolyBuffer(n, stackInts, polyInts, polyAllocated);
+	if (buffer == NULL) {
+		return (-1);
+	}
 
-		for (i = 0; (i < ints); i += 2) {
-			xa = gfxPrimitivesPolyInts[i] + 1;
-			xa = (xa >> 16) + ((xa & 32768) >> 15);
-			xb = gfxPrimitivesPolyInts[i + 1] - 1;
-			xb = (xb >> 16) + ((xb & 32768) >> 15);
-			result |= hline(renderer, xa, xb, y);
+	/*
+	* Draw, scanning y 
+	*/
+	for (y = ystart; (y <= yend); y++) {
+		ints = _gfxPrimitivesPolyIntersections(vx, vy, n, y, maxy, buffer);
+		for (i = 0; (i + 1 < ints); i += 2) {
+			xa = _gfxPrimitivesPolyRound(buffer[i], 1);
+			xb = _gfxPrimitivesPolyRound(buffer[i + 1], -1);
+			if (xa <= xb) {
+				xa = SDL_max(xa, visxmin);
+				xb = SDL_min(xb, visxmax);
+				if (xa > xb) {
+					continue;
+				}
+			}
+			result |= hline(renderer, (Sint16)xa, (Sint16)xb, (Sint16)y);
 		}
 	}
 
+	_gfxPrimitivesPolyBufferFree(buffer, stackInts, polyInts, polyAllocated);
+
 	return (result);
 }
-
 /*!
 \brief Draw filled polygon with alpha blending.
 
@@ -2885,7 +2947,7 @@ int filledPolygonRGBA(SDL_Renderer *renderer, const Sint16 *vx, const Sint16 *vy
 */
 int _HLineTextured(SDL_Renderer *renderer, Sint16 x1, Sint16 x2, Sint16 y, SDL_Texture *texture, int texture_w, int texture_h, int texture_dx, int texture_dy)
 {
-	Sint16 w;
+	int w;
 	Sint16 xtmp;
 	int result = 0;
 	int texture_x_walker;
@@ -2936,7 +2998,7 @@ int _HLineTextured(SDL_Renderer *renderer, Sint16 x1, Sint16 x2, Sint16 y, SDL_T
 		source_rect.x = texture_x_walker;
 		dst_rect.x = x1;
 		dst_rect.w = source_rect.w;
-		result = (SDL_RenderCopy(renderer, texture, &source_rect, &dst_rect) == 0);
+		result = SDL_RenderCopy(renderer, texture, &source_rect, &dst_rect);
 	} else {
 		/* we need to draw multiple times */
 		/* draw the first segment */
@@ -2945,7 +3007,7 @@ int _HLineTextured(SDL_Renderer *renderer, Sint16 x1, Sint16 x2, Sint16 y, SDL_T
 		source_rect.x = texture_x_walker;
 		dst_rect.x = x1;
 		dst_rect.w = source_rect.w;
-		result |= (SDL_RenderCopy(renderer, texture, &source_rect, &dst_rect) == 0);
+		result |= SDL_RenderCopy(renderer, texture, &source_rect, &dst_rect);
 		write_width = texture_w;
 
 		/* now draw the rest */
@@ -2958,7 +3020,7 @@ int _HLineTextured(SDL_Renderer *renderer, Sint16 x1, Sint16 x2, Sint16 y, SDL_T
 			source_rect.w = write_width;
 			dst_rect.x = x1 + pixels_written;
 			dst_rect.w = source_rect.w;
-			result |= (SDL_RenderCopy(renderer, texture, &source_rect, &dst_rect) == 0);
+			result |= SDL_RenderCopy(renderer, texture, &source_rect, &dst_rect);
 			pixels_written += write_width;
 		}
 	}
@@ -2974,11 +3036,12 @@ int _HLineTextured(SDL_Renderer *renderer, Sint16 x1, Sint16 x2, Sint16 y, SDL_T
 \param vy array of x vector components
 \param n the amount of vectors in the vx and vy array
 \param texture the sdl surface to use to fill the polygon
-\param texture_dx the offset of the texture relative to the screeen. If you move the polygon 10 pixels 
-to the left and want the texture to apear the same you need to increase the texture_dx value
-\param texture_dy see texture_dx
-\param polyInts Preallocated temp array storage for vertex sorting (used for multi-threaded operation)
-\param polyAllocated Flag indicating oif the temp array was allocated (used for multi-threaded operation)
+\param texture_dx Horizontal texture offset: the pixel at x uses texture column (x - texture_dx) modulo the texture width.
+\param texture_dy Vertical texture offset: the pixel at y uses texture row (y + texture_dy) modulo the texture height.
+Note the different signs, kept for compatibility (PRIM-014). To move the texture together with a polygon moved
+by (mx, my), add mx to texture_dx and subtract my from texture_dy.
+\param polyInts Optional cache for the intersection buffer (initialize to NULL; release with free()), or NULL.
+\param polyAllocated Optional size of the cache (initialize to 0), or NULL.
 
 \returns Returns 0 on success, -1 on failure.
 */
@@ -2986,104 +3049,55 @@ int texturedPolygonMT(SDL_Renderer *renderer, const Sint16 *vx, const Sint16 *vy
 	SDL_Surface *texture, int texture_dx, int texture_dy, int **polyInts, int *polyAllocated)
 {
 	int result;
-	int i;
-	int y, xa, xb;
-	int minx, maxx, miny, maxy;
-	int x1, y1;
-	int x2, y2;
-	int ind1, ind2;
-	int ints;
-	int *gfxPrimitivesPolyInts = NULL;
-	int *gfxPrimitivesPolyIntsTemp = NULL;
-	int gfxPrimitivesPolyAllocated = 0;
+	int i, y, ints;
+	int miny, maxy, ystart, yend;
+	int xa, xb, visxmin, visxmax;
+	int stackInts[GFX_POLY_STACK_INTS];
+	int *buffer;
 	SDL_Texture *textureAsTexture = NULL;
 
 	/*
-	* Sanity check number of edges
+	* Parameter checks
 	*/
+	if ((renderer == NULL) || (vx == NULL) || (vy == NULL) || (texture == NULL)) {
+		return (-1);
+	}
 	if (n < 3) {
 		return -1;
 	}
 
 	/*
-	* Map polygon cache  
-	*/
-	if ((polyInts == NULL) || (polyAllocated == NULL)) {
-		/* Use global cache */
-		gfxPrimitivesPolyInts = gfxPrimitivesPolyIntsGlobal;
-		gfxPrimitivesPolyAllocated = gfxPrimitivesPolyAllocatedGlobal;
-	} else {
-		/* Use local cache */
-		gfxPrimitivesPolyInts = *polyInts;
-		gfxPrimitivesPolyAllocated = *polyAllocated;
-	}
-
-	/*
-	* Allocate temp array, only grow array 
-	*/
-	if (!gfxPrimitivesPolyAllocated) {
-		gfxPrimitivesPolyInts = (int *)malloc(sizeof(int) * n);
-		gfxPrimitivesPolyAllocated = n;
-	} else {
-		if (gfxPrimitivesPolyAllocated < n) {
-			gfxPrimitivesPolyIntsTemp = (int *)realloc(gfxPrimitivesPolyInts, sizeof(int) * n);
-			if (gfxPrimitivesPolyIntsTemp == NULL) {
-				/* Realloc failed - keeps original memory block, but fails this operation */
-				return (-1);
-			}
-			gfxPrimitivesPolyInts = gfxPrimitivesPolyIntsTemp;
-			gfxPrimitivesPolyAllocated = n;
-		}
-	}
-
-	/*
-	* Check temp array
-	*/
-	if (gfxPrimitivesPolyInts == NULL) {
-		gfxPrimitivesPolyAllocated = 0;
-	}
-
-	/*
-	* Update cache variables
-	*/
-	if ((polyInts == NULL) || (polyAllocated == NULL)) {
-		gfxPrimitivesPolyIntsGlobal = gfxPrimitivesPolyInts;
-		gfxPrimitivesPolyAllocatedGlobal = gfxPrimitivesPolyAllocated;
-	} else {
-		*polyInts = gfxPrimitivesPolyInts;
-		*polyAllocated = gfxPrimitivesPolyAllocated;
-	}
-
-	/*
-	* Check temp array again
-	*/
-	if (gfxPrimitivesPolyInts == NULL) {
-		return (-1);
-	}
-
-	/*
-	* Determine X,Y minima,maxima 
+	* Determine Y maxima 
 	*/
 	miny = vy[0];
 	maxy = vy[0];
-	minx = vx[0];
-	maxx = vx[0];
 	for (i = 1; (i < n); i++) {
 		if (vy[i] < miny) {
 			miny = vy[i];
 		} else if (vy[i] > maxy) {
 			maxy = vy[i];
 		}
-		if (vx[i] < minx) {
-			minx = vx[i];
-		} else if (vx[i] > maxx) {
-			maxx = vx[i];
-		}
+	}
+
+	/*
+	* Only scan visible rows
+	*/
+	_gfxPrimitivesVisibleArea(renderer, &visxmin, &ystart, &visxmax, &yend);
+	ystart = SDL_max(ystart, miny);
+	yend = SDL_min(yend, maxy);
+	if (ystart > yend) {
+		return (0);
+	}
+
+	buffer = _gfxPrimitivesPolyBuffer(n, stackInts, polyInts, polyAllocated);
+	if (buffer == NULL) {
+		return (-1);
 	}
 
 	/* Create texture for drawing */
 	textureAsTexture = SDL_CreateTextureFromSurface(renderer, texture);
 	if (textureAsTexture == NULL) {
+		_gfxPrimitivesPolyBufferFree(buffer, stackInts, polyInts, polyAllocated);
 		return -1;
 	}
 	SDL_SetTextureBlendMode(textureAsTexture, SDL_BLENDMODE_BLEND);
@@ -3092,50 +3106,28 @@ int texturedPolygonMT(SDL_Renderer *renderer, const Sint16 *vx, const Sint16 *vy
 	* Draw, scanning y 
 	*/
 	result = 0;
-	for (y = miny; (y <= maxy); y++) {
-		ints = 0;
-		for (i = 0; (i < n); i++) {
-			if (!i) {
-				ind1 = n - 1;
-				ind2 = 0;
-			} else {
-				ind1 = i - 1;
-				ind2 = i;
+	for (y = ystart; (y <= yend); y++) {
+		ints = _gfxPrimitivesPolyIntersections(vx, vy, n, y, maxy, buffer);
+		for (i = 0; (i + 1 < ints); i += 2) {
+			xa = _gfxPrimitivesPolyRound(buffer[i], 1);
+			xb = _gfxPrimitivesPolyRound(buffer[i + 1], -1);
+			if (xa <= xb) {
+				/* Skip invisible parts; the texture offset is derived from the start column */
+				xa = SDL_max(xa, visxmin);
+				xb = SDL_min(xb, visxmax);
+				if (xa > xb) {
+					continue;
+				}
 			}
-			y1 = vy[ind1];
-			y2 = vy[ind2];
-			if (y1 < y2) {
-				x1 = vx[ind1];
-				x2 = vx[ind2];
-			} else if (y1 > y2) {
-				y2 = vy[ind1];
-				y1 = vy[ind2];
-				x2 = vx[ind1];
-				x1 = vx[ind2];
-			} else {
-				continue;
-			}
-			if (((y >= y1) && (y < y2)) || ((y == maxy) && (y > y1) && (y <= y2))) {
-				gfxPrimitivesPolyInts[ints++] = ((65536 * (y - y1)) / (y2 - y1)) * (x2 - x1) + (65536 * x1);
-			}
-		}
-
-		qsort(gfxPrimitivesPolyInts, ints, sizeof(int), _gfxPrimitivesCompareInt);
-
-		for (i = 0; (i < ints); i += 2) {
-			xa = gfxPrimitivesPolyInts[i] + 1;
-			xa = (xa >> 16) + ((xa & 32768) >> 15);
-			xb = gfxPrimitivesPolyInts[i + 1] - 1;
-			xb = (xb >> 16) + ((xb & 32768) >> 15);
-			result |= _HLineTextured(renderer, xa, xb, y, textureAsTexture, texture->w, texture->h, texture_dx, texture_dy);
+			result |= _HLineTextured(renderer, (Sint16)xa, (Sint16)xb, (Sint16)y, textureAsTexture, texture->w, texture->h, texture_dx, texture_dy);
 		}
 	}
 
 	SDL_DestroyTexture(textureAsTexture);
+	_gfxPrimitivesPolyBufferFree(buffer, stackInts, polyInts, polyAllocated);
 
 	return (result);
 }
-
 /*!
 \brief Draws a polygon filled with the given texture. 
 
@@ -3146,9 +3138,10 @@ This standard version is calling multithreaded versions with NULL cache paramete
 \param vy array of x vector components
 \param n the amount of vectors in the vx and vy array
 \param texture the sdl surface to use to fill the polygon
-\param texture_dx the offset of the texture relative to the screeen. if you move the polygon 10 pixels 
-to the left and want the texture to apear the same you need to increase the texture_dx value
-\param texture_dy see texture_dx
+\param texture_dx Horizontal texture offset: the pixel at x uses texture column (x - texture_dx) modulo the texture width.
+\param texture_dy Vertical texture offset: the pixel at y uses texture row (y + texture_dy) modulo the texture height.
+Note the different signs, kept for compatibility (PRIM-014). To move the texture together with a polygon moved
+by (mx, my), add mx to texture_dx and subtract my from texture_dy.
 
 \returns Returns 0 on success, -1 on failure.
 */
