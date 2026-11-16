@@ -15,7 +15,11 @@ API and draws the same pixels.
   different x/y zoom, 8-bit zoom with mirroring (crash), NaN/huge rotozoom factors, `shrinkSurface` factor 0,
   rounded boxes with large radii, full-circle arcs, polygons spanning more than 32767 pixels, `texturedPolygon`
   calling `SDL_RenderPresent`, semi-transparent primitives blending pixels twice, invisible one-pixel spans on the
-  software renderer, framerate delay after 49.7 days, palette of 8-bit `rotateSurface90Degrees` results.
+  software renderer, framerate delay after 49.7 days, palette of 8-bit `rotateSurface90Degrees` results, ellipses
+  with radii above about 1000 and anti-aliased lines longer than 32767 pixels (wrong shape), rotozoom with very
+  small zoom factors or sources wider than 32767 pixels.
+- Tested on Windows (MSVC, Direct3D/OpenGL) and Linux (GCC, clang with AddressSanitizer and
+  UndefinedBehaviorSanitizer, OpenGL), with golden-image tests and fuzzing.
 - Thread-safe polygon fills; only visible rows are processed.
 
 ## Upgrade notes
