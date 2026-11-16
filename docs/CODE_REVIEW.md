@@ -20,10 +20,11 @@ name the open finding they document).
 | MSVC `/analyze` (`scripts/analyze.ps1`) | 0 C6xxx defects (now: 0) |
 | clang-tidy 23 (`.clang-tidy`) | 23 (+287 `bugprone-signed-bitwise`, disabled as noise; now: 0) |
 | cppcheck 2.22 | 6 (now: 0) |
-| Golden-image and unit tests (`test/`) | API-001, FONT-001, FRM-001, IMGF-002, PRIM-002, PRIM-004, PRIM-005, PRIM-012, PRIM-013, PRIM-015, ROTO-001, ROTO-005, TOOL-001 |
+| Golden-image and unit tests (`test/`) | API-001, FONT-001, FRM-001, IMGF-002, PRIM-002, PRIM-004, PRIM-005, PRIM-012, PRIM-013, PRIM-015, PRIM-018, PRIM-019, ROTO-001, ROTO-005, TOOL-001 |
 | Hardware renderer tests (`PrimitivesGPU`), A/B benchmarks | PERF-002 |
 | libFuzzer + ASan (`fuzz/`), 5 min per target | ROTO-002 (crash), PERF-001 (timeouts); image filters and fonts clean |
 | libFuzzer + ASan after the fixes, 30 min per target | clean: primitives 3.0M, rotozoom 23M, imagefilter 51M, font 8M executions; no crashes, timeouts or OOMs |
+| Linux (Mint 22.3): GCC 13 `-Wall -Wextra -Werror`, clang 18 ASan + UBSan (`linux-fuzz`), libFuzzer with UBSan 5 min per target, NVIDIA OpenGL/GLES2 `PrimitivesGPU` | SA-005 (GCC warnings); UBSan: PRIM-018, PRIM-019, PRIM-020, ROTO-006 to ROTO-009; afterwards clean: primitives 112k, rotozoom 1.5M, imagefilter 3.4M, font 0.7M executions; golden images identical to Windows |
 | Manual review | PRIM-006, PRIM-007, PRIM-014, PERF-002, IMGF-001/003/004/006 |
 
 ## Findings
@@ -70,8 +71,16 @@ wrong output), **medium**, **low**. Status: open / fixed (commit) / wontfix (rea
 | PRIM-016 | low | primitives | Semi-transparent primitives blended some pixels twice: the horizontal end points of circles/ellipses, the corner/edge joints of rounded rectangles, pixels where polygon spans meet at a vertex, and the joints of bezier segments (most bezier pixels). | fixed ("Blend every pixel of a primitive once") — test `api_blend_once` covers 21 primitives |
 | FONT-002 | low | primitives/text | `gfxPrimitivesSetFont` accepted any glyph size; `ci * charSize` overflows 32 bits for glyphs above 16 MB (pointer wraps around). | fixed ("Reject oversized custom fonts") — sizes above 4096 select the built-in font |
 | ROTO-005 | low | rotozoom | `rotateSurface90Degrees` gave 8-bit results the default (white) palette instead of the palette of the source. Found while porting to SDL3. | fixed ("Keep the palette in rotateSurface90Degrees") |
+| PRIM-018 | medium | primitives | `aalineRGBA`: the 16.16 error step `((dy << 16) / dx) << 16` used signed shifts; for lines spanning 32768 pixels or more they overflowed (undefined behavior) and the line was drawn with a wrong slope. Found by UBSan on Linux. | fixed ("Fix undefined behavior found by the Linux sanitizers") — unsigned arithmetic; test `api_aaline_long` |
+| PRIM-019 | medium | primitives | `ellipseRGBA`/`filledEllipseRGBA` (midpoint algorithm) and `aaellipseRGBA` used 32-bit error terms that overflow for radii above about 1000 (aaellipse: 1200): large ellipses were drawn with a wrong shape or partly not at all. Found by UBSan on Linux. | fixed ("Fix undefined behavior found by the Linux sanitizers") — 64-bit error terms; test `api_ellipse_large` |
+| PRIM-020 | low | primitives | `thickLineRGBA` corners and bezier points were converted from `double` to `Sint16` without a range check (undefined beyond ±32767; in practice the coordinates wrapped around). | fixed ("Fix undefined behavior found by the Linux sanitizers") — clamped to the `Sint16` range |
+| ROTO-006 | low | rotozoom | 16.16 fixed-point setup shifted negative values left (`(src->w - dst->w) << 15`; undefined behavior). | fixed ("Fix undefined behavior found by the Linux sanitizers") — multiplications |
+| ROTO-007 | low | rotozoom | Smooth zoom to a destination one pixel wide or high divided by zero (an infinite step converted to `int`). | fixed ("Fix undefined behavior found by the Linux sanitizers") |
+| ROTO-008 | medium | rotozoom | The 16.16 source positions of the rotozoomer overflowed 32 bits for small zoom factors (steps above 32768 pixels) or large surfaces; the unsmoothed paths truncated the position to `short`, which sampled wrong pixels from sources wider than 32767. | fixed ("Fix undefined behavior found by the Linux sanitizers") — 64-bit positions |
+| ROTO-009 | low | rotozoom | `shrinkSurface` with a factor larger than the source size: the destination is empty with `pixels == NULL` and the loop did pointer arithmetic on NULL. | fixed ("Fix undefined behavior found by the Linux sanitizers") — empty destinations are skipped |
 | PRIM-005 | low | primitives | `arcRGBA(…, 0, 360)` draws nothing (angles reduced modulo 360 → empty range). | fixed ("Fix roundedBox, arc 0..360, texturedPolygon present and NULL FPS manager") |
 | SA-004 | low | craft | Dead stores, `switch` without `default`. | fixed ("Resolve static analysis findings") |
+| SA-005 | low | craft | GCC 13 warnings not reported by MSVC: helpers unused since the draw call batching (`pixel`, `hline`, `vline`, `line`, `pixelRGBAWeight`), missing `(void)` prototypes, a non-literal `SDL_Log` format in the `testgfx` demo, a possibly uninitialized `dest` in `testrotozoom`. | fixed ("Remove unused primitive helpers and fix GCC warnings", "Initialize the destination rectangle in testrotozoom") |
 
 ## Decisions
 

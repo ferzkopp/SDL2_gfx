@@ -17,6 +17,12 @@ All notable changes to SDL2_gfx. The `archive/1.0.4` branch and tag `v1.0.4` con
   than 0x0FFFFFFF pixels instead of converting them to garbage sizes (ROTO-004).
 - `shrinkSurface` returns NULL for factors < 1 instead of dividing by zero (ROTO-003).
 - `rotateSurface90Degrees` keeps the palette of 8-bit surfaces (ROTO-005).
+- Large shapes: ellipses and anti-aliased ellipses with radii above about 1000 have the correct shape (32-bit
+  overflow, PRIM-019); anti-aliased lines spanning 32768 pixels or more have the correct slope (PRIM-018); thick
+  lines and bezier curves beyond the coordinate range are clamped instead of wrapping around (PRIM-020).
+- Rotozoomer: 64-bit source positions, correct for small zoom factors and sources wider than 32767 pixels
+  (ROTO-008); no division by zero for a smooth zoom to one pixel (ROTO-007); `shrinkSurface` with a factor larger
+  than the source returns its empty surface without touching NULL pixels (ROTO-009); no undefined shifts (ROTO-006).
 - `roundedBoxRGBA` clamps large radii instead of flooding the target (PRIM-004) and fills narrow boxes
   completely (PRIM-012).
 - `arcRGBA`/`arcColor` with a span of 360 degrees (e.g. 0 to 360) draw a full circle instead of nothing (PRIM-005).
@@ -49,7 +55,8 @@ All notable changes to SDL2_gfx. The `archive/1.0.4` branch and tag `v1.0.4` con
 - Build: replaced the Visual Studio solution/projects with CMake (presets for Windows/MSVC and Linux),
   exported CMake package (`find_package(SDL2_gfx)`, targets `SDL2_gfx::SDL2_gfx` /
   `SDL2_gfx::SDL2_gfx-static`) and pkg-config file `SDL2_gfx.pc`; headers install to `include/SDL2`.
-- Added scripts to set up the Windows and Linux development environment and build a pinned SDL2.
+- Added scripts to set up the Windows and Linux development environment and build a pinned SDL2. Verified on Linux
+  (GCC, clang with AddressSanitizer and UndefinedBehaviorSanitizer, NVIDIA OpenGL).
 - Moved the interactive test programs to `demo/` and the sample images to `test/data/`; added CTest.
 - Added `LICENSE` (zlib) and this changelog; documentation in `docs/BUILDING.md`.
 - Image filters rewritten in portable C (the inline MMX assembly was removed):
