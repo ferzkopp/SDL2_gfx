@@ -503,7 +503,7 @@ void Draw(int start, int end)
 		}
 
 		/* Add white frame */
-		rectangleColor(renderer, 0, 0, picture->w - 1, picture->h - 1, 0xffffffff);
+		rectangleColor(renderer, 0, 0, (Sint16)(picture->w - 1), (Sint16)(picture->h - 1), 0xffffffff);
 
 		if (start <= 7) {
 			SDL_snprintf(messageText, 1024, "7.  rotozoom: Rotating and zooming, no interpolation");

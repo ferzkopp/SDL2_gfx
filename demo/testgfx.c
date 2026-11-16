@@ -115,7 +115,7 @@ void InitRandomPoints(int seed)
 
 		/* X-position dependent Alpha */
 		af = ((float)rx[i] / (float)(WIDTH / 2));
-		ra[i] = (int)(255.0 * af);
+		ra[i] = (char)(int)(255.0 * af);
 	}
 }
 
@@ -169,7 +169,7 @@ void ClearScreen(SDL_Renderer *renderer, const char *title)
 		fy = 0.0;
 		for (y = (HEIGHT - 40) / 2 + 60; y < HEIGHT; y++) {
 			fxy = 1.0f - fx * fy;
-			pixelRGBA(renderer, x, y, (int)(128.0 * fx * fx), (int)(128.0 * fxy * fxy), (int)(128.0 * fy * fy), 255);
+			pixelRGBA(renderer, (Sint16)x, (Sint16)y, (Uint8)(int)(128.0 * fx * fx), (Uint8)(int)(128.0 * fxy * fxy), (Uint8)(int)(128.0 * fy * fy), 255);
 			fy += stepy;
 		}
 		fx += stepx;
@@ -223,7 +223,7 @@ void ClearCenter(SDL_Renderer *renderer, const char *title)
 		}
 	}
 	textlength = (Sint16)strlen(title);
-	stringRGBA(renderer, WIDTH / 2 - 4 * textlength, r.y + 2, title, 255, 255, 255, 255);
+	stringRGBA(renderer, (Sint16)(WIDTH / 2 - 4 * textlength), (Sint16)(r.y + 2), title, 255, 255, 255, 255);
 }
 
 /* !< Function pointer to a primitives test function */
@@ -1607,7 +1607,7 @@ int TestThickLineAccuracy(SDL_Renderer *renderer)
 			dx = (int)(84.0 * SDL_sin(a));
 			dy = (int)(84.0 * SDL_cos(a));
 			width = wstep * (w + 1);
-			thickLineRGBA(renderer, cx, cy, cx + dx, cy + dy, width, 255, 255, 255, 255);
+			thickLineRGBA(renderer, (Sint16)cx, (Sint16)cy, (Sint16)(cx + dx), (Sint16)(cy + dy), (Uint8)width, 255, 255, 255, 255);
 		}
 
 		/* Display current width */
@@ -1716,8 +1716,8 @@ int TestTexturedPolygon(SDL_Renderer *renderer)
 int TestBigCircle(SDL_Renderer *renderer)
 {
 	int i, j, k;
-	Uint8 r, g, b, a;
-	int ad;
+	Uint8 r = 0, g = 0, b = 0, a;
+	int ad = 0;
 	int count = 0;
 
 	for (i = 0; i < 4; i++) {
@@ -1764,14 +1764,14 @@ int TestBigCircle(SDL_Renderer *renderer)
 
 				circleRGBA(renderer,
 					WIDTH / 2,
-					HEIGHT / (2 - k + 1),
+					(Sint16)(HEIGHT / (2 - k + 1)),
 					(Sint16)(256 * k - 1 + 2 * j),
 					r,
 					g,
 					b,
 					a);
 
-				a = a - 2 * ad;
+				a = (Uint8)(a - 2 * ad);
 				count++;
 			}
 		}
@@ -1787,8 +1787,8 @@ int TestBigCircle(SDL_Renderer *renderer)
 int TestBigEllipse(SDL_Renderer *renderer)
 {
 	int i, j, k;
-	Uint8 r, g, b, a;
-	Uint8 ad;
+	Uint8 r = 0, g = 0, b = 0, a;
+	Uint8 ad = 0;
 	int count = 0;
 
 	for (i = 0; i < 4; i++) {

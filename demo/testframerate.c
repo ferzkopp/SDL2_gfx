@@ -95,8 +95,8 @@ void Draw(SDL_Renderer *renderer, FPSmanager *fpsm)
 	if ((y < 0) || (y > HEIGHT)) { dy = -dy; }
 
 	/* Draw */
-	filledCircleRGBA(renderer, x, y, 30, r, g, b, 255);
-	circleRGBA(renderer, x, y, 30, 255, 255, 255, 255);
+	filledCircleRGBA(renderer, (Sint16)x, (Sint16)y, 30, (Uint8)r, (Uint8)g, (Uint8)b, 255);
+	circleRGBA(renderer, (Sint16)x, (Sint16)y, 30, 255, 255, 255, 255);
 
 	/* Report set rate and current delay (from last iteration) */
 	if (time_passed > 0) {

@@ -44,16 +44,16 @@ void setup_src(unsigned char *src1, unsigned char *src2)
 	src1[1] = 4;
 	src1[3] = 3;
 	src1[4] = 33;
-	for (i = 5; i < 14; i++) src1[i] = i;
+	for (i = 5; i < 14; i++) src1[i] = (unsigned char)i;
 	src1[14] = 8;
-	for (i = 15; i < SRC_SIZE; i++) src1[i] = rand();
+	for (i = 15; i < SRC_SIZE; i++) src1[i] = (unsigned char)rand();
 
 	src2[0] = 1;
 	src2[1] = 3;
 	src2[2] = 3;
 	src2[3] = 2;
 	src2[4] = 44;
-	for (i = 5; i < 14; i++) src2[i] = 14 - i;
+	for (i = 5; i < 14; i++) src2[i] = (unsigned char)(14 - i);
 	src2[14] = 10;
 	for (i = 15; i < SRC_SIZE; i++) src2[i] = src1[i];
 }
@@ -114,13 +114,16 @@ int main(int argc, char *argv[])
 	unsigned char *t1 = (unsigned char *)SDL_malloc(size), *t2 = (unsigned char *)SDL_malloc(size), *d = (unsigned char *)SDL_malloc(size);
 	int i;
 
+	(void)argc;
+	(void)argv;
+
 	/* Initialize to make valgrind happy */
 	srand((unsigned int)time(NULL));
 	for (i = 0; i < size; i++) {
 		/* use more random lower-order bits (int->char) */
-		t1[i] = rand();
-		t2[i] = rand();
-		d[i] = rand();
+		t1[i] = (unsigned char)rand();
+		t2[i] = (unsigned char)rand();
+		d[i] = (unsigned char)rand();
 	}
 
 	SDL_Init(SDL_INIT_TIMER);
@@ -161,7 +164,7 @@ int main(int argc, char *argv[])
 		int k;
 		for (k = 0; k < sizeof(funcs) / sizeof(struct func); k++) {
 			Uint32 start;
-			int i;
+			int iter;
 
 			setup_src(src1, src2);
 
@@ -169,19 +172,19 @@ int main(int argc, char *argv[])
 			funcs[k].f(src1, src2, dstm, SRC_SIZE);
 			print_result(TEST_MMX, funcs[k].name, src1, src2, dstm);
 			start = SDL_GetTicks();
-			for (i = 0; i < 50; i++) {
+			for (iter = 0; iter < 50; iter++) {
 				funcs[k].f(t1, t2, d, size);
 			}
-			printf("MMX %dx%dk: %dms\n", i, size / 1024, SDL_GetTicks() - start);
+			printf("MMX %dx%dk: %dms\n", iter, size / 1024, SDL_GetTicks() - start);
 
 			SDL_imageFilterMMXoff();
 			funcs[k].f(src1, src2, dstc, SRC_SIZE);
 			print_result(TEST_C, funcs[k].name, src1, src2, dstc);
 			start = SDL_GetTicks();
-			for (i = 0; i < 50; i++) {
+			for (iter = 0; iter < 50; iter++) {
 				funcs[k].f(t1, t2, d, size);
 			}
-			printf(" C  %dx%dk: %dms\n", i, size / 1024, SDL_GetTicks() - start);
+			printf(" C  %dx%dk: %dms\n", iter, size / 1024, SDL_GetTicks() - start);
 
 			print_compare(dstm, dstc);
 			print_line();
@@ -208,7 +211,7 @@ int main(int argc, char *argv[])
 
 	{
 		Uint32 start;
-		int i;
+		int iter;
 		char call[1024];
 		SDL_snprintf(call, 1024, "BitNegation");
 
@@ -218,19 +221,19 @@ int main(int argc, char *argv[])
 		SDL_imageFilterBitNegation(src1, dstm, SRC_SIZE);
 		print_result(TEST_MMX, call, src1, NULL, dstm);
 		start = SDL_GetTicks();
-		for (i = 0; i < 50; i++) {
+		for (iter = 0; iter < 50; iter++) {
 			SDL_imageFilterBitNegation(t1, d, size);
 		}
-		printf("MMX %dx%dk: %dms\n", i, size / 1024, SDL_GetTicks() - start);
+		printf("MMX %dx%dk: %dms\n", iter, size / 1024, SDL_GetTicks() - start);
 
 		SDL_imageFilterMMXoff();
 		SDL_imageFilterBitNegation(src1, dstc, SRC_SIZE);
 		print_result(TEST_C, call, src1, NULL, dstc);
 		start = SDL_GetTicks();
-		for (i = 0; i < 50; i++) {
+		for (iter = 0; iter < 50; iter++) {
 			SDL_imageFilterBitNegation(t1, d, size);
 		}
-		printf(" C  %dx%dk: %dms\n", i, size / 1024, SDL_GetTicks() - start);
+		printf(" C  %dx%dk: %dms\n", iter, size / 1024, SDL_GetTicks() - start);
 
 		print_compare(dstm, dstc);
 		print_line();
@@ -263,7 +266,7 @@ int main(int argc, char *argv[])
 		int k;
 		for (k = 0; k < sizeof(funcs) / sizeof(struct func); k++) {
 			Uint32 start;
-			int i;
+			int iter;
 			char call[1024];
 			SDL_snprintf(call, 1024, "%s(%u)", funcs[k].name, funcs[k].arg);
 
@@ -273,19 +276,19 @@ int main(int argc, char *argv[])
 			funcs[k].f(src1, dstm, SRC_SIZE, funcs[k].arg);
 			print_result(TEST_MMX, call, src1, NULL, dstm);
 			start = SDL_GetTicks();
-			for (i = 0; i < 50; i++) {
+			for (iter = 0; iter < 50; iter++) {
 				funcs[k].f(t1, d, size, funcs[k].arg);
 			}
-			printf("MMX %dx%dk: %dms\n", i, size / 1024, SDL_GetTicks() - start);
+			printf("MMX %dx%dk: %dms\n", iter, size / 1024, SDL_GetTicks() - start);
 
 			SDL_imageFilterMMXoff();
 			funcs[k].f(src1, dstc, SRC_SIZE, funcs[k].arg);
 			print_result(TEST_C, call, src1, NULL, dstc);
 			start = SDL_GetTicks();
-			for (i = 0; i < 50; i++) {
+			for (iter = 0; iter < 50; iter++) {
 				funcs[k].f(t1, d, size, funcs[k].arg);
 			}
-			printf(" C  %dx%dk: %dms\n", i, size / 1024, SDL_GetTicks() - start);
+			printf(" C  %dx%dk: %dms\n", iter, size / 1024, SDL_GetTicks() - start);
 
 			print_compare(dstm, dstc);
 			print_line();
@@ -311,7 +314,7 @@ int main(int argc, char *argv[])
 		int k;
 		for (k = 0; k < sizeof(funcs) / sizeof(struct func); k++) {
 			Uint32 start;
-			int i;
+			int iter;
 			char call[1024];
 			SDL_snprintf(call, 1024, "%s(%u,%u)", funcs[k].name, funcs[k].arg1, funcs[k].arg2);
 
@@ -321,19 +324,19 @@ int main(int argc, char *argv[])
 			funcs[k].f(src1, dstm, SRC_SIZE, funcs[k].arg1, funcs[k].arg2);
 			print_result(TEST_MMX, call, src1, NULL, dstm);
 			start = SDL_GetTicks();
-			for (i = 0; i < 50; i++) {
+			for (iter = 0; iter < 50; iter++) {
 				funcs[k].f(t1, d, size, funcs[k].arg1, funcs[k].arg2);
 			}
-			printf("MMX %dx%dk: %dms\n", i, size / 1024, SDL_GetTicks() - start);
+			printf("MMX %dx%dk: %dms\n", iter, size / 1024, SDL_GetTicks() - start);
 
 			SDL_imageFilterMMXoff();
 			funcs[k].f(src1, dstc, SRC_SIZE, funcs[k].arg1, funcs[k].arg2);
 			print_result(TEST_C, call, src1, NULL, dstc);
 			start = SDL_GetTicks();
-			for (i = 0; i < 50; i++) {
+			for (iter = 0; iter < 50; iter++) {
 				funcs[k].f(t1, d, size, funcs[k].arg1, funcs[k].arg2);
 			}
-			printf(" C  %dx%dk: %dms\n", i, size / 1024, SDL_GetTicks() - start);
+			printf(" C  %dx%dk: %dms\n", iter, size / 1024, SDL_GetTicks() - start);
 
 			print_compare(dstm, dstc);
 			print_line();
@@ -343,7 +346,7 @@ int main(int argc, char *argv[])
 
 	{
 		Uint32 start;
-		int i;
+		int iter;
 		char call[1024];
 		SDL_snprintf(call, 1024, "NormalizeLinear(0,33,0,255)");
 
@@ -353,19 +356,19 @@ int main(int argc, char *argv[])
 		SDL_imageFilterNormalizeLinear(src1, dstm, SRC_SIZE, 0, 33, 0, 255);
 		print_result(TEST_MMX, call, src1, NULL, dstm);
 		start = SDL_GetTicks();
-		for (i = 0; i < 50; i++) {
+		for (iter = 0; iter < 50; iter++) {
 			SDL_imageFilterNormalizeLinear(t1, d, size, 0, 33, 0, 255);
 		}
-		printf("MMX %dx%dk: %dms\n", i, size / 1024, SDL_GetTicks() - start);
+		printf("MMX %dx%dk: %dms\n", iter, size / 1024, SDL_GetTicks() - start);
 
 		SDL_imageFilterMMXoff();
 		SDL_imageFilterNormalizeLinear(src1, dstc, SRC_SIZE, 0, 33, 0, 255);
 		print_result(TEST_C, call, src1, NULL, dstc);
 		start = SDL_GetTicks();
-		for (i = 0; i < 50; i++) {
+		for (iter = 0; iter < 50; iter++) {
 			SDL_imageFilterNormalizeLinear(t1, d, size, 0, 33, 0, 255);
 		}
-		printf(" C  %dx%dk: %dms\n", i, size / 1024, SDL_GetTicks() - start);
+		printf(" C  %dx%dk: %dms\n", iter, size / 1024, SDL_GetTicks() - start);
 
 		print_compare(dstm, dstc);
 		print_line();
@@ -392,7 +395,7 @@ int main(int argc, char *argv[])
 		int k;
 		for (k = 0; k < sizeof(funcs) / sizeof(struct func); k++) {
 			Uint32 start;
-			int i;
+			int iter;
 			char call[1024];
 			SDL_snprintf(call, 1024, "%s(%u)", funcs[k].name, funcs[k].arg);
 
@@ -402,19 +405,19 @@ int main(int argc, char *argv[])
 			funcs[k].f(src1, dstm, SRC_SIZE, funcs[k].arg);
 			print_result(TEST_MMX, call, src1, NULL, dstm);
 			start = SDL_GetTicks();
-			for (i = 0; i < 50; i++) {
+			for (iter = 0; iter < 50; iter++) {
 				funcs[k].f(t1, d, size, funcs[k].arg);
 			}
-			printf("MMX %dx%dk: %dms\n", i, size / 1024, SDL_GetTicks() - start);
+			printf("MMX %dx%dk: %dms\n", iter, size / 1024, SDL_GetTicks() - start);
 
 			SDL_imageFilterMMXoff();
 			funcs[k].f(src1, dstc, SRC_SIZE, funcs[k].arg);
 			print_result(TEST_C, call, src1, NULL, dstc);
 			start = SDL_GetTicks();
-			for (i = 0; i < 50; i++) {
+			for (iter = 0; iter < 50; iter++) {
 				funcs[k].f(t1, d, size, funcs[k].arg);
 			}
-			printf(" C  %dx%dk: %dms\n", i, size / 1024, SDL_GetTicks() - start);
+			printf(" C  %dx%dk: %dms\n", iter, size / 1024, SDL_GetTicks() - start);
 
 			print_compare(dstm, dstc);
 			print_line();
