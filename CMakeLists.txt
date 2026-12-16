@@ -147,6 +147,8 @@ if(SDL2GFX_SHARED)
             OUTPUT_NAME "SDL2_gfx-1.0"
             SOVERSION 0
             VERSION 0.${PROJECT_VERSION_MINOR}.${PROJECT_VERSION_PATCH})
+    elseif(MINGW)
+        set_target_properties(SDL2_gfx PROPERTIES RUNTIME_OUTPUT_NAME "SDL2_gfx-1-0-0")
     endif()
     add_library(SDL2_gfx::SDL2_gfx ALIAS SDL2_gfx)
     list(APPEND SDL2GFX_TARGETS SDL2_gfx)
